@@ -14815,7 +14815,7 @@ html:not(.lt) #intro .adm .admlink[href^="tel:"]::before{background:none;content
   function faol(){for(var i=0;i<SEC.length;i++){var o=SEC[i],s=g(o.sec);if(!s||s.classList.contains('hid'))continue;if(o.sec==='exam'){var r=g('res');if(r&&!r.classList.contains('hid'))continue}else if(window.atDone)continue;return o}return null}
   /* ilovaning eski kodi kamerani o'zi so'rasa: test paytida faqat bizning oqim nusxasi beriladi (ikkinchi marta ruxsat so'ralmaydi) */
   if(orig)MD.getUserMedia=function(c){try{if(c&&c.video&&!c.audio&&faol()){return Promise.reject(new DOMException('kutilmoqda','NotAllowedError'))}}catch(_){}return orig(c)};
-  function yashir(){pv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';if(pv.parentNode!==document.body)document.body.appendChild(pv);var p=pv.play();if(p&&p.catch)p.catch(function(){})}
+  function yashir(){pv.style.cssText='position:fixed;left:0;top:0;width:64px;height:48px;opacity:.01;pointer-events:none;z-index:-1';if(pv.parentNode!==document.body)document.body.appendChild(pv);var p=pv.play();if(p&&p.catch)p.catch(function(){})}
   function sora(){if(sor||!orig)return;sor=true;xato='';chiz();
     orig({video:{facingMode:'user'},audio:false}).then(function(s){sor=false;if(!faol()||ST.tugadi){ochir(s);return}ochir(S);S=s;pv.srcObject=s;var p=pv.play();if(p&&p.catch)p.catch(function(){});t0=Date.now();qoraT=0;okT=0;chiz()})
     .catch(function(e){sor=false;xato=(e&&/NotFound|Overconstrained/.test(e.name||''))?'Bu qurilmada old kamera topilmadi. Testni kamerasi bor telefonda topshiring.':'Kameraga ruxsat berilmadi. «Kamerani yoqish»ni qayta bosing va «Ruxsat»ni tanlang. Chiqmasa — telefon sozlamalarida Telegram (yoki brauzer) uchun kameraga ruxsat bering.';chiz()})}
@@ -14829,12 +14829,21 @@ html:not(.lt) #intro .adm .admlink[href^="tel:"]::before{background:none;content
     else{kv.style.display='none';B.disabled=sor;B.textContent=sor?'⏳ Ruxsat kutilmoqda…':'📷 Kamerani yoqish';em.textContent=xato}}
   function gateYop(){var e=g('tzKamS');if(!e)return;yashir();e.remove()}
   function oyna(id,x,sar,mat,tug,fn){var e=g(id);if(e)e.remove();e=document.createElement('div');e.id=id;if(x)e.className='x';e.innerHTML='<div><b></b><p></p>'+(tug?'<button type="button"></button>':'')+'</div>';e.querySelector('b').textContent=sar;e.querySelector('p').textContent=mat;if(tug){var b=e.querySelector('button');b.textContent=tug;b.onclick=function(){e.remove();fn&&fn()}}document.body.appendChild(e)}
-  function tozala(){SEC.forEach(function(q){var v=g(q.tv);try{if(v&&v.srcObject===S){v.srcObject=null;v.style.display='none'}}catch(_){}});ochir(S);S=null;try{pv.srcObject=null}catch(_){}['tzKamS','tzKamY'].forEach(function(i){var e=g(i);if(e)e.remove()});if(!ST.tugadi){var o=g('tzKamO');if(o)o.remove()}SEC.forEach(function(q){if(q.kl){ochir(q.kl);q.kl=null}});t0=0;qoraT=0;okT=0;ikki=0;yoq=0;bor=0;sor=false;xato='';ST.qayta=0;ST.son=null}
-  function toxtat(){ST.tugadi=true;ochir(S);S=null;SEC.forEach(function(q){var v=g(q.tv);try{if(v){v.srcObject=null;v.style.display='none'}}catch(_){}});['tzKamS','tzKamY'].forEach(function(i){var e=g(i);if(e)e.remove()});
+  function tozala(){tvYop();ochir(S);S=null;try{pv.srcObject=null}catch(_){}['tzKamS','tzKamY'].forEach(function(i){var e=g(i);if(e)e.remove()});if(!ST.tugadi){var o=g('tzKamO');if(o)o.remove()}SEC.forEach(function(q){if(q.kl){ochir(q.kl);q.kl=null}});t0=0;qoraT=0;okT=0;ikki=0;yoq=0;bor=0;sor=false;xato='';ST.qayta=0;ST.son=null}
+  function toxtat(){ST.tugadi=true;tvYop();ochir(S);S=null;SEC.forEach(function(q){var v=g(q.tv);try{if(v){v.srcObject=null;v.style.display='none'}}catch(_){}});['tzKamS','tzKamY'].forEach(function(i){var e=g(i);if(e)e.remove()});
     oyna('tzKamO',1,'❌ Test to‘xtatildi','Kamerada ikkinchi shaxs qayta aniqlandi. Imtihon tartibi buzilgani uchun test qabul qilinmadi. Testni qaytadan boshlashingiz mumkin.','Qaytadan boshlash',function(){location.reload()})}
-  /* televizor ekrani: kamera rejimida bo'lsa, bizning oqim nusxasini ko'rsatadi */
-  function tvga(o){var v=g(o.tv),bx=g(o.box);if(!v||!bx)return;var cam=/\bcam\b/.test(bx.className);
-    if(cam&&jonli(S)){if(v.srcObject!==S||v.style.display==='none'){v.muted=true;v.srcObject=S;v.style.display='block'}if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}}}
+  /* v207: televizor ekrani — kamera tasviri <canvas>ga chiziladi (ba'zi telefonlarda ikkinchi <video> qora ko'rinardi) */
+  function tvga(o){var v=g(o.tv),bx=g(o.box);if(!v||!bx)return;var c=o.cv;
+    if(!c||!c.isConnected){c=o.cv=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='display:none;position:absolute;left:0;top:0;width:100%;height:100%;background:#000';v.insertAdjacentElement('afterend',c);o.cx=c.getContext('2d')}
+    var cam=/\bcam\b/.test(bx.className)&&jonli(S)&&pv.videoWidth>0;
+    if(!cam){if(c.style.display!=='none')c.style.display='none';return}
+    if(v.srcObject){try{v.srcObject=null}catch(_){}}if(v.style.display!=='none')v.style.display='none';
+    if(c.style.display!=='block')c.style.display='block';
+    var W=c.clientWidth||320,H=c.clientHeight||180,k=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*k),h=Math.round(H*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    var vw=pv.videoWidth,vh=pv.videoHeight,sc=Math.max(w/vw,h/vh),sw=w/sc,sh=h/sc,x=o.cx;
+    try{x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(pv,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);x.restore()}catch(_){}}
+  var rafN=0;function raf(){rafN++;if(!(rafN%2)&&!ST.tugadi){var o=faol();if(o&&S)tvga(o)}requestAnimationFrame(raf)}requestAnimationFrame(raf);
+  function tvYop(){SEC.forEach(function(q){if(q.cv)q.cv.style.display='none'})}
   function tik(){if(ST.tugadi)return;var o=faol();if(o)faYukla();if(!o){if(S||g('tzKamS')||g('tzKamY'))tozala();return}
     if(!jonli(S)){var y=g('tzKamY');if(y)y.remove();if(!g('tzKamO')){gate(o);chiz()}return}
     var K=null;try{K=kadr(pv)}catch(_){}
