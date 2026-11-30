@@ -12352,7 +12352,7 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
   addEventListener('resize',fitHub);
   var CL=[4,35.9,67.6],RT=[17.8,46.5,73.4],RH=[29,26.6,26.4],BT=[41.2,67.8,94.3];
   /* v211: och dizayn — Testlar markazi sahifalari oq kartalarda */
-  function LT(){return document.documentElement.classList.contains('lt')}
+  function LT(){return true/* v225: Testlar sahifalari doim oq fonda */}
   function l9ic(k){var I=window.TZ_IC9||{};return I[k]?'<img class="l9-ic" alt="" src="'+I[k]+'">':'<span class="l9-ic l9-em">'+({mat:'π',rus:'Я'}[k]||'📘')+'</span>'}
   function l9hd(t,back){return '<div class="l9-hd">'+(back?'<button class="l9-b" data-a="'+back+'" aria-label="Orqaga">‹</button>':'<button class="l9-b" data-a="menyu" aria-label="Menyu">☰</button>')+'<div class="l9-tt"><b>'+t+'</b><small>TestUz — Bilim — kelajak kaliti</small></div><button class="l9-b" data-a="bell" aria-label="Yangiliklar">🔔</button></div>'}
   function lt9(){var V=window.TZ_V210||{},h;
@@ -12739,7 +12739,7 @@ html:not(.lt) body .tzn button{font-size:10.5px!important}
   addEventListener('resize',fit);addEventListener('resize',ilU);
   function draw(){var h='',f=st.f,s=st.s,g=f&&s?sinf(f,s):null;M.classList.toggle('full',st.v==='q'||st.v==='res');
     /* v211: och dizayn — Mavzulashgan testlar: fan tanlash */
-    if(st.v==='fan'&&document.documentElement.classList.contains('lt')){var V=window.TZ_V210||{},IC=window.TZ_IC9||{};
+    if(st.v==='fan'/* v225: doim oq */){var V=window.TZ_V210||{},IC=window.TZ_IC9||{};
       M.innerHTML='<div class="l9-hd"><button class="l9-b" data-a="close" aria-label="Orqaga">‹</button><div class="l9-tt"><b>Mavzulashgan testlar</b><small>TestUz — Bilim — kelajak kaliti</small></div><button class="l9-b" data-a="close" aria-label="Asosiy">⌂</button></div><div class="l9-bd">'+
         '<div class="l9-hero"><img alt="" src="'+(V.hero||'')+'"><h2>Mavzuni <i>o‘zlashtiring!</i></h2><p>Mavzuni mustahkamlaydigan testlar</p></div><div class="l9-sh"><b>Fanni tanlang</b></div><div class="l9-g3">'+
         FANS.map(function(F){var ok=!!FAYL[F[0]];return '<button class="l9-f'+(ok?'':' tz')+'" data-a="fan" data-f="'+F[0]+'" aria-label="'+F[1]+'">'+(IC[F[0]]?'<img class="l9-ic" alt="" src="'+IC[F[0]]+'">':'<span class="l9-ic l9-em">📘</span>')+'<b>'+F[1]+'</b>'+(ok?'':'<em>Tez orada</em>')+'</button>'}).join('')+
@@ -15343,7 +15343,7 @@ html.lt .l9-ar{background:linear-gradient(180deg,#c07aff,#8a3be8)!important}
 <script id="tzV217Js">/* v217: Profil ochiq bo'lsa — och (lt) ko'rinish; boshqa bo'limlarga o'tganda sozlamadagi mavzu qaytadi */
 (function(){try{var d=document.documentElement,P=function(){return document.getElementById('tzProf')};
  function asl(){var t=null;try{t=localStorage.getItem('tz_tema')}catch(_){}return t==='light'||(t==='sys'&&matchMedia('(prefers-color-scheme: light)').matches)}
- var SS=['tzProf','tzGames'];function ko(id){var p=document.getElementById(id);return !!(p&&!p.classList.contains('hid')&&p.offsetParent!==null)}function ochiq(){for(var i=0;i<SS.length;i++)if(ko(SS[i]))return true;return false}
+ var SS=['tzProf','tzGames','tzHub','tzMt'];function ko(id){var p=document.getElementById(id);if(!p||p.classList.contains('hid'))return false;if(id==='tzHub'||id==='tzMt')return p.classList.contains('on')&&p.getClientRects().length>0;return p.offsetParent!==null}function ochiq(){for(var i=0;i<SS.length;i++)if(ko(SS[i]))return true;return false}
  function q(){var on=ochiq();d.classList.toggle('lt',on||asl());d.classList.toggle('pf17',on)}
  document.addEventListener('click',function(e){for(var i=0;i<SS.length;i++){var p=document.getElementById(SS[i]);if(p&&ko(SS[i])&&p.contains(e.target))return}if(d.classList.contains('pf17')&&!asl()){d.classList.remove('lt');d.classList.remove('pf17')}setTimeout(q,0);setTimeout(q,350)},true);
  var mo=new MutationObserver(function(){q()});function bog(){var ok=0;SS.forEach(function(i){var p=document.getElementById(i);if(p&&!p.__m17){p.__m17=1;mo.observe(p,{attributes:true,attributeFilter:['class','style']})}if(p)ok++});q();if(ok<SS.length)setTimeout(bog,500)}bog();
