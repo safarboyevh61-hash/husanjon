@@ -8701,6 +8701,7 @@ function orFanQ([k,n,e,c,L]){const P=orSahifa(`${e} ${n}`,L.length?`<div class="
   .map(x=>kxTile(x[0],x[1],x[2],x[3],'or-tl '+x[4])).join('')}</div>`)}
 {const sc=document.querySelector('#kxHome .or-sec');if(sc)sc.insertAdjacentHTML('beforebegin',`<div class="or-g ov-ban" role="button" tabindex="0" id="ovBan"><span class="ov-bi"><img alt="" data-rb></span><span class="ov-bt"><b>Ovozli AI ustoz</b><small>Savol ovozda beriladi — siz ovoz bilan javob berasiz</small></span><span class="ov-bm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></span></div>`);
 const bn=document.getElementById('ovBan');if(bn){bn.onclick=()=>orOvoz();let n=0;const qo=()=>{const u=orRb(),im=bn.querySelector('img');if(u)im.src=u;else if(n++<40)setTimeout(qo,250)};qo()}}
+{const ov=document.getElementById('ovBan');if(ov&&!document.getElementById('msBan')){ov.insertAdjacentHTML('afterend',`<div class="ms-ban" id="msBan" role="button" tabindex="0"><span class="ms-bi">📐</span><span><b>Geografiyadan masalalar</b><small>27 mavzu · 590+ vazifa · chizma va grafiklar · AI ustoz tushuntiradi</small></span><span class="ms-ar">›</span></div>`);const m=document.getElementById('msBan');m.onclick=()=>orMasala();m.onkeydown=e=>{if(e.key==='Enter')orMasala()}}}
 
 /* ---------- 🤖 AI yo'lboshchi: ilovaga birinchi kirganda ovoz bilan tanishtiradi ---------- */
 const TZ_TUR=[
@@ -8828,8 +8829,734 @@ setTimeout(()=>{try{if(!prof())tzOvOldin([TZ_BOSH,TZ_TIL,TZ_KIR,TZ_REG]);else if
 // birinchi marta: bosh sahifa ochiq, boshqa oyna yo'q bo'lganda
 {let n=0;const iv=setInterval(()=>{if(LS.get('tz_tour')==='1'||n++>3000){clearInterval(iv);return}try{if(document.getElementById('tzTur'))return;const h=document.getElementById('tzHm'),sp=document.getElementById('tzSplash'),ob=document.getElementById('kxOnb'),f=document.getElementById('fanlar');
   const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.05);if(!vis(h)||!f||f.dataset.v!=='main'||vis(sp)||vis(ob)||document.querySelector('.or-pg,#tzMt.on,.kxd')||!prof())return;const r=h.getBoundingClientRect();if(r.height<200||r.top<-20)return;clearInterval(iv);setTimeout(()=>tzTour(),600)}catch(e){}},1000)}
-Object.assign(KX_GO,{ovoz:()=>orOvoz(),sj:()=>orSavolJavob(),ai:()=>orAi(),zona:()=>orZonalar(),soat:()=>orSoatMintaqa(),xar:()=>orXaritalar(),qol:()=>orQollanmalar(),eslq:()=>eslOch(),eslkit:()=>eslKitoblar()});
-window.tzOrgan={mav:kxMavOyna,sinf:orMtSinf,test:orTest,sj:orSavolJavob,ai:orAi,pdf:orPdf,xarita:orXaritalar,soat:orSoatMintaqa,zona:orZonalar,qol:orQollanmalar,baho:orMahalliyBaho,soatSavol:orSoatSavol,ww:OR_WW};
+
+document.head.insertAdjacentHTML('beforeend',`<style id="msCss">
+.ms-hero{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#4f46e5);margin:4px 0 12px;box-shadow:0 12px 24px -14px #4f46e5}
+.ms-hero b{font:900 16px/1.3 system-ui}.ms-hero p{margin:6px 0 0;font:500 13px/1.45 system-ui;opacity:.95}.ms-hero em{font-style:normal;font-weight:800}
+.ms-rb{flex:0 0 64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;overflow:hidden}.ms-rb img{width:56px;height:56px;object-fit:contain}
+.ms-prog{height:8px;border-radius:9px;background:rgba(127,140,170,.22);overflow:hidden}.ms-prog span{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);border-radius:9px}
+.ms-bob{font:900 13px system-ui;letter-spacing:.3px;text-transform:uppercase;color:var(--kx-mu);margin:16px 2px 8px}
+.ms-it{margin-bottom:8px}.or-n.ms-ok{background:#10b981!important;color:#fff!important}
+.ms-ovt{border:1px solid var(--kx-ln);background:var(--kx-c1);color:var(--kx-tx);border-radius:12px;padding:6px 10px;font:700 12.5px system-ui;cursor:pointer}
+.ms-izoh{color:var(--kx-mu);font:500 12px/1.45 system-ui;margin:16px 2px 4px;text-align:center}
+.ms-qd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:6px 0 12px;font:800 12px system-ui}.ms-qd span{padding:6px 9px;border-radius:10px;background:var(--kx-c1);border:1px solid var(--kx-ln);color:var(--kx-mu)}
+.ms-qd span.on{background:#4f46e5;border-color:#4f46e5;color:#fff}.ms-qd span.ok{color:#10b981;border-color:#10b981}.ms-qd i{color:var(--kx-mu);font-style:normal}
+.ms-ai{display:flex;gap:10px;align-items:flex-start}.ms-ai>img{flex:0 0 46px;width:46px;height:46px;object-fit:contain;border-radius:50%;background:var(--kx-c1);border:1px solid var(--kx-ln)}
+.ms-bub{flex:1;background:var(--kx-c1);border:1px solid var(--kx-ln);border-radius:18px;border-top-left-radius:6px;padding:4px 14px;min-height:46px}
+.ms-bub p{font:500 15px/1.6 system-ui;color:var(--kx-tx);margin:10px 0;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s,background .3s;border-radius:8px}.ms-bub p.on{opacity:1;transform:none}
+.ms-gap{background:rgba(79,70,229,.10);box-shadow:-3px 0 0 #4f46e5}
+.ms-f{margin:12px 0 0 56px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.10);border:1px dashed #f59e0b}.ms-f small{font:800 12px system-ui;color:#d97706}
+.ms-f pre{margin:6px 0 0;white-space:pre-wrap;font:800 15px/1.55 ui-monospace,Menlo,monospace;color:var(--kx-tx)}
+.ms-bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}.ms-bt .kx-btn{flex:1 1 150px;margin:0;min-height:46px;max-width:none}.ms-bt .ms-ovt{flex:0 0 auto}
+.ms-kart{background:var(--kx-c1);border:1px solid var(--kx-ln);border-radius:16px;padding:12px 14px}.ms-kart b{font:900 13px system-ui;color:#4f46e5}.ms-kart small{font:800 12px system-ui;color:var(--kx-mu)}
+.ms-kart p{margin:6px 0 0;font:600 15.5px/1.55 system-ui;color:var(--kx-tx)}
+.ms-yech{margin-top:10px;padding:10px 12px 4px;border-left:3px solid #4f46e5}.ms-yech>b{font:900 13px system-ui;color:#4f46e5}
+.ms-st{display:flex;gap:10px;align-items:flex-start;margin:10px 0;opacity:0;transform:translateX(-6px);transition:.35s;border-radius:8px;padding:2px}.ms-st.on{opacity:1;transform:none}
+.ms-st u{flex:0 0 24px;height:24px;border-radius:50%;background:#4f46e5;color:#fff;display:grid;place-items:center;text-decoration:none;font:900 12px system-ui}
+.ms-st span{font:600 15px/1.55 system-ui;color:var(--kx-tx)}
+.ms-jv{margin:10px 0 6px;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid #10b981;font:600 15px system-ui;color:var(--kx-tx)}
+.ms-vz{margin-top:12px}.ms-inp{display:flex;align-items:center;gap:8px;margin-top:12px}
+.ms-inp input{flex:1;min-width:0;height:50px;border-radius:14px;border:1.5px solid var(--kx-ln);background:var(--kx-bg);color:var(--kx-tx);font:800 18px system-ui;padding:0 14px;box-sizing:border-box}
+.ms-inp input:focus{outline:none;border-color:#4f46e5}.ms-inp em{font:800 14px system-ui;font-style:normal;color:var(--kx-mu)}
+.ms-nat{margin-top:10px;padding:10px 12px;border-radius:12px;font:500 14px/1.5 system-ui;color:var(--kx-tx)}.ms-nat p{margin:6px 0 0}
+.ms-nat.tog{background:rgba(16,185,129,.12);border:1px solid #10b981}.ms-nat.xat{background:rgba(239,68,68,.10);border:1px solid #ef4444}.ms-nat.qis{background:rgba(245,158,11,.12);border:1px solid #f59e0b}
+.ms-ban{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#4f46e5);margin:10px 0;cursor:pointer;box-shadow:0 10px 22px -14px #4f46e5;-webkit-tap-highlight-color:transparent}
+.ms-ban .ms-bi{flex:0 0 46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px}
+.ms-ban b{display:block;font:900 15px system-ui}.ms-ban small{display:block;font:500 12.5px/1.35 system-ui;opacity:.92;margin-top:2px}.ms-ban .ms-ar{margin-left:auto;font:900 20px system-ui;opacity:.85}
+.ms-svg{display:block;width:100%;max-width:440px;margin:6px auto;height:auto;overflow:visible}.ms-svg .mt{fill:#1e293b}.ms-svg .ml{stroke:#94a3b8}
+.ms-chz{margin:12px 0 0;padding:10px;border-radius:16px;background:#fff;border:1px solid var(--kx-ln)}.ms-chz>p{margin:6px 4px 2px;font:600 13px/1.45 system-ui;color:#475569}
+.ms-chz.on{margin:10px 0 0;padding:6px}.ms-qo{margin:12px 0 0 56px;padding:4px 12px;border-radius:14px;background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.35)}
+.ms-qo p{font:500 14px/1.6 system-ui;color:var(--kx-tx);margin:8px 0}.ms-qo::before{content:'📚 Qo‘shimcha ma’lumot';display:block;font:800 12px system-ui;color:#0284c7;margin-top:8px}
+.ms-sx{font-size:13px!important;color:var(--kx-mu)!important;margin-top:-4px!important}
+</style>`);
+/* ===================== 📐 GEOGRAFIYADAN MASALALAR (v226): AI ustoz tushuntiradi → misol yechib ko‘rsatadi → daftarga vazifa beradi.
+   Mavzular tartibi «Geografiya fanidan amaliy mashg‘ulotlar» (M. Avezov, M. Mirakmalov, 2022) qo‘llanmasi bo‘limlariga mos;
+   tushuntirishlar, misollar va vazifalar TestUz uchun alohida tuzilgan (qo‘llanma matni ko‘chirilmagan).
+   v: [savol, javob (son | 'SS:DD' | ['matn variantlari']), birlik, ruxsat etilgan xato, yechim] ===================== */
+const MS_BOB=[
+{b:'Joy plani va geografik xaritalar',m:[
+ {n:'Yo‘nalish azimuti va uni aniqlash',
+  t:['Azimut — shimol yo‘nalishidan soat mili bo‘yicha narsagacha bo‘lgan burchak. U 0 gradusdan 360 gradusgacha o‘lchanadi.',
+     'Asosiy yo‘nalishlar: shimol — 0°, sharq — 90°, janub — 180°, g‘arb — 270°. Oraliq yo‘nalishlar: shimoli-sharq — 45°, janubi-sharq — 135°, janubi-g‘arb — 225°, shimoli-g‘arb — 315°.',
+     'Qaytish yo‘lining azimuti teskari azimut deyiladi. Azimut 180° dan kichik bo‘lsa, unga 180° qo‘shiladi; 180° dan katta bo‘lsa, undan 180° ayiriladi.'],
+  f:'Teskari azimut = A + 180° (A < 180° bo‘lsa)\nTeskari azimut = A − 180° (A > 180° bo‘lsa)',
+  m:[['Sayyoh maktabdan bog‘ga 60° azimut bilan bordi. U qaysi azimut bilan qaytadi?',['60° 180° dan kichik, shuning uchun 180° qo‘shamiz.','60° + 180° = 240°.','240° — janubi-g‘arbga yaqin yo‘nalish.'],'240°'],
+     ['Yo‘l azimuti 290°. Qaytish azimutini toping.',['290° 180° dan katta, shuning uchun 180° ayiramiz.','290° − 180° = 110°.'],'110°']],
+  v:[['Uyga 75° azimut bilan borildi. Qaytish azimutini toping.',255,'°',0,'75° + 180° = 255°'],
+     ['Azimut 200°. Teskari azimut nechaga teng?',20,'°',0,'200° − 180° = 20°'],
+     ['Janubi-sharq yo‘nalishining azimuti necha gradus?',135,'°',0,'Janub 180°, sharq 90°; o‘rtasi (90° + 180°) ÷ 2 = 135°'],
+     ['315° azimut bilan yurgan sayyoh qaysi azimut bilan qaytadi?',135,'°',0,'315° − 180° = 135°']]},
+ {n:'Balandlikka ko‘tarilgan sari gorizontning kengayishi',
+  t:['Yer sharsimon bo‘lgani uchun, balandroq ko‘tarilgan sari ko‘rinadigan ufq chegarasi uzoqlashadi.',
+     'Ochiq, tekis joyda ufqgacha bo‘lgan masofa quyidagi formula bilan hisoblanadi: H = 3,86 · √h. Bunda h — kuzatuvchi ko‘zining balandligi metrda, H — ufqgacha masofa kilometrda.',
+     'Teskari masala: ufq masofasi ma’lum bo‘lsa, balandlik h = (H ÷ 3,86)² bo‘ladi.'],
+  f:'H = 3,86 · √h   (h — metr, H — km)',
+  m:[['25 metr balandlikdagi minoradan ufq qancha uzoqlikda ko‘rinadi?',['√25 = 5.','H = 3,86 × 5 = 19,3 km.'],'19,3 km'],
+     ['400 metrli tepalikdan ufqgacha masofani toping.',['√400 = 20.','H = 3,86 × 20 = 77,2 km.'],'77,2 km']],
+  v:[['16 metr balandlikdan ufq qancha uzoqlikda ko‘rinadi?',15.44,'km',0.05,'√16 = 4; 3,86 × 4 = 15,44 km'],
+     ['100 metr balandlikdagi kuzatuvchi uchun ufq masofasini toping.',38.6,'km',0.05,'√100 = 10; 3,86 × 10 = 38,6 km'],
+     ['900 metrli tog‘ cho‘qqisidan ufq qancha uzoqlikda?',115.8,'km',0.1,'√900 = 30; 3,86 × 30 = 115,8 km'],
+     ['Ufq 19,3 km uzoqlikda ko‘rindi. Kuzatuvchi qanday balandlikda turibdi?',25,'m',0.3,'19,3 ÷ 3,86 = 5; 5² = 25 m']]},
+ {n:'Masshtab va masofalarni aniqlash',
+  t:['Masshtab xaritadagi masofa joydagi haqiqiy masofadan necha marta kichraytirilganini ko‘rsatadi.',
+     'Sonli masshtab, masalan 1 : 50 000, xaritadagi 1 sm joyda 50 000 sm ga, ya’ni 500 metrga teng ekanini bildiradi. Santimetrni metrga aylantirish uchun oxiridagi ikki nolni, kilometrga aylantirish uchun beshta nolni olib tashlaymiz.',
+     'Haqiqiy masofa = xaritadagi masofa × 1 sm dagi masofa. Xaritadagi masofa = haqiqiy masofa ÷ 1 sm dagi masofa.'],
+  f:'1 : 50 000  →  1 sm = 500 m\nHaqiqiy masofa = xaritadagi sm × 1 sm qiymati',
+  m:[['1 : 200 000 masshtabli xaritada ikki shahar orasi 4,5 sm. Haqiqiy masofa qancha?',['1 sm = 200 000 sm = 2 km.','4,5 × 2 = 9 km.'],'9 km'],
+     ['1 : 25 000 masshtabli xaritada 3 km masofa necha santimetr bo‘ladi?',['1 sm = 25 000 sm = 250 m.','3 km = 3000 m.','3000 ÷ 250 = 12 sm.'],'12 sm']],
+  v:[['1 : 100 000 masshtabli xaritada 7 sm masofa joyda necha km?',7,'km',0,'1 sm = 1 km; 7 × 1 = 7 km'],
+     ['1 : 50 000 masshtabli xaritada 6,4 sm. Haqiqiy masofa necha km?',3.2,'km',0,'1 sm = 0,5 km; 6,4 × 0,5 = 3,2 km'],
+     ['1 : 1 000 000 masshtabda 1 sm joyda necha km ga teng?',10,'km',0,'1 000 000 sm = 10 000 m = 10 km'],
+     ['1 : 20 000 masshtabli xaritada 1,5 km masofa necha sm bo‘ladi?',7.5,'sm',0,'1 sm = 200 m; 1500 ÷ 200 = 7,5 sm']]},
+ {n:'Topografik shartli belgilar va gorizontallar',
+  t:['Topografik xaritada joy narsalari shartli belgilar bilan ko‘rsatiladi: maydonli (masshtabli), masshtabsiz va chiziqli belgilar.',
+     'Relyef gorizontallar bilan tasvirlanadi. Gorizontal — bir xil mutlaq balandlikdagi nuqtalarni tutashtiruvchi chiziq. Ikki qo‘shni gorizontal orasidagi balandlik farqi kesim balandligi deyiladi.',
+     'Gorizontallar zich joylashsa — qiyalik tik, siyrak bo‘lsa — yotiq. Gorizontalga chizilgan kichik chiziqcha — bergshtrix — qiyalik pastga qaragan tomonni ko‘rsatadi.',
+     'Nisbiy balandlik — bir nuqtaning ikkinchisidan qanchalik baland ekani. U mutlaq balandliklar ayirmasi bilan topiladi.'],
+  f:'Nisbiy balandlik = H₁ − H₂\nGorizontal balandligi = boshlang‘ich + n × kesim',
+  m:[['Tepalik cho‘qqisi 186 m, etagi 150 m. Tepalikning nisbiy balandligi qancha?',['Nisbiy balandlik = 186 − 150.','= 36 m.'],'36 m'],
+     ['Etakdagi gorizontal 120 m, kesim balandligi 10 m. Cho‘qqiga qadar yana 6 ta gorizontal bor. Eng yuqori gorizontal balandligi?',['Har bir gorizontal 10 m ga baland.','120 + 6 × 10 = 180 m.'],'180 m']],
+  v:[['A nuqta 245 m, B nuqta 198 m balandlikda. A nuqta B dan qancha baland?',47,'m',0,'245 − 198 = 47 m'],
+     ['Kesim balandligi 5 m. Etakdagi gorizontal 300 m, yuqorida yana 8 ta gorizontal bor. Eng yuqorisi qancha balandlikda?',340,'m',0,'300 + 8 × 5 = 340 m'],
+     ['Kesim balandligi 20 m. Dengiz sathidan hisoblaganda 4-gorizontal qanday balandlikda?',80,'m',0,'4 × 20 = 80 m'],
+     ['Cho‘qqi 1250 m, etagi 870 m. Nisbiy balandlikni toping.',380,'m',0,'1250 − 870 = 380 m']]},
+ {n:'Geografik kenglik va uzunlik. Daraja to‘ri',
+  t:['Geografik kenglik — ekvatordan nuqtagacha bo‘lgan meridian yoyining gradusdagi qiymati. U 0° dan 90° gacha bo‘lib, shimoliy yoki janubiy kenglik bo‘ladi.',
+     'Geografik uzunlik — bosh, ya’ni Grinvich meridianidan nuqtagacha bo‘lgan parallel yoyining qiymati. U 0° dan 180° gacha bo‘lib, sharqiy yoki g‘arbiy uzunlik bo‘ladi.',
+     'Ikki nuqta bir yarim sharda bo‘lsa, kenglik yoki uzunlik farqi ayirish bilan, turli yarim sharlarda bo‘lsa — qo‘shish bilan topiladi.'],
+  f:'Bir yarim sharda: farq = φ₁ − φ₂\nTurli yarim sharda: farq = φ₁ + φ₂',
+  m:[['A nuqta 41° shimoliy, B nuqta 34° janubiy kenglikda. Kenglik farqi qancha?',['Nuqtalar turli yarim sharlarda.','Shuning uchun qo‘shamiz: 41° + 34° = 75°.'],'75°'],
+     ['C nuqta 20° g‘arbiy, D nuqta 40° sharqiy uzunlikda. Uzunlik farqi?',['Biri g‘arbiy, biri sharqiy — turli yarim sharlar.','20° + 40° = 60°.'],'60°']],
+  v:[['55° sh.k. va 12° sh.k. orasidagi kenglik farqi necha gradus?',43,'°',0,'Bir yarim shar: 55° − 12° = 43°'],
+     ['Shimoliy tropik (23,5° sh.k.) va Janubiy tropik (23,5° j.k.) orasidagi kenglik farqi?',47,'°',0,'Turli yarim sharlar: 23,5° + 23,5° = 47°'],
+     ['100° sharqiy va 80° g‘arbiy uzunlik orasidagi farq necha gradus?',180,'°',0,'100° + 80° = 180°'],
+     ['Shimoliy qutbning geografik kengligi necha gradus?',90,'°',0,'Qutblar kengligi 90°']]},
+ {n:'Daraja to‘ri yordamida masofalarni aniqlash',
+  t:['Meridian bo‘ylab 1 gradus yoyning uzunligi hamma joyda taxminan 111 km ga teng.',
+     'Parallel bo‘ylab 1 gradus uzunligi ekvatorda 111,3 km, qutblarga tomon kamayadi. Masalan, 60° kenglikda u taxminan 55,8 km.',
+     'Bir meridiandagi nuqtalar orasidagi masofa = kenglik farqi × 111 km. Bir paralleldagi nuqtalar orasidagi masofa = uzunlik farqi × shu parallelda 1° ning uzunligi.'],
+  f:'Meridian bo‘ylab: L = Δφ × 111 km\nParallel bo‘ylab: L = Δλ × (1° uzunligi)',
+  m:[['Bir meridianda A — 40° sh.k., B — 25° sh.k. Masofa qancha?',['Kenglik farqi: 40° − 25° = 15°.','15 × 111 = 1665 km.'],'1665 km'],
+     ['60° sh.k. parallelida uzunlik farqi 10° bo‘lgan ikki nuqta orasidagi masofa?',['60° parallelda 1° ≈ 55,8 km.','10 × 55,8 = 558 km.'],'558 km']],
+  v:[['Bir meridianda 52° sh.k. va 10° sh.k. nuqtalar orasidagi masofani toping.',4662,'km',5,'(52 − 10) × 111 = 42 × 111 = 4662 km'],
+     ['Bir meridianda 5° sh.k. va 5° j.k. orasidagi masofa?',1110,'km',2,'(5 + 5) × 111 = 1110 km'],
+     ['Ekvator bo‘ylab 20° uzunlik farqi necha km?',2226,'km',5,'20 × 111,3 = 2226 km'],
+     ['60° parallel bo‘ylab 30° uzunlik farqi necha km? (1° = 55,8 km)',1674,'km',3,'30 × 55,8 = 1674 km']]},
+ {n:'Masofalarni ko‘z va qadam bilan chamalash',
+  t:['Masofani asbobsiz — qadam bilan yoki tovush yordamida chamalash mumkin.',
+     'Qadam usuli: avval o‘z qadamingiz uzunligini bilib oling, o‘rtacha 0,7–0,8 metr. Masofa = qadamlar soni × bir qadam uzunligi.',
+     'Tovush usuli: chaqmoq chaqnagandan momaqaldiroq ovozigacha o‘tgan soniyalarni sanang. Tovush havoda sekundiga taxminan 340 metr tarqaladi. Masofa = soniyalar × 340 m.'],
+  f:'Masofa = qadamlar × qadam uzunligi\nMasofa = t × 340 m',
+  m:[['O‘quvchi 120 qadam yurdi, qadami 0,75 m. U qancha masofa bosgan?',['120 × 0,75 = 90 m.'],'90 m'],
+     ['Chaqmoqdan 6 soniya keyin momaqaldiroq eshitildi. Bulut qancha uzoqlikda?',['6 × 340 = 2040 m.','Taxminan 2 km.'],'≈ 2040 m']],
+  v:[['400 qadam yurildi, qadam uzunligi 0,8 m. Masofa necha metr?',320,'m',0,'400 × 0,8 = 320 m'],
+     ['Qadami 0,75 m bo‘lgan o‘quvchi 1,2 km yo‘lni necha qadamda bosadi?',1600,'qadam',0,'1200 ÷ 0,75 = 1600 qadam'],
+     ['Momaqaldiroq chaqmoqdan 9 soniya keyin eshitildi. Masofa necha metr?',3060,'m',0,'9 × 340 = 3060 m'],
+     ['200 metr yo‘l 250 qadamda bosildi. Bir qadam uzunligi necha metr?',0.8,'m',0,'200 ÷ 250 = 0,8 m']]}
+]},
+{b:'Yerning ichki tuzilishi',m:[
+ {n:'Litosfera: chuqurlikda harorat',
+  t:['Yer po‘stida sutkalik va yillik harorat o‘zgarmaydigan qatlam bor — u neytral qatlam deyiladi. Undan pastga tushgan sari harorat ko‘tarila boradi.',
+     'Harorat 1°C ga oshishi uchun zarur chuqurlik geotermik bosqich deyiladi. U o‘rtacha 33 metrga teng. Ya’ni har 100 metrda harorat taxminan 3°C ga ko‘tariladi.',
+     'Chuqurlikdagi harorat: T = t₀ + (H − h₀) ÷ 33. Bunda t₀ — neytral qatlam harorati, h₀ — neytral qatlam chuqurligi, H — berilgan chuqurlik.'],
+  f:'T = t₀ + (H − h₀) ÷ 33',
+  m:[['Neytral qatlam 20 m chuqurlikda, harorati +10°C. 350 m chuqurlikda harorat qancha?',['Neytral qatlamdan pastdagi chuqurlik: 350 − 20 = 330 m.','330 ÷ 33 = 10°C ga oshadi.','+10 + 10 = +20°C.'],'+20°C'],
+     ['Neytral qatlam 10 m da, +12°C. Shaxtaning 1000 m chuqurligida harorat?',['1000 − 10 = 990 m.','990 ÷ 33 = 30°C.','12 + 30 = +42°C.'],'+42°C']],
+  v:[['Neytral qatlam 15 m da, +15°C. 675 m chuqurlikda harorat qancha?',35,'°C',0,'(675 − 15) ÷ 33 = 20; 15 + 20 = +35°C'],
+     ['Neytral qatlam 25 m da, +11°C. 1015 m chuqurlikda harorat?',41,'°C',0,'(1015 − 25) ÷ 33 = 30; 11 + 30 = +41°C'],
+     ['Har 100 m da harorat 3°C oshsa, 1 km chuqurlikda u necha gradusga ko‘tariladi?',30,'°C',0,'1000 ÷ 100 × 3 = 30°C'],
+     ['Neytral qatlam 20 m da, +14°C. Buloq suvi +47°C. U qancha chuqurlikdan chiqmoqda?',1109,'m',2,'(47 − 14) × 33 = 1089 m; 1089 + 20 = 1109 m']]}
+]},
+{b:'Gidrosfera',m:[
+ {n:'Okean, dengiz va ko‘llarning chuqurligini aniqlash',
+  t:['Okean va dengiz chuqurligi exolot asbobi bilan o‘lchanadi. Kema tubidan yuborilgan tovush okean tubiga urilib, qaytib keladi.',
+     'Tovush suvda sekundiga taxminan 1500 metr tezlikda tarqaladi. Tovush borib-qaytgani uchun bosib o‘tgan yo‘li chuqurlikdan ikki baravar ko‘p.',
+     'Shuning uchun chuqurlik = 1500 × t ÷ 2, bunda t — tovush borib-qaytgan vaqt, soniyada.'],
+  f:'Chuqurlik = 1500 × t ÷ 2  (metr)',
+  m:[['Exolot signali 4 soniyada qaytdi. Chuqurlik qancha?',['1500 × 4 = 6000 m — borib-qaytish yo‘li.','6000 ÷ 2 = 3000 m.'],'3000 m'],
+     ['Chuqurlik 7500 m. Signal necha soniyada qaytadi?',['Borib-qaytish yo‘li: 7500 × 2 = 15 000 m.','15 000 ÷ 1500 = 10 s.'],'10 s']],
+  v:[['Signal 6 soniyada qaytdi. Chuqurlikni toping.',4500,'m',0,'1500 × 6 ÷ 2 = 4500 m'],
+     ['Ko‘lda signal 0,8 soniyada qaytdi. Ko‘l chuqurligi?',600,'m',0,'1500 × 0,8 ÷ 2 = 600 m'],
+     ['Signal 10,4 soniyada qaytdi. Chuqurlik necha metr?',7800,'m',0,'1500 × 10,4 ÷ 2 = 7800 m'],
+     ['Chuqurlik 3750 m. Signal necha soniyada qaytadi?',5,'s',0,'3750 × 2 ÷ 1500 = 5 s']]},
+ {n:'Okean suvining sho‘rligi va harorati',
+  t:['Sho‘rlik — 1 kilogramm dengiz suvida erigan tuzlarning grammdagi miqdori. U promille (‰) bilan ifodalanadi. Dunyo okeanining o‘rtacha sho‘rligi 35‰.',
+     'Suvdagi tuz miqdori = suv massasi (kg) × sho‘rlik (g/kg). Sho‘rlik = tuz miqdori (g) ÷ suv massasi (kg).',
+     'Okean yuzasidagi suv harorati ekvatordan qutblarga tomon pasayadi, chuqurlik ortgan sari ham pasayib, tubda 0…+4°C atrofida bo‘ladi.'],
+  f:'Tuz (g) = suv (kg) × sho‘rlik (‰)\nSho‘rlik = tuz (g) ÷ suv (kg)',
+  m:[['Sho‘rligi 35‰ bo‘lgan 5 kg suvda qancha tuz bor?',['1 kg da 35 g tuz.','5 × 35 = 175 g.'],'175 g'],
+     ['2 kg dengiz suvi bug‘latilganda 80 g tuz qoldi. Sho‘rlik qancha?',['80 ÷ 2 = 40 g har bir kg da.','Sho‘rlik 40‰.'],'40‰']],
+  v:[['Sho‘rligi 38‰ bo‘lgan 3 kg suvda necha gramm tuz bor?',114,'g',0,'3 × 38 = 114 g'],
+     ['Qizil dengiz sho‘rligi 41‰. 10 kg suvida qancha tuz?',410,'g',0,'10 × 41 = 410 g'],
+     ['4 kg suvda 140 g tuz bor. Sho‘rlikni toping.',35,'‰',0,'140 ÷ 4 = 35‰'],
+     ['1 tonna okean suvida (35‰) necha kg tuz bor?',35,'kg',0,'1000 kg × 35 g = 35 000 g = 35 kg']]},
+ {n:'Daryolar: nishablik, suv sarfi, tarmoq zichligi',
+  t:['Daryo tushishi — manba va quyilish joyi balandliklarining ayirmasi. Nishablik — tushishning daryo uzunligiga nisbati, odatda metr/km da: I = (H₁ − H₂) ÷ L.',
+     'Suv sarfi — daryo ko‘ndalang kesimidan 1 sekundda oqib o‘tadigan suv hajmi: Q = S × v. Bunda S — kesim yuzasi (kenglik × o‘rtacha chuqurlik), v — oqim tezligi, m/s.',
+     'Daryo tarmoqlari zichligi — havzadagi barcha daryolar uzunligi yig‘indisining havza maydoniga nisbati, km/km².'],
+  f:'I = (H₁ − H₂) ÷ L\nQ = kenglik × chuqurlik × v\nZichlik = ΣL ÷ maydon',
+  m:[['Daryo manbai 1200 m, quyilishi 200 m, uzunligi 250 km. Nishablik qancha?',['Tushish: 1200 − 200 = 1000 m.','1000 ÷ 250 = 4 m/km.'],'4 m/km'],
+     ['Daryo kengligi 20 m, o‘rtacha chuqurligi 2 m, oqim tezligi 1,5 m/s. Suv sarfi?',['S = 20 × 2 = 40 m².','Q = 40 × 1,5 = 60 m³/s.'],'60 m³/s']],
+  v:[['Manba 3000 m, quyilish 600 m, uzunlik 400 km. Nishablikni toping (m/km).',6,'m/km',0,'(3000 − 600) ÷ 400 = 6 m/km'],
+     ['Kenglik 30 m, o‘rtacha chuqurlik 2,5 m, tezlik 1,2 m/s. Suv sarfi?',90,'m³/s',0,'30 × 2,5 × 1,2 = 90 m³/s'],
+     ['Havzadagi daryolar jami 1800 km, havza maydoni 3000 km². Tarmoq zichligi?',0.6,'km/km²',0,'1800 ÷ 3000 = 0,6 km/km²'],
+     ['Daryo tushishi 240 m, nishabligi 0,8 m/km. Daryo uzunligi necha km?',300,'km',0,'240 ÷ 0,8 = 300 km']]}
+]},
+{b:'Atmosfera',m:[
+ {n:'Havo harorati',
+  t:['Troposferada balandlik ortgan sari harorat pasayadi: har 100 metrda o‘rtacha 0,6°C ga, har 1 kilometrda 6°C ga.',
+     'Sutkalik o‘rtacha harorat — kun davomida o‘lchangan haroratlar yig‘indisini o‘lchashlar soniga bo‘lib topiladi. Yillik o‘rtacha harorat — 12 oylik o‘rtacha haroratlar yig‘indisi 12 ga bo‘linadi.',
+     'Harorat amplitudasi — eng yuqori va eng past harorat orasidagi farq. Manfiy son bo‘lsa, ayirma ishorasi bilan hisoblanadi.'],
+  f:'t(balandlik) = t₀ − 6 × H(km)\nO‘rtacha = yig‘indi ÷ soni\nAmplituda = t(max) − t(min)',
+  m:[['Tog‘ etagida (0 m) +24°C. 3000 m balandlikdagi cho‘qqida harorat qancha?',['3000 m = 3 km.','Harorat 3 × 6 = 18°C ga pasayadi.','24 − 18 = +6°C.'],'+6°C'],
+     ['Kun davomida +2°C, +6°C, +14°C, +10°C o‘lchandi. O‘rtacha va amplituda?',['Yig‘indi: 2 + 6 + 14 + 10 = 32.','O‘rtacha: 32 ÷ 4 = +8°C.','Amplituda: 14 − 2 = 12°C.'],'+8°C; 12°C']],
+  v:[['Etakda +18°C. 2500 m balandlikda harorat qancha?',3,'°C',0,'2,5 × 6 = 15; 18 − 15 = +3°C'],
+     ['4000 m cho‘qqida −10°C. Dengiz sathidagi etakda harorat qancha?',14,'°C',0,'4 × 6 = 24; −10 + 24 = +14°C'],
+     ['+4°C, +8°C, +16°C, +12°C o‘lchandi. Sutkalik o‘rtacha harorat?',10,'°C',0,'(4 + 8 + 16 + 12) ÷ 4 = 40 ÷ 4 = +10°C'],
+     ['Eng yuqori harorat +32°C, eng pasti −8°C. Amplituda?',40,'°C',0,'32 − (−8) = 40°C']]},
+ {n:'Atmosfera bosimi',
+  t:['Normal atmosfera bosimi — dengiz sathida, 45° kenglikda, 0°C haroratda 760 mm simob ustuniga teng. Bu taxminan 1013 gektopaskal.',
+     'Yuqoriga ko‘tarilgan sari bosim kamayadi: har 10 metrda taxminan 1 mm ga, har 100 metrda 10 mm ga. Bosim 1 mm kamayishi uchun zarur balandlik barometrik bosqich deyiladi, u o‘rtacha 10 metr.',
+     '1 mm simob ustuni ≈ 1,33 gektopaskal.'],
+  f:'P = P₀ − H(m) ÷ 10\nH = (P₀ − P) × 10',
+  m:[['Dengiz sathida bosim 760 mm. 1500 m balandlikda bosim qancha?',['1500 ÷ 10 = 150 mm ga kamayadi.','760 − 150 = 610 mm.'],'610 mm'],
+     ['Tog‘ etagida 740 mm, cho‘qqisida 540 mm. Tog‘ balandligi?',['Bosim farqi: 740 − 540 = 200 mm.','200 × 10 = 2000 m.'],'2000 m']],
+  v:[['Dengiz sathida 760 mm. 800 m balandlikda bosim qancha?',680,'mm',0,'800 ÷ 10 = 80; 760 − 80 = 680 mm'],
+     ['Dengiz sathida 750 mm. 2200 m balandlikda bosim?',530,'mm',0,'2200 ÷ 10 = 220; 750 − 220 = 530 mm'],
+     ['Etakda 755 mm, cho‘qqida 655 mm. Nisbiy balandlik necha metr?',1000,'m',0,'(755 − 655) × 10 = 1000 m'],
+     ['750 mm simob ustuni necha gektopaskal? (1 mm = 1,33 gPa)',997.5,'gPa',1,'750 × 1,33 = 997,5 gPa']]},
+ {n:'Shamollar va «shamol guli»',
+  t:['Shamol — havoning yuqori bosimli joydan past bosimli joyga gorizontal harakati. Bosim farqi qancha katta bo‘lsa, shamol shuncha kuchli.',
+     'Shamol qaysi tomondan essa, o‘sha tomon nomi bilan ataladi. Masalan, shimoldan esgan shamol — shimoliy shamol, u janubga qarab esadi.',
+     'Shamol guli — ma’lum davrda shamollar qaysi yo‘nalishdan necha marta esganini ko‘rsatuvchi chizma. Markazdan har bir yo‘nalishga takrorlanish soniga teng kesma qo‘yiladi, uchlari tutashtiriladi. Shamolsiz (shtil) kunlar markazdagi doirachaga yoziladi.'],
+  f:'Takrorlanish (%) = shu yo‘nalish kunlari ÷ jami kunlar × 100',
+  m:[['Bir oyda (30 kun) shimoliy shamol 9 kun esdi. Uning takrorlanishi necha foiz?',['9 ÷ 30 = 0,3.','0,3 × 100 = 30%.'],'30%'],
+     ['Shamol shimoli-sharqdan esmoqda. U qaysi azimut tomonga esadi?',['Shimoli-sharq — 45°.','Shamol qarama-qarshi tomonga esadi: 45° + 180° = 225°.','Ya’ni janubi-g‘arbga.'],'225°']],
+  v:[['Iyulda (31 kun) g‘arbiy shamol 12 kun esdi. Takrorlanishi necha foiz?',38.7,'%',0.2,'12 ÷ 31 × 100 ≈ 38,7%'],
+     ['30 kunda: shimoliy 8, sharqiy 4, janubiy 5, g‘arbiy 10 kun. Necha kun shtil bo‘lgan?',3,'kun',0,'30 − (8 + 4 + 5 + 10) = 3 kun'],
+     ['Shamol janubi-sharqdan esmoqda. U qaysi azimut tomonga esadi?',315,'°',0,'Janubi-sharq 135°; 135° + 180° = 315°'],
+     ['A nuqtada bosim 762 mm, B nuqtada 751 mm. Shamol qaysi nuqtadan esadi? (A yoki B)',['a'],'',0,'Shamol yuqori bosimli A nuqtadan past bosimli B ga esadi']]},
+ {n:'Havo namligi va namlanish koeffitsiyenti',
+  t:['Absolyut namlik — 1 m³ havodagi suv bug‘ining grammdagi miqdori. Har bir haroratda havo ma’lum chegaragacha bug‘ sig‘diradi — bu maksimal namlik. Masalan, +20°C da taxminan 17 g/m³.',
+     'Nisbiy namlik — havodagi bug‘ maksimal miqdorining necha foizini tashkil etishi: nisbiy namlik = absolyut namlik ÷ maksimal namlik × 100%.',
+     'Namlanish koeffitsiyenti K = yillik yog‘in ÷ yillik bug‘lanuvchanlik. K > 1 — ortiqcha nam, K ≈ 1 — yetarli, K < 1 — namlik yetishmaydi.'],
+  f:'Nisbiy namlik = a ÷ A × 100%\nK = yog‘in ÷ bug‘lanuvchanlik',
+  m:[['+20°C da maksimal namlik 17 g/m³, havoda 8,5 g bug‘ bor. Nisbiy namlik?',['8,5 ÷ 17 = 0,5.','0,5 × 100 = 50%.'],'50%'],
+     ['Yillik yog‘in 200 mm, bug‘lanuvchanlik 1000 mm. Namlanish koeffitsiyenti?',['K = 200 ÷ 1000 = 0,2.','K < 1 — namlik yetishmaydi (cho‘l).'],'0,2']],
+  v:[['+10°C da maksimal namlik 9 g/m³, havoda 6,3 g bor. Nisbiy namlik necha foiz?',70,'%',0,'6,3 ÷ 9 × 100 = 70%'],
+     ['+30°C da maksimal namlik 30 g/m³, nisbiy namlik 40%. Absolyut namlik?',12,'g/m³',0,'30 × 0,4 = 12 g/m³'],
+     ['Yog‘in 600 mm, bug‘lanuvchanlik 400 mm. K ni toping.',1.5,'',0,'600 ÷ 400 = 1,5 — ortiqcha nam'],
+     ['Yog‘in 450 mm, bug‘lanuvchanlik 1500 mm. K ni toping.',0.3,'',0,'450 ÷ 1500 = 0,3 — namlik yetishmaydi']]},
+ {n:'Yog‘inlar',
+  t:['Yog‘in miqdori millimetrda o‘lchanadi. 1 mm yog‘in 1 m² yuzaga 1 litr suv tushganini bildiradi.',
+     'Yillik yog‘in — 12 oylik yog‘inlar yig‘indisi. Oylik o‘rtacha — yillik yog‘in ÷ 12.',
+     'Tushgan suv hajmi = yuza × yog‘in qatlami. 1 km² maydonga 1 mm yog‘in — 1000 m³ suv.'],
+  f:'1 mm × 1 m² = 1 l\n1 mm × 1 km² = 1000 m³',
+  m:[['1 gektar (10 000 m²) maydonga 25 mm yog‘in tushdi. Qancha suv?',['10 000 × 25 = 250 000 litr.','250 000 l = 250 m³.'],'250 m³'],
+     ['Oylik yog‘inlar: 60, 55, 70, 45, 30, 10, 3, 2, 5, 25, 40, 55 mm. Yillik yog‘in?',['Hammasini qo‘shamiz.','60+55+70+45+30+10+3+2+5+25+40+55 = 400 mm.'],'400 mm']],
+  v:[['20 m² tomga 15 mm yomg‘ir yog‘di. Necha litr suv to‘planadi?',300,'l',0,'20 × 15 = 300 l'],
+     ['1 km² maydonga 8 mm yog‘in tushdi. Necha m³ suv?',8000,'m³',0,'8 × 1000 = 8000 m³'],
+     ['Yillik yog‘in 360 mm. Oylik o‘rtacha?',30,'mm',0,'360 ÷ 12 = 30 mm'],
+     ['Yillik yog‘in 1200 mm, uning 40% i yozda tushadi. Yozgi yog‘in?',480,'mm',0,'1200 × 0,4 = 480 mm']]}
+]},
+{b:'Materiklar va okeanlar',m:[
+ {n:'Dunyo okeani va uning qismlari',
+  t:['Dunyo okeani Yer yuzasining taxminan 71 foizini — 361 million km² ni egallaydi. Yer yuzasining umumiy maydoni 510 million km².',
+     'U Tinch, Atlantika, Hind va Shimoliy Muz okeanlariga bo‘linadi. Tinch okean eng katta va eng chuqur — taxminan 178,7 million km²; eng chuqur joyi Mariana botig‘i, taxminan 11 022 m.',
+     'Atlantika okeani taxminan 91,6, Hind okeani 76,2, Shimoliy Muz okeani 14,8 million km².'],
+  f:'Ulush (%) = qism ÷ butun × 100',
+  m:[['Okeanlar 361 mln km², Yer yuzasi 510 mln km². Okeanlar ulushi?',['361 ÷ 510 = 0,708.','≈ 70,8%.'],'≈ 71%'],
+     ['Tinch okean Shimoliy Muz okeanidan necha marta katta?',['178,7 ÷ 14,8 ≈ 12,1.'],'≈ 12 marta']],
+  v:[['Quruqlik maydoni necha mln km²? (510 − 361)',149,'mln km²',0,'510 − 361 = 149 mln km²'],
+     ['Atlantika okeani (91,6) Dunyo okeanining (361) necha foizi?',25.4,'%',0.3,'91,6 ÷ 361 × 100 ≈ 25,4%'],
+     ['Tinch okean Hind okeanidan necha mln km² katta?',102.5,'mln km²',0,'178,7 − 76,2 = 102,5'],
+     ['Eng katta va chuqur okean qaysi?',['tinch','tinch okean','tinch okeani'],'',0,'Tinch okean']]},
+ {n:'Materiklar tabiiy geografiyasi',
+  t:['Yerda 6 ta materik bor: Yevrosiyo, Afrika, Shimoliy Amerika, Janubiy Amerika, Antarktida va Avstraliya.',
+     'Maydonlari taxminan: Yevrosiyo 54, Afrika 30,3, Shimoliy Amerika 24,2, Janubiy Amerika 17,8, Antarktida 14, Avstraliya 7,7 million km².',
+     'Materikning shimoldan janubga uzunligi chekka nuqtalari kengliklari farqini 111 km ga ko‘paytirib, taxminan topiladi.'],
+  f:'Uzunlik ≈ Δφ × 111 km',
+  m:[['Afrikaning shimoliy chekkasi ~37° sh.k., janubiy chekkasi ~35° j.k. Uzunligi?',['Turli yarim sharlar: 37 + 35 = 72°.','72 × 111 = 7992 km ≈ 8000 km.'],'≈ 8000 km'],
+     ['Yevrosiyo Avstraliyadan necha marta katta?',['54 ÷ 7,7 ≈ 7.'],'≈ 7 marta']],
+  v:[['Janubiy Amerika: shimolda ~12° sh.k., janubda ~54° j.k. Uzunligi necha km?',7326,'km',10,'(12 + 54) × 111 = 66 × 111 = 7326 km'],
+     ['Avstraliya: shimolda ~11° j.k., janubda ~39° j.k. Uzunligi necha km?',3108,'km',10,'Bir yarim shar: (39 − 11) × 111 = 28 × 111 = 3108 km'],
+     ['Afrika va Janubiy Amerika maydonlari yig‘indisi (mln km²)?',48.1,'mln km²',0,'30,3 + 17,8 = 48,1'],
+     ['Eng kichik materik qaysi?',['avstraliya'],'',0,'Avstraliya']]}
+]},
+{b:'Soat mintaqalari va vaqt hisobi',m:[
+ {n:'Mahalliy vaqt, mintaqa vaqti va dunyo vaqti',
+  t:['Yer o‘z o‘qi atrofida 24 soatda 360° aylanadi. Demak, 1 soatda 15°, 1 gradusda 4 daqiqa.',
+     'Mahalliy vaqt — har bir meridianning o‘z vaqti. Sharqdagi joyda vaqt oldinda, g‘arbdagi joyda orqada bo‘ladi. Vaqt farqi = uzunlik farqi × 4 daqiqa.',
+     'Mintaqa vaqti: Yer 24 ta soat mintaqasiga bo‘lingan, har biri 15°. Dunyo vaqti — Grinvich meridiani vaqti. O‘zbekiston UTC+5 mintaqasida, ya’ni Grinvichdan 5 soat oldinda.'],
+  f:'1° = 4 daqiqa, 15° = 1 soat\nSharqda — qo‘shiladi, g‘arbda — ayiriladi',
+  m:[['Toshkent 69° sh.u., Samarqand 67° sh.u. Toshkentda mahalliy vaqt 12:00. Samarqandda?',['Uzunlik farqi: 69 − 67 = 2°.','2 × 4 = 8 daqiqa.','Samarqand g‘arbda — ayiramiz: 12:00 − 0:08 = 11:52.'],'11:52'],
+     ['Grinvichda soat 9:00. Toshkentda (UTC+5) soat necha?',['Toshkent 5 soat oldinda.','9 + 5 = 14:00.'],'14:00']],
+  v:[['30° uzunlik farqi necha daqiqa vaqt farqi beradi?',120,'daqiqa',0,'30 × 4 = 120 daqiqa = 2 soat'],
+     ['Toshkentda (UTC+5) 15:00. Londonda (UTC+0) soat necha?','10:00','',0,'15 − 5 = 10:00'],
+     ['45° sh.u. da mahalliy vaqt 10:00. 75° sh.u. da soat necha?','12:00','',0,'(75 − 45) × 4 = 120 daqiqa = 2 soat; sharqda: 10 + 2 = 12:00'],
+     ['60° sh.u. da mahalliy vaqt 8:00. Grinvichda (0°) soat necha?','4:00','',0,'60 × 4 = 240 daqiqa = 4 soat; g‘arbda: 8 − 4 = 4:00']]}
+]},
+{b:'Geografiyada kuzatishlar',m:[
+ {n:'Ob-havoni kuzatish va oldindan aytish',
+  t:['Ob-havo — muayyan joyda ma’lum vaqtdagi troposfera holati: harorat, bosim, namlik, shamol, bulut va yog‘in.',
+     'Kuzatish kundaligida har kuni bir xil vaqtda harorat termometr bilan, bosim barometr bilan, shamol yo‘nalishi flyuger bilan o‘lchanadi; bulutlilik va yog‘in yozib boriladi.',
+     'Oddiy belgilar: bosim pasaysa — yog‘in ehtimoli oshadi; bosim ko‘tarilsa — havo ochiladi. Kechqurun shudring tushishi ertaga ochiq havo bo‘lishidan darak beradi.'],
+  f:'O‘rtacha = yig‘indi ÷ kunlar\nUlush (%) = kunlar ÷ jami × 100',
+  m:[['Hafta haroratlari: +12, +14, +11, +9, +13, +15, +10°C. Haftalik o‘rtacha?',['Yig‘indi: 84.','84 ÷ 7 = +12°C.'],'+12°C'],
+     ['Uch kunda bosim 758 mm dan 748 mm ga tushdi. Nima kutiladi?',['Bosim 10 mm tushdi.','Bosim pasaysa — bulut va yog‘in ehtimoli oshadi.'],'Yog‘in ehtimoli']],
+  v:[['5 kunlik harorat: +20, +22, +25, +23, +20°C. O‘rtacha harorat?',22,'°C',0,'110 ÷ 5 = +22°C'],
+     ['Bosim 745 mm dan 757 mm ga ko‘tarildi. Necha mm ga o‘zgardi?',12,'mm',0,'757 − 745 = 12 mm (havo ochiladi)'],
+     ['30 kundan 12 kuni bulutli bo‘ldi. Bulutli kunlar ulushi necha foiz?',40,'%',0,'12 ÷ 30 × 100 = 40%'],
+     ['Bosim keskin pasaymoqda. Ertaga yog‘in bo‘ladimi? (ha / yo‘q)',['ha'],'',0,'Bosim pasaysa — yog‘in ehtimoli oshadi']]}
+]},
+{b:'Quyoshning ufqdan balandligi',m:[
+ {n:'Yilning turli vaqtida Quyosh balandligi',
+  t:['Quyoshning tush paytidagi ufqdan balandligi joyning kengligiga va yil fasliga bog‘liq.',
+     'Shimoliy yarim sharda: 21-mart va 23-sentabrda h = 90° − φ; 22-iyunda h = 90° − φ + 23,5°; 22-dekabrda h = 90° − φ − 23,5°. Bunda φ — joyning kengligi.',
+     'Quyosh tik, ya’ni 90° burchak bilan tushadigan joy: tengkunliklarda ekvatorda, 22-iyunda Shimoliy tropikda (23,5° sh.k.), 22-dekabrda Janubiy tropikda.'],
+  f:'Tengkunlik: h = 90° − φ\n22-iyun: h = 90° − φ + 23,5°\n22-dekabr: h = 90° − φ − 23,5°',
+  m:[['Toshkent 41° sh.k. 22-iyun kuni tushda Quyosh balandligi?',['h = 90 − 41 + 23,5.','= 72,5°.'],'72,5°'],
+     ['Toshkentda 22-dekabr kuni Quyosh balandligi?',['h = 90 − 41 − 23,5.','= 25,5°.'],'25,5°']],
+  v:[['40° sh.k. da 21-mart kuni Quyosh balandligi?',50,'°',0,'90 − 40 = 50°'],
+     ['60° sh.k. da 22-iyun kuni Quyosh balandligi?',53.5,'°',0,'90 − 60 + 23,5 = 53,5°'],
+     ['66,5° sh.k. (Shimoliy qutb doirasi) da 22-dekabr kuni Quyosh balandligi?',0,'°',0,'90 − 66,5 − 23,5 = 0° — Quyosh ufqdan chiqmaydi'],
+     ['Tengkunlik kuni Quyosh 35° balandlikda. Joyning kengligi?',55,'°',0,'φ = 90 − 35 = 55°']]}
+]},
+{b:'Ijtimoiy-iqtisodiy geografiya',m:[
+ {n:'Aholi soni va zichligi',
+  t:['Aholi zichligi — 1 km² maydonga to‘g‘ri keladigan aholi soni.',
+     'Zichlik = aholi soni ÷ maydon (kishi/km²). Undan aholi soni = zichlik × maydon, maydon = aholi soni ÷ zichlik.'],
+  f:'Z = aholi ÷ maydon',
+  m:[['Viloyatda 2 000 000 kishi yashaydi, maydoni 20 000 km². Zichlik?',['2 000 000 ÷ 20 000 = 100.'],'100 kishi/km²'],
+     ['Zichlik 80 kishi/km², maydon 5000 km². Aholi soni?',['80 × 5000 = 400 000.'],'400 000 kishi']],
+  v:[['3 600 000 kishi, maydon 4500 km². Zichlik?',800,'kishi/km²',0,'3 600 000 ÷ 4500 = 800'],
+     ['Aholi 1 500 000, zichlik 50 kishi/km². Maydon necha km²?',30000,'km²',0,'1 500 000 ÷ 50 = 30 000 km²'],
+     ['Zichlik 120 kishi/km², maydon 15 000 km². Aholi soni?',1800000,'kishi',0,'120 × 15 000 = 1 800 000'],
+     ['Mamlakat maydoni 9,6 mln km², aholisi 1400 mln. Zichlik (kishi/km²)?',145.8,'kishi/km²',0.3,'1400 ÷ 9,6 ≈ 145,8']]},
+ {n:'Tug‘ilish, o‘lim, tabiiy va mexanik ko‘payish',
+  t:['Tug‘ilish koeffitsiyenti — bir yilda har 1000 kishiga to‘g‘ri keladigan tug‘ilganlar soni, promille (‰) da. O‘lim koeffitsiyenti ham shunday hisoblanadi.',
+     'Tabiiy o‘sish = tug‘ilganlar − o‘lganlar. Koeffitsiyentlarda ham: tabiiy o‘sish (‰) = tug‘ilish (‰) − o‘lim (‰).',
+     'Mexanik o‘sish = kelganlar − ketganlar. Umumiy o‘sish = tabiiy o‘sish + mexanik o‘sish.'],
+  f:'Koeffitsiyent (‰) = soni ÷ aholi × 1000\nTabiiy o‘sish = tug‘ilish − o‘lim',
+  m:[['Aholi 500 000, bir yilda 12 000 tug‘ildi, 2500 vafot etdi. Koeffitsiyentlar?',['Tug‘ilish: 12 000 ÷ 500 000 × 1000 = 24‰.','O‘lim: 2500 ÷ 500 000 × 1000 = 5‰.','Tabiiy o‘sish: 24 − 5 = 19‰.'],'19‰'],
+     ['Tabiiy o‘sish 9500 kishi, 3000 kishi keldi, 5000 kishi ketdi. Umumiy o‘sish?',['Mexanik o‘sish: 3000 − 5000 = −2000.','Umumiy: 9500 − 2000 = 7500 kishi.'],'7500 kishi']],
+  v:[['Aholi 200 000, bir yilda 5000 tug‘ildi. Tug‘ilish koeffitsiyenti (‰)?',25,'‰',0,'5000 ÷ 200 000 × 1000 = 25‰'],
+     ['Tug‘ilish 22‰, o‘lim 5‰. Tabiiy o‘sish (‰)?',17,'‰',0,'22 − 5 = 17‰'],
+     ['Aholi 1 000 000, tabiiy o‘sish 18‰. Bir yilda necha kishi ko‘paydi?',18000,'kishi',0,'1 000 000 × 18 ÷ 1000 = 18 000'],
+     ['4000 kishi keldi, 6500 kishi ketdi. Mexanik o‘sish?',-2500,'kishi',0,'4000 − 6500 = −2500 (aholi kamaydi)']]},
+ {n:'Urbanizatsiya',
+  t:['Urbanizatsiya — shaharlar va shahar aholisi ulushining o‘sishi, shahar turmush tarzining yoyilishi.',
+     'Urbanizatsiya darajasi = shahar aholisi ÷ jami aholi × 100%. Qishloq aholisi ulushi = 100% − urbanizatsiya darajasi.'],
+  f:'U (%) = shahar aholisi ÷ jami × 100',
+  m:[['Mamlakatda 36 mln aholi, 18,36 mln i shaharda. Urbanizatsiya darajasi?',['18,36 ÷ 36 = 0,51.','51%.'],'51%'],
+     ['Viloyat aholisi 3 mln, urbanizatsiya 40%. Shahar va qishloq aholisi?',['Shahar: 3 × 0,4 = 1,2 mln.','Qishloq: 3 − 1,2 = 1,8 mln.'],'1,2 mln va 1,8 mln']],
+  v:[['Aholi 2,5 mln, shaharda 1 mln. Urbanizatsiya darajasi (%)?',40,'%',0,'1 ÷ 2,5 × 100 = 40%'],
+     ['Urbanizatsiya 63%. Qishloq aholisi ulushi?',37,'%',0,'100 − 63 = 37%'],
+     ['Aholi 4,2 mln, urbanizatsiya 30%. Shahar aholisi necha mln?',1.26,'mln',0,'4,2 × 0,3 = 1,26 mln'],
+     ['Shaharda 900 000, qishloqda 600 000 kishi. Urbanizatsiya (%)?',60,'%',0,'900 000 ÷ 1 500 000 × 100 = 60%']]},
+ {n:'Ixtisoslashuv koeffitsiyenti',
+  t:['Ixtisoslashuv — hududning biror mahsulotni o‘z ehtiyojidan ko‘p, boshqa hududlar uchun ham ishlab chiqarishi.',
+     'Ixtisoslashuv koeffitsiyenti K = hududning mamlakat mahsulotidagi ulushi (%) ÷ uning mamlakat aholisidagi ulushi (%).',
+     'K > 1 bo‘lsa — hudud shu tarmoqqa ixtisoslashgan; K < 1 bo‘lsa — ixtisoslashmagan.'],
+  f:'K = mahsulotdagi ulush ÷ aholidagi ulush',
+  m:[['Viloyatda mamlakat aholisining 8% i yashaydi, paxtaning 16% i yetishtiriladi. K?',['K = 16 ÷ 8 = 2.','K > 1 — paxtachilikka ixtisoslashgan.'],'2'],
+     ['Aholining 10% i, kartoshkaning 6% i. K?',['K = 6 ÷ 10 = 0,6.','K < 1 — ixtisoslashmagan.'],'0,6']],
+  v:[['Aholidagi ulush 5%, mahsulotdagi ulush 12%. K?',2.4,'',0,'12 ÷ 5 = 2,4'],
+     ['Aholidagi ulush 12%, mahsulotdagi ulush 9%. K?',0.75,'',0,'9 ÷ 12 = 0,75'],
+     ['K = 1,5, aholidagi ulush 6%. Mahsulotdagi ulush (%)?',9,'%',0,'1,5 × 6 = 9%'],
+     ['K = 2, mahsulotdagi ulush 14%. Aholidagi ulush (%)?',7,'%',0,'14 ÷ 2 = 7%']]},
+ {n:'Statistik ma’lumotlar asosida diagramma tuzish',
+  t:['Statistik ma’lumotlarni ko‘rgazmali qilish uchun ustunli, chiziqli va doiraviy diagrammalar chiziladi.',
+     'Doiraviy diagrammada butun doira 360° = 100%. Demak, 1% = 3,6°. Sektor burchagi = ulush (%) × 3,6°.',
+     'Avval har bir qismning ulushi foizga aylantiriladi: ulush = qism ÷ jami × 100%.'],
+  f:'Burchak = ulush (%) × 3,6°',
+  m:[['Sanoat ulushi 35%. Doiraviy diagrammada sektor burchagi?',['35 × 3,6 = 126°.'],'126°'],
+     ['Jami 200 ming t mahsulotdan 50 ming t — bug‘doy. Sektor burchagi?',['Ulush: 50 ÷ 200 × 100 = 25%.','25 × 3,6 = 90°.'],'90°']],
+  v:[['Ulush 20%. Sektor burchagi necha gradus?',72,'°',0,'20 × 3,6 = 72°'],
+     ['Ulush 45%. Sektor burchagi?',162,'°',0,'45 × 3,6 = 162°'],
+     ['Jami 120, qism 30. Sektor burchagi?',90,'°',0,'30 ÷ 120 × 100 = 25%; 25 × 3,6 = 90°'],
+     ['Sektor burchagi 54°. Bu necha foiz?',15,'%',0,'54 ÷ 3,6 = 15%']]},
+ {n:'Eksport, import va tashqi savdo aylanmasi',
+  t:['Eksport — mamlakatdan chet elga sotilgan tovar va xizmatlar; import — chetdan olib kelinganlari.',
+     'Tashqi savdo aylanmasi = eksport + import. Savdo balansi (saldo) = eksport − import. Musbat bo‘lsa — ijobiy (faol), manfiy bo‘lsa — salbiy (passiv) balans.',
+     'Eksport ulushi = eksport ÷ aylanma × 100%.'],
+  f:'Aylanma = E + I\nSaldo = E − I',
+  m:[['Eksport 15 mlrd $, import 20 mlrd $. Aylanma va saldo?',['Aylanma: 15 + 20 = 35 mlrd $.','Saldo: 15 − 20 = −5 mlrd $ — salbiy balans.'],'35 va −5'],
+     ['Shu holatda eksport ulushi?',['15 ÷ 35 × 100 ≈ 42,9%.'],'≈ 42,9%']],
+  v:[['Eksport 24, import 18 mlrd $. Tashqi savdo aylanmasi?',42,'mlrd $',0,'24 + 18 = 42'],
+     ['Eksport 24, import 18 mlrd $. Savdo saldosi?',6,'mlrd $',0,'24 − 18 = 6 — ijobiy balans'],
+     ['Aylanma 50, import 32 mlrd $. Eksport?',18,'mlrd $',0,'50 − 32 = 18'],
+     ['Eksport 8, aylanma 40 mlrd $. Eksport ulushi (%)?',20,'%',0,'8 ÷ 40 × 100 = 20%']]}
+]}
+];
+
+/* ---- 📐 v227: har mavzuga qo'shimcha tushuntirish, chizma va ~20 tadan vazifa (sonlari har xil, javoblari hisoblab chiqiladi) ---- */
+const msR=s=>{let x=(s*2654435761)>>>0||1;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}};
+const msRi=(R,a,b,st)=>{st=st||1;return a+Math.floor(R()*(Math.floor((b-a)/st)+1))*st},msPk=(R,a)=>a[Math.floor(R()*a.length)];
+const msYx=(n,d)=>{const k=Math.pow(10,d==null?2:d);return Math.round(n*k)/k};
+const msF=n=>{n=msYx(n,2);const m=n<0?'−':'',a=Math.abs(n),[i,f]=String(a).split('.');return m+(a>=10000?i.replace(/\B(?=(\d{3})+(?!\d))/g,' '):i)+(f?','+f:'')};
+const msBos=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MS_YON=[['shimol',0],['shimoli-sharq',45],['sharq',90],['janubi-sharq',135],['janub',180],['janubi-g‘arb',225],['g‘arb',270],['shimoli-g‘arb',315]];
+const MS_RANG=['#4f46e5','#0ea5e9','#10b981','#f59e0b','#ef4444','#a855f7','#14b8a6','#f97316','#64748b','#ec4899','#84cc16','#06b6d4'];
+
+/* ---- chizmalar (SVG): mavzu rangiga moslashadi ---- */
+const msSvg=(w,h,ic)=>`<svg class="ms-svg" viewBox="0 0 ${w} ${h}" role="img">${ic}</svg>`;
+const msT=(x,y,t,o)=>{o=o||{};return `<text x="${x}" y="${y}" font-size="${o.s||12}" text-anchor="${o.a||'middle'}" font-weight="${o.b||600}" class="${o.c||'mt'}"${o.f?` fill="${o.f}"`:''}>${t}</text>`};
+const MS_D={
+ kompas(az){let s='<circle cx="150" cy="120" r="92" class="ml" fill="none" stroke-width="2"/>';for(let a=0;a<360;a+=15){const r=a%45?84:78,x1=150+Math.sin(a*Math.PI/180)*92,y1=120-Math.cos(a*Math.PI/180)*92,x2=150+Math.sin(a*Math.PI/180)*r,y2=120-Math.cos(a*Math.PI/180)*r;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ml" stroke-width="1.5"/>`}
+  [['Shimol 0°',0],['Sharq 90°',90],['Janub 180°',180],['G‘arb 270°',270]].forEach(([t,a])=>{const x=150+Math.sin(a*Math.PI/180)*108,y=124-Math.cos(a*Math.PI/180)*110;s+=msT(x,y,t,{s:11,b:800})});
+  const ax=150+Math.sin(az*Math.PI/180)*80,ay=120-Math.cos(az*Math.PI/180)*80;
+  s+=`<path d="M150 120 L150 40" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/><path d="M150 120 L${ax} ${ay}" stroke="#4f46e5" stroke-width="3.5" marker-end="url(#msUq)"/><path d="M150 82 A38 38 0 0 1 ${150+Math.sin(az*Math.PI/180)*38} ${120-Math.cos(az*Math.PI/180)*38}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`+msT(176,92,az+'°',{s:13,b:900,f:'#f59e0b'})+'<circle cx="150" cy="120" r="4" fill="#4f46e5"/>';
+  return msSvg(300,240,'<defs><marker id="msUq" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4f46e5"/></marker></defs>'+s)},
+ gorizont(){return msSvg(320,200,`<path d="M0 190 Q160 110 320 190" fill="rgba(16,185,129,.18)" stroke="#10b981" stroke-width="2"/><rect x="40" y="96" width="10" height="64" fill="#64748b"/><circle cx="45" cy="92" r="5" fill="#4f46e5"/>
+  <line x1="45" y1="92" x2="300" y2="139" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/><circle cx="214" cy="123" r="4" fill="#ef4444"/>${msT(214,112,'ufq',{s:12,b:800,f:'#ef4444'})}${msT(24,130,'h',{s:14,b:900})}${msT(130,95,'H = 3,86 · √h',{s:13,b:900,f:'#4f46e5'})}${msT(160,185,'Yer yuzasi (sharsimon)',{s:11})}`)},
+ masshtab(){let s='';for(let i=0;i<5;i++)s+=`<rect x="${30+i*52}" y="60" width="52" height="12" fill="${i%2?'#fff':'#1e293b'}" class="ml" stroke-width="1"/>`+msT(30+i*52,92,i,{s:12,b:800});
+  return msSvg(320,130,s+msT(290,92,'5 km',{s:12,b:800})+msT(160,40,'1 : 100 000   →   1 sm = 1 km',{s:14,b:900,f:'#4f46e5'})+msT(160,118,'Chiziqli masshtab: har bir bo‘lak 1 sm',{s:11}))},
+ gorizontal(){let s='';[[110,56,'100'],[86,44,'120'],[62,32,'140'],[38,20,'160']].forEach(([rx,ry,t],i)=>{s+=`<ellipse cx="130" cy="80" rx="${rx}" ry="${ry}" fill="rgba(16,185,129,${.08+i*.08})" stroke="#a16207" stroke-width="1.6"/>`+msT(130+rx-14,84,t,{s:10,b:800,f:'#a16207'})});
+  s+='<path d="M130 136 l0 6" stroke="#a16207" stroke-width="2"/><circle cx="130" cy="80" r="3" fill="#ef4444"/>'+msT(130,74,'172 m',{s:11,b:900,f:'#ef4444'});
+  s+='<path d="M20 230 L60 230 Q95 200 110 180 Q130 150 150 180 Q170 205 200 230 L240 230" fill="rgba(16,185,129,.2)" stroke="#10b981" stroke-width="2"/>'+msT(260,232,'profil',{s:11,a:'start'})+msT(130,165,'cho‘qqi',{s:10});
+  return msSvg(300,250,s+msT(250,40,'kesim 20 m',{s:11,b:800,f:'#4f46e5'}))},
+ tor(){let s='<rect x="40" y="20" width="240" height="160" fill="rgba(14,165,233,.08)" class="ml" stroke-width="1.5"/>';
+  for(let i=0;i<=4;i++){s+=`<line x1="40" y1="${20+i*40}" x2="280" y2="${20+i*40}" class="ml" stroke-dasharray="3 3"/>`+msT(30,24+i*40,(40-i*10)+'°',{s:10,a:'end'})}
+  for(let i=0;i<=6;i++){s+=`<line x1="${40+i*40}" y1="20" x2="${40+i*40}" y2="180" class="ml" stroke-dasharray="3 3"/>`+msT(40+i*40,196,(50+i*10)+'°',{s:10})}
+  s+='<circle cx="160" cy="80" r="6" fill="#ef4444"/>'+msT(160,70,'A (25° sh.k., 80° sh.u.)',{s:11,b:900,f:'#ef4444'});
+  return msSvg(300,210,s+msT(296,108,'parallellar → kenglik',{s:9,a:'end',f:'#0ea5e9'}))},
+ globus(){let s='<circle cx="150" cy="110" r="90" fill="rgba(14,165,233,.12)" stroke="#0ea5e9" stroke-width="2"/>';[20,45,70].forEach(r=>s+=`<ellipse cx="150" cy="110" rx="${r}" ry="90" fill="none" stroke="#0ea5e9" stroke-width="1"/>`);
+  [-60,-30,0,30,60].forEach(f=>{const y=110-Math.sin(f*Math.PI/180)*90,w=Math.cos(f*Math.PI/180)*90;s+=`<line x1="${150-w}" y1="${y}" x2="${150+w}" y2="${y}" stroke="${f?'#0ea5e9':'#ef4444'}" stroke-width="${f?1:2}"/>`});
+  s+=msT(262,114,'ekvator: 1° = 111,3 km',{s:10,a:'start',f:'#ef4444',b:800})+msT(232,32,'60°: 1° ≈ 55,8 km',{s:10,a:'start',b:800})+msT(150,214,'meridian bo‘ylab 1° ≈ 111 km',{s:11,b:800,f:'#4f46e5'});
+  return msSvg(380,222,s)},
+ chaqmoq(){return msSvg(320,170,`<path d="M250 20 l-22 44 h18 l-26 50" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/><ellipse cx="250" cy="22" rx="46" ry="16" fill="#94a3b8"/>
+  <circle cx="40" cy="118" r="8" fill="#4f46e5"/><path d="M40 126 v22 M40 134 l-10 8 M40 134 l10 8 M40 148 l-8 14 M40 148 l8 14" stroke="#4f46e5" stroke-width="3"/>
+  <line x1="60" y1="150" x2="220" y2="150" stroke="#10b981" stroke-width="2" marker-end="url(#msUq2)"/>${msT(140,142,'masofa = t × 340 m',{s:13,b:900,f:'#10b981'})}${msT(140,166,'tovush 1 sekundda ≈ 340 m',{s:11})}
+  <defs><marker id="msUq2" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#10b981"/></marker></defs>`)},
+ litos(){const L=[['Neytral qatlam (20 m)','+10°C','#a3e635'],['350 m','+20°C','#facc15'],['680 m','+30°C','#fb923c'],['1010 m','+40°C','#ef4444']];let s='';
+  L.forEach(([a,b,c],i)=>{s+=`<rect x="40" y="${20+i*44}" width="240" height="44" fill="${c}" opacity=".55"/>`+msT(50,46+i*44,a,{s:12,a:'start',b:800})+msT(270,46+i*44,b,{s:13,a:'end',b:900})});
+  return msSvg(320,210,s+msT(160,204,'Har 33 m chuqurlikda harorat +1°C',{s:11,b:800,f:'#4f46e5'}))},
+ exolot(){return msSvg(320,200,`<rect x="0" y="40" width="320" height="160" fill="rgba(14,165,233,.15)"/><path d="M120 40 h80 l-12 16 h-56z" fill="#64748b"/><rect x="150" y="26" width="10" height="14" fill="#64748b"/>
+  <path d="M0 180 Q80 168 160 184 T320 176 V200 H0z" fill="#a16207" opacity=".6"/><line x1="150" y1="58" x2="150" y2="180" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/><line x1="170" y1="180" x2="170" y2="58" stroke="#10b981" stroke-width="2" stroke-dasharray="5 4"/>
+  ${msT(140,120,'tovush ↓',{s:11,a:'end',b:800,f:'#ef4444'})}${msT(180,120,'qaytdi ↑',{s:11,a:'start',b:800,f:'#10b981'})}${msT(160,16,'Chuqurlik = 1500 × t ÷ 2',{s:13,b:900,f:'#4f46e5'})}`)},
+ daryo(){return msSvg(320,190,`<path d="M20 40 L60 40 L80 120 L240 120 L260 40 L300 40" fill="none" stroke="#a16207" stroke-width="3"/><path d="M64 56 L256 56 L240 120 L80 120z" fill="rgba(14,165,233,.35)"/>
+  <line x1="64" y1="48" x2="256" y2="48" stroke="#4f46e5" stroke-width="1.5"/>${msT(160,44,'kenglik (m)',{s:11,b:800,f:'#4f46e5'})}<line x1="160" y1="56" x2="160" y2="120" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>${msT(166,92,'chuqurlik',{s:11,a:'start',b:800,f:'#ef4444'})}
+  ${msT(160,150,'S = kenglik × o‘rtacha chuqurlik',{s:12,b:800})}${msT(160,172,'Q = S × v   (m³/s)',{s:14,b:900,f:'#0ea5e9'})}`)},
+ tog(){const Y=[[0,760],[1000,660],[2000,560],[3000,460]];let s='<path d="M20 200 L160 30 L300 200z" fill="rgba(16,185,129,.22)" stroke="#10b981" stroke-width="2"/>';
+  Y.forEach(([h,p],i)=>{const y=200-i*52;s+=`<line x1="${160-(200-y)*.82}" y1="${y}" x2="${160+(200-y)*.82+40}" y2="${y}" class="ml" stroke-dasharray="3 3"/>`+msT(306,y-4,p+' mm',{s:11,a:'end',b:900,f:'#4f46e5'})+msT(14,y-4,h+' m',{s:10,a:'start'})});
+  return msSvg(320,215,s+msT(160,212,'Har 10 m da bosim ≈ 1 mm kamayadi',{s:11,b:800}))},
+ quyosh(f){const h=90-f,a=h*Math.PI/180;return msSvg(320,190,`<line x1="20" y1="160" x2="300" y2="160" class="ml" stroke-width="2"/><circle cx="${60+Math.cos(a)*200}" cy="${160-Math.sin(a)*130}" r="14" fill="#f59e0b"/>
+  <line x1="60" y1="160" x2="${60+Math.cos(a)*186}" y2="${160-Math.sin(a)*121}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M110 160 A50 50 0 0 0 ${60+Math.cos(a)*50} ${160-Math.sin(a)*50}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+  ${msT(124,148,'h = '+h+'°',{s:13,b:900,f:'#4f46e5',a:'start'})}${msT(160,182,'Tengkunlik, φ = '+f+'°: h = 90° − φ',{s:12,b:800})}<circle cx="60" cy="156" r="4" fill="#ef4444"/>`)},
+ mintaqa(){let s='';for(let i=0;i<12;i++){const t=i*2-10;s+=`<rect x="${10+i*25}" y="40" width="25" height="60" fill="${MS_RANG[i%12]}" opacity=".35"/>`+msT(22+i*25,76,(t>0?'+':'')+t,{s:10,b:900})}
+  return msSvg(320,140,s+msT(160,28,'Har 15° — 1 soat, har 1° — 4 daqiqa',{s:12,b:900,f:'#4f46e5'})+msT(160,122,'← g‘arb (orqada)        sharq (oldinda) →',{s:11,b:800}))},
+ chiziq(D,L,bir,sar){const W=320,H=200,mn=Math.min(0,...D),mx=Math.max(...D),dy=(mx-mn)||1,x=i=>40+i*(W-60)/(D.length-1),y=v=>160-(v-mn)/dy*120;let s=`<line x1="40" y1="${y(mn)}" x2="${W-20}" y2="${y(mn)}" class="ml"/>`;
+  if(mn<0)s+=`<line x1="40" y1="${y(0)}" x2="${W-20}" y2="${y(0)}" stroke="#ef4444" stroke-dasharray="3 3"/>`;
+  s+=`<polyline points="${D.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>`+D.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#4f46e5"/>`+msT(x(i),y(v)-8,(v>0&&bir==='°C'?'+':'')+msF(v),{s:10,b:900})+msT(x(i),186,L[i],{s:9})).join('');
+  return msSvg(W,H,(sar?msT(W/2,14,sar,{s:12,b:900}):'')+s)},
+ ustun(D,L,bir,sar){const W=320,H=210,mx=Math.max(...D)||1,n=D.length,bw=Math.min(36,(W-50)/n-6);let s=`<line x1="30" y1="170" x2="${W-10}" y2="170" class="ml"/>`;
+  D.forEach((v,i)=>{const x=36+i*(W-50)/n,h=v/mx*130;s+=`<rect x="${x}" y="${170-h}" width="${bw}" height="${h}" rx="3" fill="${MS_RANG[i%12]}"/>`+msT(x+bw/2,166-h,msF(v),{s:n>8?8.5:10,b:900})+msT(x+bw/2,184,L[i],{s:n>8?8:9.5})});
+  return msSvg(W,H,(sar?msT(W/2,16,sar,{s:12,b:900}):'')+s+(bir?msT(W-12,204,bir,{s:9,a:'end'}):''))},
+ doira(P,sar){let a0=-90,s='';const jm=P.reduce((a,p)=>a+p[1],0);P.forEach(([n,v],i)=>{const a1=a0+v/jm*360,r=78,cx=110,cy=110,p=d=>[cx+r*Math.cos(d*Math.PI/180),cy+r*Math.sin(d*Math.PI/180)],A=p(a0),B=p(a1);
+   s+=`<path d="M${cx} ${cy} L${A[0]} ${A[1]} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${B[0]} ${B[1]}z" fill="${MS_RANG[i%12]}" stroke="#fff" stroke-width="2"/>`;
+   s+=`<rect x="206" y="${40+i*24}" width="12" height="12" rx="2" fill="${MS_RANG[i%12]}"/>`+msT(224,50+i*24,n+' — '+msF(msYx(v/jm*100,1))+'%',{s:10.5,a:'start',b:800});a0=a1});
+  return msSvg(370,220,(sar?msT(185,14,sar,{s:12,b:900}):'')+s)},
+ shamol(D){const c=150,cy=125,mx=Math.max(...D)||1,pt=D.map((v,i)=>{const a=i*45*Math.PI/180,r=12+v/mx*82;return[c+Math.sin(a)*r,cy-Math.cos(a)*r]});let s='';
+  MS_YON.forEach(([n],i)=>{const a=i*45*Math.PI/180;s+=`<line x1="${c}" y1="${cy}" x2="${c+Math.sin(a)*98}" y2="${cy-Math.cos(a)*98}" class="ml" stroke-dasharray="3 3"/>`+msT(c+Math.sin(a)*112,cy-Math.cos(a)*110+4,['Sh','ShSh','Shq','JShq','J','JG‘','G‘','ShG‘'][i],{s:10,b:900})});
+  s+=`<polygon points="${pt.map(p=>p.join(',')).join(' ')}" fill="rgba(79,70,229,.25)" stroke="#4f46e5" stroke-width="2.2"/>`+pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#4f46e5"/>`+msT(p[0]+(Math.sin(i*45*Math.PI/180)>=0?10:-10),p[1]+(i===4?14:-4),D[i],{s:10,b:900,f:'#ef4444'})).join('');
+  return msSvg(300,250,s+`<circle cx="${c}" cy="${cy}" r="10" fill="#fff" class="ml"/>`)}
+};
+
+/* ---- mavzu chizmalari (tushuntirish bosqichida) va qo'shimcha matn ---- */
+const MS_CHIZ=[
+ ()=>[MS_D.kompas(60),'Chizmada 60° azimut: shimoldan (qizil uzuq chiziq) soat mili bo‘yicha yo‘nalishgacha bo‘lgan burchak.'],
+ ()=>[MS_D.gorizont(),'Kuzatuvchi qancha baland tursa, ko‘rish chizig‘i Yerga shuncha uzoqroqda tegadi — ufq kengayadi.'],
+ ()=>[MS_D.masshtab(),'Chiziqli masshtab: har bir bo‘lak xaritada 1 sm, joyda 1 km.'],
+ ()=>[MS_D.gorizontal(),'Yuqorida — gorizontallar bilan tepalik, pastda — uning profili. Gorizontallar zich joyda yonbag‘ir tik.'],
+ ()=>[MS_D.tor(),'Daraja to‘ri: gorizontal chiziqlar — parallellar (kenglik), vertikal chiziqlar — meridianlar (uzunlik).'],
+ ()=>[MS_D.globus(),'Meridian bo‘ylab 1° hamma joyda ≈ 111 km; parallel bo‘ylab esa qutblarga tomon qisqaradi.'],
+ ()=>[MS_D.chaqmoq(),'Chaqmoq yorug‘ligi deyarli bir zumda keladi, tovush esa sekundiga 340 m tezlikda.'],
+ ()=>[MS_D.litos(),'Neytral qatlamdan pastga har 33 m da harorat 1°C ga ko‘tariladi.'],
+ ()=>[MS_D.exolot(),'Exolot tovushi tubga borib qaytadi — shuning uchun vaqt ikkiga bo‘linadi.'],
+ ()=>[MS_D.ustun([35,41,38,18,8],['Okean','Qizil','O‘rtayer','Qora','Boltiq'],'‰','Sho‘rlik (taxminan, ‰)'),'Ochiq va issiq dengizlar sho‘rroq, chuchuk suv ko‘p quyiladigan dengizlar kam sho‘r.'],
+ ()=>[MS_D.daryo(),'Daryo ko‘ndalang kesimi: suv sarfi kesim yuzasi va oqim tezligiga bog‘liq.'],
+ ()=>[MS_D.chiziq([4,2,5,12,16,15,10,6],['1:00','4:00','7:00','10:00','13:00','16:00','19:00','22:00'],'°C','Sutkalik harorat grafigi'),'Grafikda eng yuqori harorat tushdan keyin, eng pasti tong oldidan kuzatiladi.'],
+ ()=>[MS_D.tog(),'Tog‘ga ko‘tarilgan sari havo bosimi kamayib boradi.'],
+ ()=>[MS_D.shamol([6,3,2,1,4,5,7,2]),'Shamol guli: kesma qancha uzun bo‘lsa, shu tomondan shamol shuncha ko‘p esgan.'],
+ ()=>[MS_D.ustun([4.8,9.4,17.3,30.4],['0°C','+10°C','+20°C','+30°C'],'g/m³','Maksimal namlik'),'Havo qancha issiq bo‘lsa, shuncha ko‘p suv bug‘i sig‘dira oladi.'],
+ ()=>[MS_D.ustun([60,55,70,45,30,10,3,2,5,25,40,55],['Y','F','M','A','M','I','I','A','S','O','N','D'],'mm','Oylik yog‘in (mm)'),'Ustunli diagramma: yillik yog‘in — barcha ustunlar yig‘indisi.'],
+ ()=>[MS_D.doira([['Tinch',178.7],['Atlantika',91.6],['Hind',76.2],['Shimoliy Muz',14.8]],'Dunyo okeani maydoni'),'Tinch okean Dunyo okeanining deyarli yarmini egallaydi.'],
+ ()=>[MS_D.ustun([54,30.3,24.2,17.8,14,7.7],['Yevros.','Afrika','Sh.Am.','J.Am.','Antark.','Avstr.'],'mln km²','Materiklar maydoni'),'Eng katta materik — Yevrosiyo, eng kichigi — Avstraliya.'],
+ ()=>[MS_D.mintaqa(),'Soat mintaqalari: sharqqa yurgan sari soat oldinga, g‘arbga yurgan sari orqaga suriladi.'],
+ ()=>[MS_D.chiziq([12,14,11,9,13,15,10],['Du','Se','Ch','Pa','Ju','Sh','Ya'],'°C','Haftalik harorat kundaligi'),'Kuzatish natijalarini grafikka tushirsak, ob-havo o‘zgarishi yaqqol ko‘rinadi.'],
+ ()=>[MS_D.quyosh(41),'Quyosh balandligi — Quyosh nuri bilan ufq tekisligi orasidagi burchak.'],
+ ()=>[MS_D.ustun([800,420,150,95,40],['A','B','C','D','E'],'kishi/km²','Hududlar aholi zichligi'),'Zichlik aholi soni va maydonga bog‘liq: kichik maydonda ko‘p aholi — yuqori zichlik.'],
+ ()=>[MS_D.ustun([24,5,19],['Tug‘ilish','O‘lim','Tabiiy o‘sish'],'‰','Koeffitsiyentlar (‰)'),'Tabiiy o‘sish = tug‘ilish − o‘lim.'],
+ ()=>[MS_D.doira([['Shahar',51],['Qishloq',49]],'Aholi tarkibi'),'Urbanizatsiya darajasi — shahar aholisining ulushi.'],
+ ()=>[MS_D.ustun([8,16],['Aholidagi ulush','Paxtadagi ulush'],'%','K = 16 ÷ 8 = 2'),'Mahsulotdagi ulush aholidagi ulushdan katta — hudud ixtisoslashgan.'],
+ ()=>[MS_D.doira([['Sanoat',35],['Qishloq xo‘jaligi',25],['Xizmatlar',40]],'Doiraviy diagramma'),'Sanoat 35% → 35 × 3,6 = 126° li sektor.'],
+ ()=>[MS_D.ustun([15,20],['Eksport','Import'],'mlrd $','Tashqi savdo'),'Import eksportdan ko‘p — savdo balansi salbiy.']
+];
+const MS_QO=[
+ ['Joyda azimut kompas yordamida aniqlanadi: kompas strelkasining ko‘k uchini «Sh» harfiga to‘g‘rilab, narsaga qarab chiziq tortiladi va burchak o‘qiladi. Magnit qutb geografik qutbdan bir oz farq qiladi — bu farq magnit og‘ishi deyiladi.'],
+ ['Formula 3,86 koeffitsiyent bilan havo nurni biroz egishini ham hisobga oladi. Dengizda, cho‘lda va tog‘ cho‘qqisida ufq eng keng ko‘rinadi, o‘rmon va shaharda esa ufq to‘siladi.'],
+ ['Masshtab uch xil: sonli (1 : 50 000), nomli («1 sm da 500 m») va chiziqli. Masshtab qancha yirik bo‘lsa, xaritada joy shuncha batafsil ko‘rsatiladi. Egri yo‘l masofasi o‘lchagich yoki ip bilan o‘lchanadi.'],
+ ['Mutlaq balandlik dengiz sathidan, nisbiy balandlik esa bir nuqtadan ikkinchisigacha hisoblanadi. Xaritada balandlik raqamlari gorizontal ustiga, raqamning yuqori tomoni qiyalikning yuqorisiga qaratib yoziladi.'],
+ ['Nuqtaning koordinatasini yozishda avval kenglik, keyin uzunlik yoziladi. Ekvatordagi nuqtalar kengligi 0°, Grinvich meridianidagi nuqtalar uzunligi 0°. Yerning qarama-qarshi tomonidagi nuqta antipod deyiladi: kengligi teng, lekin boshqa yarim sharda; uzunligi esa 180° dan ayiriladi.'],
+ ['Parallel bo‘ylab 1° uzunligi: 0° da 111,3 km; 30° da 96,5 km; 40° da 85,4 km; 45° da 78,8 km; 50° da 71,7 km; 60° da 55,8 km; 90° da 0 km. 1 gradus 60 daqiqaga teng, meridian bo‘ylab 1 daqiqa ≈ 1,85 km.'],
+ ['Qadam uzunligini bilish uchun 100 metrlik masofani ikki-uch marta yurib, qadamlar soni o‘rtachasini olish kerak: qadam = 100 ÷ qadamlar soni. Chamalashda xato 10 foizgacha bo‘lishi mumkin.'],
+ ['Yer ichki tuzilishi: po‘st (materiklarda 30–70 km, okeanlar ostida 5–10 km), mantiya va yadro. Litosfera — Yer po‘sti va mantiyaning yuqori qismi. Chuqur shaxtalar va issiq buloqlar chuqurlikda harorat oshishini ko‘rsatadi.'],
+ ['Suvda tovush tezligi suvning harorati va sho‘rligiga qarab 1450–1540 m/s atrofida o‘zgaradi; masalalarda 1500 m/s olinadi. Ko‘llarning chuqurligi lot (yukli arqon) bilan ham o‘lchanadi.'],
+ ['Sho‘rlik bug‘lanish va yog‘in nisbatiga bog‘liq: bug‘lanish ko‘p, yog‘in kam joyda (masalan, tropiklarda) suv sho‘rroq bo‘ladi. Daryolar ko‘p quyiladigan joyda sho‘rlik pasayadi.'],
+ ['Daryo havzasi — daryo va uning irmoqlari suv yig‘adigan hudud. Yillik oqim hajmi = suv sarfi × yildagi sekundlar soni (≈ 31 536 000 s). Tog‘ daryolarining nishabligi katta, tekislik daryolariniki kichik.'],
+ ['Harorat termometr bilan, soyada, yerdan 2 metr balandlikda o‘lchanadi. Sutkalik o‘rtacha harorat odatda 4 yoki 8 ta muddatda o‘lchangan haroratlar bo‘yicha topiladi.'],
+ ['Bosim barometr bilan o‘lchanadi: simobli barometr va barometr-aneroid. Sovuq havo og‘ir — bosim yuqori; issiq havo yengil — bosim past. Shuning uchun quruqlik ustida qishda yuqori, yozda past bosim hosil bo‘ladi.'],
+ ['Shamol yo‘nalishi flyuger bilan, tezligi anemometr bilan o‘lchanadi. Doimiy shamollar: passatlar, g‘arbiy shamollar; mavsumiy shamollar — mussonlar; mahalliy shamollar — briz, fyon, tog‘-vodiy shamollari.'],
+ ['Nisbiy namlik gigrometr bilan o‘lchanadi. Nisbiy namlik 100% bo‘lganda havo to‘yinadi va tuman, shudring yoki bulut hosil bo‘ladi. Namlanish koeffitsiyenti tabiat zonalarini belgilaydi: cho‘lda K < 0,3, dashtda 0,3–1, o‘rmonda K ≥ 1.'],
+ ['Yog‘in miqdori yog‘inomer bilan o‘lchanadi. Eng ko‘p yog‘in ekvatorial mintaqada va tog‘larning nam shamolga qaragan yonbag‘irlarida yog‘adi; tropik cho‘llarda va qutb hududlarida kam.'],
+ ['Okeanlar orasidagi chegaralar shartli. Okean qismlari: dengizlar (ichki, chekka, orollararo), qo‘ltiqlar va bo‘g‘ozlar. Okeanlarda oqimlar issiq va sovuq bo‘ladi.'],
+ ['Materiklarning chekka nuqtalari: shimoliy, janubiy, g‘arbiy va sharqiy. Ular orasidagi masofa daraja to‘ri yordamida topiladi. Quruqlik umumiy maydoni ≈ 149 mln km², shundan materiklar ≈ 148 mln km².'],
+ ['Sana o‘zgarish chizig‘i asosan 180° meridian bo‘ylab o‘tadi: uni g‘arbdan sharqqa kesib o‘tganda bir sana orqaga, sharqdan g‘arbga o‘tganda bir sana oldinga suriladi.'],
+ ['Ob-havo kundaligi jadval shaklida yuritiladi: sana, soat, harorat, bosim, shamol, bulutlilik, yog‘in, alohida hodisalar. Oy oxirida o‘rtacha qiymatlar va grafiklar tuziladi.'],
+ ['22-iyunda Shimoliy qutb doirasidan (66,5°) shimolda qutb kuni, 22-dekabrda esa qutb tuni bo‘ladi. Janubiy yarim sharda formulalar teskari: 22-dekabrda h = 90° − φ + 23,5°.'],
+ ['Aholi zichligi notekis: unumdor vodiylar va shaharlar atrofida yuqori, cho‘l va tog‘larda past. Mamlakat uchun o‘rtacha zichlik ichki farqlarni yashiradi.'],
+ ['Koeffitsiyentlar ‰ da: tug‘ilish 30‰ dan yuqori — yuqori, 15‰ dan past — past hisoblanadi. Tabiiy o‘sish manfiy bo‘lsa, aholi tabiiy kamayadi (depopulyatsiya).'],
+ ['Soxta urbanizatsiya — shahar aholisi tez o‘sgani holda ish o‘rinlari va qulayliklar yetishmasligi. Aglomeratsiya — yirik shahar va uning atrofidagi shaharlar guruhi.'],
+ ['Ixtisoslashuv tarmog‘i hududning tabiiy sharoiti, xom ashyosi, mehnat resurslari va transport joylashuviga bog‘liq. K qancha katta bo‘lsa, mahsulot shuncha ko‘p chetga chiqariladi.'],
+ ['Ustunli diagramma qiymatlarni solishtirish uchun, chiziqli diagramma vaqt bo‘yicha o‘zgarishni ko‘rsatish uchun, doiraviy diagramma esa butunning tarkibini ko‘rsatish uchun qulay.'],
+ ['Eksport tarkibida xom ashyo ko‘p bo‘lsa — iqtisodiyot xom ashyoga yo‘naltirilgan, tayyor mahsulot ko‘p bo‘lsa — rivojlangan qayta ishlash sanoati bor. Tashqi savdo aylanmasining aholi soniga nisbati iqtisodiyot ochiqligini ko‘rsatadi.']
+];
+
+/* ---- vazifa generatorlari: [savol, javob, birlik, xato chegarasi, yechim, chizma?] ---- */
+const MS_GEN=[
+ R=>{const k=R()*4|0;if(k===0){let A=msRi(R,5,355,5);if(A===180)A=185;const j=A<180?A+180:A-180;return[`Borish azimuti ${A}°. Qaytish azimutini toping.`,j,'°',0,`${A}° ${A<180?'< 180° → '+A+'° + 180°':'> 180° → '+A+'° − 180°'} = ${j}°`]}
+  if(k===1){const d=msPk(R,MS_YON);return[`${msBos(d[0])} yo‘nalishining azimuti necha gradus?`,d[1],'°',0,`${msBos(d[0])} — ${d[1]}°`]}
+  if(k===2){const d=msPk(R,MS_YON);return[`Azimut ${d[1]}°. Bu qaysi yo‘nalish? (masalan: janubi-sharq)`,[d[0]],'',0,`${d[1]}° — ${d[0]}`]}
+  const X=msRi(R,20,170,10),Y=msRi(R,100,300,10),j=(X+Y)%360;return[`Shimolga qarab turgan sayyoh soat mili bo‘yicha ${X}° burildi, keyin yana ${Y}° burildi. U endi qaysi azimutga qaragan?`,j,'°',0,`${X}° + ${Y}° = ${X+Y}°${X+Y>=360?' → 360° dan ayiramiz: '+j+'°':''}`]},
+ R=>{const k=R()*3|0;if(k===0){const r=msPk(R,[2,3,6,7,8,9,11,12,13,15,16,18,22,25,35,50]),h=r*r,H=msYx(3.86*r,2);return[`${msF(h)} m balandlikdan ufq qancha uzoqlikda ko‘rinadi?`,H,'km',0.06,`√${msF(h)} = ${r}; 3,86 × ${r} = ${msF(H)} km`]}
+  if(k===1){const r=msRi(R,3,40),H=msYx(3.86*r,2);return[`Ufq ${msF(H)} km uzoqlikda ko‘rindi. Kuzatuvchi qanday balandlikda?`,r*r,'m',1,`${msF(H)} ÷ 3,86 = ${r}; ${r}² = ${r*r} m`]}
+  const h=msPk(R,[10,20,30,50,70,150,200,300,500,800,1200,2000,3000]),H=msYx(3.86*Math.sqrt(h),1);return[`${msF(h)} m balandlikdan ufqgacha masofani toping (0,1 km gacha yaxlitlang).`,H,'km',0.15,`√${h} ≈ ${msF(msYx(Math.sqrt(h),2))}; 3,86 × ${msF(msYx(Math.sqrt(h),2))} ≈ ${msF(H)} km`]},
+ R=>{const S=msPk(R,[10000,25000,50000,100000,200000,500000,1000000,2500000]),ks=S/100000,k=R()*4|0,sn='1 : '+msF(S);
+  if(k===0){const c=msRi(R,2,30)/2,j=msYx(c*ks,3);return[`${sn} masshtabli xaritada ${msF(c)} sm. Haqiqiy masofa necha km?`,j,'km',0,`1 sm = ${msF(ks)} km; ${msF(c)} × ${msF(ks)} = ${msF(j)} km`]}
+  if(k===1){const c=msRi(R,2,30)/2,d=msYx(c*ks,3);return[`${sn} masshtabli xaritada ${msF(d)} km masofa necha sm bo‘ladi?`,c,'sm',0,`1 sm = ${msF(ks)} km; ${msF(d)} ÷ ${msF(ks)} = ${msF(c)} sm`]}
+  if(k===2)return[`${sn} masshtabda xaritadagi 1 sm joyda necha metrga teng?`,S/100,'m',0,`${msF(S)} sm = ${msF(S/100)} m (ikki nol olib tashlanadi)`];
+  const c=msRi(R,2,10),d=msYx(c*ks,3);return[`Xaritada ${c} sm joyda ${msF(d)} km ga teng. Masshtab 1 : ?`,S,'',0,`1 sm = ${msF(d)} ÷ ${c} = ${msF(ks)} km = ${msF(S)} sm → 1 : ${msF(S)}`]},
+ R=>{const k=R()*4|0;if(k===0){const a=msRi(R,150,3500),b=msRi(R,50,a-20);return[`A nuqta ${a} m, B nuqta ${b} m balandlikda. A nuqta B dan qancha baland?`,a-b,'m',0,`${a} − ${b} = ${a-b} m`]}
+  const ks=msPk(R,[5,10,20,50]);if(k===1){const b=msRi(R,1,30)*10,n=msRi(R,2,12);return[`Kesim balandligi ${ks} m. Etakdagi gorizontal ${b} m, yuqorida yana ${n} ta gorizontal bor. Eng yuqorisi qancha balandlikda?`,b+n*ks,'m',0,`${b} + ${n} × ${ks} = ${b+n*ks} m`]}
+  const n=msRi(R,2,10),lo=msRi(R,1,20)*ks,hi=lo+n*ks;
+  if(k===2)return[`Pastki gorizontal ${lo} m, yuqorigisi ${hi} m. Ular orasida ${n} ta kesim (oraliq) bor. Kesim balandligi?`,ks,'m',0,`(${hi} − ${lo}) ÷ ${n} = ${ks} m`];
+  return[`Kesim balandligi ${ks} m. ${lo} m dan ${hi} m gacha (ikkalasi bilan) nechta gorizontal o‘tadi?`,n+1,'ta',0,`(${hi} − ${lo}) ÷ ${ks} + 1 = ${n+1} ta`]},
+ R=>{const k=R()*4|0;if(k===0){const a=msRi(R,10,80),b=msRi(R,0,a-1),y=msPk(R,['shimoliy','janubiy']),q=y==='shimoliy'?'sh.k.':'j.k.';return[`${a}° ${q} va ${b}° ${q} orasidagi kenglik farqi?`,a-b,'°',0,`Bir yarim shar: ${a} − ${b} = ${a-b}°`]}
+  if(k===1){const a=msRi(R,5,70),b=msRi(R,5,70);return[`${a}° sh.k. va ${b}° j.k. orasidagi kenglik farqi?`,a+b,'°',0,`Turli yarim sharlar: ${a} + ${b} = ${a+b}°`]}
+  if(k===2){const a=msRi(R,5,120),b=msRi(R,5,170-0);const t=R()<.5;return t?[`${a}° sh.u. va ${b}° g‘.u. orasidagi uzunlik farqi?`,a+b,'°',0,`Turli yarim sharlar: ${a} + ${b} = ${a+b}°`]:[`${Math.max(a,b)}° sh.u. va ${Math.min(a,b)}° sh.u. orasidagi uzunlik farqi?`,Math.abs(a-b),'°',0,`Bir yarim shar: ${Math.max(a,b)} − ${Math.min(a,b)} = ${Math.abs(a-b)}°`]}
+  const l=msRi(R,10,170);return[`Nuqta ${l}° sharqiy uzunlikda. Uning antipodi necha gradus g‘arbiy uzunlikda?`,180-l,'°',0,`180 − ${l} = ${180-l}° g‘.u.`]},
+ R=>{const k=R()*4|0,T={30:96.5,40:85.4,45:78.8,50:71.7,60:55.8};if(k===0){const a=msRi(R,1,60),b=msRi(R,1,60);let t=R()<.5;if(a===b)t=true;const d=t?a+b:Math.abs(a-b);return[t?`Bir meridianda ${a}° sh.k. va ${b}° j.k. nuqtalar orasidagi masofa?`:`Bir meridianda ${Math.max(a,b)}° sh.k. va ${Math.max(a,b)-d}° sh.k. nuqtalar orasidagi masofa?`,d*111,'km',2,`${d} × 111 = ${msF(d*111)} km`]}
+  if(k===1){const d=msRi(R,2,60),j=msYx(d*111.3,1);return[`Ekvator bo‘ylab ${d}° uzunlik farqi necha km?`,j,'km',1,`${d} × 111,3 = ${msF(j)} km`]}
+  if(k===2){const f=msPk(R,[30,40,45,50,60]),d=msRi(R,2,40),j=msYx(d*T[f],1);return[`${f}° parallel bo‘ylab ${d}° uzunlik farqi necha km? (bu kenglikda 1° = ${msF(T[f])} km)`,j,'km',1,`${d} × ${msF(T[f])} = ${msF(j)} km`]}
+  const d=msRi(R,2,70);return[`Bir meridiandagi ikki nuqta orasi ${msF(d*111)} km. Kenglik farqi necha gradus?`,d,'°',0,`${msF(d*111)} ÷ 111 = ${d}°`]},
+ R=>{const k=R()*5|0,l=msPk(R,[0.6,0.65,0.7,0.75,0.8]),n=msRi(R,4,80)*20;if(k===0)return[`${n} qadam yurildi, qadam uzunligi ${msF(l)} m. Masofa necha metr?`,msYx(n*l,2),'m',0,`${n} × ${msF(l)} = ${msF(n*l)} m`];
+  if(k===1)return[`Qadami ${msF(l)} m bo‘lgan o‘quvchi ${msF(n*l)} m yo‘lni necha qadamda bosadi?`,n,'qadam',0,`${msF(n*l)} ÷ ${msF(l)} = ${n} qadam`];
+  if(k===4)return[`${msF(n*l)} m yo‘l ${n} qadamda bosildi. Bir qadam uzunligi necha metr?`,l,'m',0,`${msF(n*l)} ÷ ${n} = ${msF(l)} m`];
+  const t=msRi(R,2,15);return k===2?[`Momaqaldiroq chaqmoqdan ${t} soniya keyin eshitildi. Bulut qancha uzoqlikda (m)?`,t*340,'m',0,`${t} × 340 = ${msF(t*340)} m`]:[`Momaqaldiroq bulutigacha ${msF(t*340)} m. Ovoz necha soniyada yetib keladi?`,t,'s',0,`${msF(t*340)} ÷ 340 = ${t} s`]},
+ R=>{const k=R()*3|0,h0=msPk(R,[10,15,20,25,30]),t0=msRi(R,8,16),n=msRi(R,5,60),H=h0+33*n,T=t0+n;
+  if(k===0)return[`Neytral qatlam ${h0} m chuqurlikda, harorati +${t0}°C. ${msF(H)} m chuqurlikda harorat qancha?`,T,'°C',0,`(${msF(H)} − ${h0}) ÷ 33 = ${n}; ${t0} + ${n} = +${T}°C`];
+  if(k===1)return[`Neytral qatlam ${h0} m da, +${t0}°C. Shaxtada harorat +${T}°C. Bu qancha chuqurlik?`,H,'m',1,`(${T} − ${t0}) × 33 = ${33*n}; ${33*n} + ${h0} = ${msF(H)} m`];
+  const d=msRi(R,1,6);return[`Har 100 m da harorat 3°C oshsa, ${d} km chuqurlikda harorat necha gradusga ko‘tariladi?`,d*30,'°C',0,`${d*1000} ÷ 100 × 3 = ${d*30}°C`]},
+ R=>{const t=msRi(R,1,75)*0.2,d=msYx(750*t,1),tf=msYx(t,1);return R()<.55?[`Exolot signali ${msF(tf)} soniyada qaytdi. Chuqurlik necha metr?`,d,'m',1,`1500 × ${msF(tf)} ÷ 2 = ${msF(d)} m`]:[`Chuqurlik ${msF(d)} m. Exolot signali necha soniyada qaytadi?`,tf,'s',0.01,`${msF(d)} × 2 ÷ 1500 = ${msF(tf)} s`]},
+ R=>{const k=R()*4|0,s=msPk(R,[7,8,12,18,35,36,38,40,41]),m=msRi(R,1,25);if(k===0)return[`Sho‘rligi ${s}‰ bo‘lgan ${m} kg suvda necha gramm tuz bor?`,m*s,'g',0,`${m} × ${s} = ${m*s} g`];
+  if(k===1)return[`${m} kg suvda ${m*s} g tuz bor. Sho‘rlik necha promille?`,s,'‰',0,`${m*s} ÷ ${m} = ${s}‰`];
+  if(k===2)return[`${m*s} g tuz olish uchun sho‘rligi ${s}‰ bo‘lgan necha kg suv bug‘latish kerak?`,m,'kg',0,`${m*s} ÷ ${s} = ${m} kg`];
+  const a=msRi(R,1,5),q=msPk(R,[1,2,3]),s1=msPk(R,[30,36,40,42]),j=msYx(a*s1/(a+a*q),1);return[`${a} kg ${s1}‰ li suvga ${a*q} kg chuchuk suv qo‘shildi. Yangi sho‘rlik (0,1 gacha)?`,j,'‰',0.1,`Tuz: ${a} × ${s1} = ${a*s1} g; suv: ${a+a*q} kg; ${a*s1} ÷ ${a+a*q} ≈ ${msF(j)}‰`]},
+ R=>{const k=R()*5|0;if(k===0){const I=msRi(R,1,20)*0.5,L=msRi(R,5,80)*10,H2=msRi(R,0,50)*10,H1=H2+I*L;return[`Daryo manbai ${msF(H1)} m, quyilishi ${H2} m, uzunligi ${L} km. Nishablik (m/km)?`,I,'m/km',0,`(${msF(H1)} − ${H2}) ÷ ${L} = ${msF(I)} m/km`]}
+  if(k===1){const w=msRi(R,5,120),d=msRi(R,1,10)*0.5,v=msPk(R,[0.4,0.5,0.8,1,1.2,1.5,2]),Q=msYx(w*d*v,2);return[`Daryo kengligi ${w} m, o‘rtacha chuqurligi ${msF(d)} m, oqim tezligi ${msF(v)} m/s. Suv sarfi (m³/s)?`,Q,'m³/s',0.01,`${w} × ${msF(d)} × ${msF(v)} = ${msF(Q)} m³/s`]}
+  if(k===2){const Q=msRi(R,10,200)*10,j=msYx(Q*31536000/1e9,2);return[`O‘rtacha suv sarfi ${msF(Q)} m³/s. Yillik oqim necha km³? (1 yil ≈ 31 536 000 s, 0,01 gacha)`,j,'km³',0.02,`${msF(Q)} × 31 536 000 = ${msF(Q*31536)} ming m³ ≈ ${msF(j)} km³`]}
+  if(k===3){const S=msRi(R,2,60)*100,z=msPk(R,[0.2,0.3,0.4,0.5,0.6,0.8,1.2]),L=msYx(S*z,0);return[`Havzadagi daryolar jami ${msF(L)} km, havza maydoni ${msF(S)} km². Tarmoq zichligi (km/km²)?`,z,'km/km²',0.01,`${msF(L)} ÷ ${msF(S)} = ${msF(z)} km/km²`]}
+  const I=msPk(R,[0.2,0.4,0.5,0.8,1.5,2,4]),L=msRi(R,5,60)*10;return[`Daryo uzunligi ${L} km, nishabligi ${msF(I)} m/km. Daryo tushishi necha metr?`,msYx(I*L,1),'m',0,`${msF(I)} × ${L} = ${msF(I*L)} m`]},
+ R=>{const k=R()*5|0;if(k===0){const t0=msRi(R,-5,32),H=msRi(R,5,50)*100,j=msYx(t0-0.6*H/100,1);return[`Etakda (0 m) ${t0>0?'+':''}${t0}°C. ${msF(H)} m balandlikda harorat qancha?`,j,'°C',0.05,`${msF(H)} m da ${msF(0.6*H/100)}°C pasayadi: ${t0} − ${msF(0.6*H/100)} = ${msF(j)}°C`]}
+  if(k===1){const n=msRi(R,4,6),D=[];for(let i=0;i<n;i++)D.push(msRi(R,-8,24));const s=D.reduce((a,b)=>a+b,0),j=msYx(s/n,1);return[`Haroratlar: ${D.map(x=>(x>0?'+':'')+x).join('; ')}°C. O‘rtacha harorat (0,1 gacha)?`,j,'°C',0.06,`Yig‘indi ${s}; ${s} ÷ ${n} ≈ ${msF(j)}°C`]}
+  if(k===2){const a=msRi(R,-25,5),b=msRi(R,15,42);return[`Eng yuqori harorat +${b}°C, eng pasti ${a>0?'+':''}${a}°C. Amplituda?`,b-a,'°C',0,`${b} − (${a}) = ${b-a}°C`]}
+  if(k===3){const D=[];let b=msRi(R,-4,8);for(let i=0;i<8;i++)D.push(b+[0,-2,1,7,11,10,5,2][i]+msRi(R,-1,1));const mx=Math.max(...D),mn=Math.min(...D),q=R()<.5;
+   return[q?'Grafikda sutkalik eng yuqori harorat necha gradus?':'Grafik bo‘yicha sutkalik harorat amplitudasini toping.',q?mx:mx-mn,'°C',0,q?`Eng baland nuqta: ${mx}°C`:`${mx} − (${mn}) = ${mx-mn}°C`,MS_D.chiziq(D,['1:00','4:00','7:00','10:00','13:00','16:00','19:00','22:00'],'°C','Sutkalik harorat')]}
+  const t0=msRi(R,10,35),n=msRi(R,2,40),t1=msYx(t0-0.6*n,1);return[`Etakda (0 m) +${t0}°C, cho‘qqida ${msF(t1)}°C. Cho‘qqi balandligi?`,n*100,'m',5,`Farq ${msF(0.6*n)}°C; ${msF(0.6*n)} ÷ 0,6 × 100 = ${n*100} m`]},
+ R=>{const k=R()*4|0,P0=msPk(R,[760,755,750,745,740]);if(k===0){const H=msRi(R,1,40)*100;return[`Dengiz sathida ${P0} mm. ${msF(H)} m balandlikda bosim qancha?`,P0-H/10,'mm',0,`${msF(H)} ÷ 10 = ${H/10}; ${P0} − ${H/10} = ${P0-H/10} mm`]}
+  if(k===1){const d=msRi(R,5,40)*10;return[`Etakda ${P0} mm, cho‘qqida ${P0-d} mm. Nisbiy balandlik necha metr?`,d*10,'m',0,`(${P0} − ${P0-d}) × 10 = ${msF(d*10)} m`]}
+  if(k===2){const m=msRi(R,600,780),j=msYx(m*1.33,1);return[`${m} mm simob ustuni necha gektopaskal? (1 mm = 1,33 gPa)`,j,'gPa',0.2,`${m} × 1,33 = ${msF(j)} gPa`]}
+  const g=msRi(R,960,1040),j=Math.round(g/1.33);return[`Bosim ${g} gPa. Bu taxminan necha mm simob ustuni? (butun songacha)`,j,'mm',1,`${g} ÷ 1,33 ≈ ${j} mm`]},
+ R=>{const k=R()*5|0;if(k===0){const n=msPk(R,[30,31]),d=msRi(R,2,16),j=msYx(d/n*100,1);return[`${n} kunda shamol ${d} kun g‘arbdan esdi. Takrorlanishi necha foiz (0,1 gacha)?`,j,'%',0.15,`${d} ÷ ${n} × 100 ≈ ${msF(j)}%`]}
+  if(k===1){const D=[0,0,0,0].map(()=>msRi(R,2,9)),s=D.reduce((a,b)=>a+b,0);return[`30 kunda: shimoliy ${D[0]}, sharqiy ${D[1]}, janubiy ${D[2]}, g‘arbiy ${D[3]} kun. Necha kun shtil (shamolsiz)?`,30-s,'kun',0,`30 − ${s} = ${30-s} kun`]}
+  if(k===2){const d=msPk(R,MS_YON),j=(d[1]+180)%360;return[`Shamol ${d[0].replace(/^(.)/,c=>c)}dan esmoqda. U qaysi azimut tomonga esadi?`,j,'°',0,`${msBos(d[0])} — ${d[1]}°; shamol qarama-qarshi tomonga: ${j}°`]}
+  const D=[];for(let i=0;i<8;i++)D.push(msRi(R,0,6));const mi=msRi(R,0,7);D[mi]=Math.max(...D)+msRi(R,1,3);const s=D.reduce((a,b)=>a+b,0);
+  return k===3?[`Shamol guliga qarang: shamol qaysi tomondan eng ko‘p esgan? (masalan: shimoli-g‘arb)`,[MS_YON[mi][0]],'',0,`Eng uzun kesma — ${MS_YON[mi][0]} (${D[mi]} kun)`,MS_D.shamol(D)]:[`Shamol guli bir oy (31 kun) uchun chizilgan. Necha kun shtil bo‘lgan?`,31-s,'kun',0,`Kesmalar yig‘indisi ${s}; 31 − ${s} = ${31-s} kun`,MS_D.shamol(D)]},
+ R=>{const k=R()*4|0,T=[[0,4.8],[10,9.4],[20,17.3],[30,30.4]];if(k===0){const [t,A]=msPk(R,T),p=msRi(R,2,19)*5,a=msYx(A*p/100,2);return[`+${t}°C da maksimal namlik ${msF(A)} g/m³, havoda ${msF(a)} g/m³ bug‘ bor. Nisbiy namlik (%)?`,p,'%',0.6,`${msF(a)} ÷ ${msF(A)} × 100 ≈ ${p}%`]}
+  if(k===1){const [t,A]=msPk(R,T),p=msRi(R,2,19)*5,a=msYx(A*p/100,1);return[`+${t}°C da maksimal namlik ${msF(A)} g/m³, nisbiy namlik ${p}%. Absolyut namlik (0,1 gacha)?`,a,'g/m³',0.1,`${msF(A)} × ${p} ÷ 100 ≈ ${msF(a)} g/m³`]}
+  if(k===2){const y=msRi(R,5,150)*10,b=msRi(R,2,30)*100,K=msYx(y/b,2);return[`Yillik yog‘in ${y} mm, bug‘lanuvchanlik ${msF(b)} mm. Namlanish koeffitsiyenti (0,01 gacha)?`,K,'',0.011,`${y} ÷ ${msF(b)} ≈ ${msF(K)} — ${K>1?'ortiqcha nam':K>=0.9?'yetarli nam':'namlik yetishmaydi'}`]}
+  const K=msPk(R,[0.2,0.3,0.5,0.8,1.2,1.5]),b=msRi(R,4,20)*100;return[`K = ${msF(K)}, bug‘lanuvchanlik ${msF(b)} mm. Yillik yog‘in necha mm?`,msYx(K*b,1),'mm',0,`${msF(K)} × ${msF(b)} = ${msF(K*b)} mm`]},
+ R=>{const k=R()*5|0;if(k===0){const S=msRi(R,10,200),m=msRi(R,2,40);return[`${S} m² tomga ${m} mm yomg‘ir yog‘di. Necha litr suv to‘planadi?`,S*m,'l',0,`${S} × ${m} = ${msF(S*m)} l`]}
+  if(k===1){const S=msRi(R,1,50),m=msRi(R,2,40);return[`${S} km² maydonga ${m} mm yog‘in tushdi. Necha m³ suv?`,S*m*1000,'m³',0,`${S} × ${m} × 1000 = ${msF(S*m*1000)} m³`]}
+  if(k===2){const D=[60,55,70,45,30,10,3,2,5,25,40,55].map(x=>Math.max(0,x+msRi(R,-12,12)));const s=D.reduce((a,b)=>a+b,0);return['Diagrammaga qarang: yillik yog‘in miqdori necha mm?',s,'mm',0,`Barcha oylar yig‘indisi: ${s} mm`,MS_D.ustun(D,['Y','F','M','A','M','I','I','A','S','O','N','D'],'mm','Oylik yog‘in')]}
+  if(k===3){const Y=msRi(R,20,150)*10,p=msPk(R,[10,20,25,30,40,50,60]);return[`Yillik yog‘in ${msF(Y)} mm, uning ${p}% i bahorda tushadi. Bahorgi yog‘in necha mm?`,msYx(Y*p/100,1),'mm',0,`${msF(Y)} × ${p} ÷ 100 = ${msF(Y*p/100)} mm`]}
+  const Y=msRi(R,10,150)*12;return[`Yillik yog‘in ${msF(Y)} mm. Oylik o‘rtacha necha mm?`,Y/12,'mm',0,`${msF(Y)} ÷ 12 = ${msF(Y/12)} mm`]},
+ R=>{const O=[['Tinch',178.7],['Atlantika',91.6],['Hind',76.2],['Shimoliy Muz',14.8]],k=R()*5|0;if(k===0){const o=msPk(R,O),j=msYx(o[1]/361*100,1);return[`${o[0]} okeani (${msF(o[1])} mln km²) Dunyo okeanining (361 mln km²) necha foizi?`,j,'%',0.15,`${msF(o[1])} ÷ 361 × 100 ≈ ${msF(j)}%`]}
+  const i=msRi(R,0,2),q=msRi(R,i+1,3),a=O[i],b=O[q];
+  if(k===1)return[`${a[0]} okeani ${b[0]} okeanidan necha mln km² katta?`,msYx(a[1]-b[1],1),'mln km²',0.05,`${msF(a[1])} − ${msF(b[1])} = ${msF(a[1]-b[1])}`];
+  if(k===2){const j=msYx(a[1]/b[1],1);return[`${a[0]} okeani ${b[0]} okeanidan necha marta katta (0,1 gacha)?`,j,'marta',0.1,`${msF(a[1])} ÷ ${msF(b[1])} ≈ ${msF(j)}`]}
+  if(k===3)return[`${a[0]} va ${b[0]} okeanlarining umumiy maydoni (mln km²)?`,msYx(a[1]+b[1],1),'mln km²',0.05,`${msF(a[1])} + ${msF(b[1])} = ${msF(a[1]+b[1])}`];
+  const Q=[['Eng kichik va eng sayoz okean qaysi?',['shimoliy muz','shimoliy muz okeani'],'Shimoliy Muz okeani'],['Mariana botig‘i qaysi okeanda?',['tinch','tinch okean'],'Tinch okean'],['Afrika va Avstraliya orasidagi okean qaysi?',['hind','hind okeani'],'Hind okeani'],['Yevropa va Shimoliy Amerika orasidagi okean qaysi?',['atlantika','atlantika okeani'],'Atlantika okeani']],x=msPk(R,Q);return[x[0],x[1],'',0,x[2]]},
+ R=>{const M=[['Yevrosiyo',54],['Afrika',30.3],['Shimoliy Amerika',24.2],['Janubiy Amerika',17.8],['Antarktida',14],['Avstraliya',7.7]],k=R()*4|0;
+  if(k===0){const E=[['Afrika',37,'sh.k.',35,'j.k.',72],['Janubiy Amerika',12,'sh.k.',54,'j.k.',66],['Shimoliy Amerika',72,'sh.k.',7,'sh.k.',65],['Avstraliya',11,'j.k.',39,'j.k.',28],['Yevrosiyo',78,'sh.k.',1,'sh.k.',77]],e=msPk(R,E);
+   return[`${e[0]}: shimoliy chekkasi ~${e[1]}° ${e[2]}, janubiy chekkasi ~${e[3]}° ${e[4]}; shimoldan janubga uzunligi necha km?`,e[5]*111,'km',20,`${e[2]===e[4]?'Bir yarim shar: '+Math.max(e[1],e[3])+' − '+Math.min(e[1],e[3]):'Turli yarim sharlar: '+e[1]+' + '+e[3]} = ${e[5]}°; ${e[5]} × 111 = ${msF(e[5]*111)} km`]}
+  const i=msRi(R,0,4),q=msRi(R,i+1,5),a=M[i],b=M[q];
+  if(k===1)return[`${a[0]} ${b[0]}dan necha mln km² katta?`,msYx(a[1]-b[1],1),'mln km²',0.05,`${msF(a[1])} − ${msF(b[1])} = ${msF(a[1]-b[1])}`];
+  if(k===2){const j=msYx(a[1]/b[1],1);return[`${a[0]} ${b[0]}dan necha marta katta (0,1 gacha)?`,j,'marta',0.1,`${msF(a[1])} ÷ ${msF(b[1])} ≈ ${msF(j)}`]}
+  const j=msYx(a[1]/149*100,1);return[`${a[0]} (${msF(a[1])} mln km²) quruqlikning (149 mln km²) necha foizini egallaydi?`,j,'%',0.15,`${msF(a[1])} ÷ 149 × 100 ≈ ${msF(j)}%`]},
+ R=>{const k=R()*4|0,hh=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  if(k===0){const d=msRi(R,1,60);return[`${d}° uzunlik farqi necha daqiqa vaqt farqi beradi?`,d*4,'daqiqa',0,`${d} × 4 = ${d*4} daqiqa`]}
+  if(k===1){const a=msRi(R,0,34)*5;let b=msRi(R,0,34)*5;if(b===a)b=a+msPk(R,[10,15,20,25]);const t=msRi(R,6,18)*60+msRi(R,0,3)*15,d=(b-a)*4;return[`${a}° sh.u. da mahalliy vaqt ${hh(t)}. ${b}° sh.u. da mahalliy vaqt necha? (SS:DD)`,hh(t+d),'',0,`Farq ${Math.abs(b-a)}° × 4 = ${Math.abs(d)} daqiqa; ${b>a?'sharqda — qo‘shamiz':b<a?'g‘arbda — ayiramiz':'bir xil'}: ${hh(t+d)}`]}
+  if(k===2){const C=[['Londonda',0],['Moskvada',3],['Dubayda',4],['Toshkentda',5],['Pekinda',8],['Tokioda',9],['Nyu-Yorkda',-5]],i=msRi(R,0,6);let q=msRi(R,0,6);if(q===i)q=(i+3)%7;const t=msRi(R,0,23)*60,a=C[i],b=C[q],d=(b[1]-a[1])*60;
+   return[`${a[0]} (UTC${a[1]>=0?'+':''}${a[1]}) soat ${hh(t)}. ${b[0]} (UTC${b[1]>=0?'+':''}${b[1]}) soat necha? (SS:DD)`,hh(t+d),'',0,`${b[0].replace(/da$/,'')} ${Math.abs(b[1]-a[1])} soat ${d>=0?'oldinda':'orqada'}: ${hh(t)} ${d>=0?'+':'−'} ${Math.abs(b[1]-a[1])} soat = ${hh(t+d)}`]}
+  const h=msRi(R,1,10);return[`Ikki shahar mahalliy vaqtlari ${h} soat farq qiladi. Uzunlik farqi necha gradus?`,h*15,'°',0,`${h} × 15 = ${h*15}°`]},
+ R=>{const k=R()*4|0;if(k===0){const D=[];for(let i=0;i<4;i++)D.push(msRi(R,5,30));const s=D.reduce((a,b)=>a+b,0),l=msRi(R,5,30),t=s+l;const r=(5-t%5)%5;D.push(l+r);const S=t+r;return[`5 kunlik harorat: ${D.map(x=>'+'+x).join(', ')}°C. O‘rtacha harorat?`,S/5,'°C',0,`${S} ÷ 5 = +${S/5}°C`]}
+  if(k===1){const a=msRi(R,735,765),b=msRi(R,735,765);return[`Bosim ${a} mm dan ${b} mm ga o‘zgardi. Necha mm ga o‘zgardi? (pasaysa minus bilan)`,b-a,'mm',0,`${b} − ${a} = ${b-a} mm — ${b<a?'yog‘in ehtimoli oshadi':b>a?'havo ochiladi':'o‘zgarmadi'}`]}
+  if(k===2){const n=msPk(R,[20,25,30]),d=msRi(R,1,n/5)*5*(n===30?1:1),j=msYx(d/n*100,1);return[`${n} kundan ${d} kuni yog‘in yog‘di. Yog‘inli kunlar ulushi (%)?`,j,'%',0.1,`${d} ÷ ${n} × 100 = ${msF(j)}%`]}
+  const D=[];for(let i=0;i<6;i++)D.push(msRi(R,6,20));const s=D.reduce((a,b)=>a+b,0);let l=msRi(R,6,20);l+= (7-(s+l)%7)%7;D.push(l);const S=s+l;
+  return['Kundalik grafigiga qarang: haftalik o‘rtacha harorat qancha?',S/7,'°C',0,`Yig‘indi ${S}; ${S} ÷ 7 = +${S/7}°C`,MS_D.chiziq(D,['Du','Se','Ch','Pa','Ju','Sh','Ya'],'°C','Haftalik harorat')]},
+ R=>{const k=R()*5|0;if(k===0){const f=msRi(R,0,85);return[`${f}° sh.k. da 21-mart kuni tushda Quyosh balandligi?`,90-f,'°',0,`90 − ${f} = ${90-f}°`]}
+  if(k===1){const f=msRi(R,24,85),j=msYx(113.5-f,1);return[`${f}° sh.k. da 22-iyun kuni Quyosh balandligi?`,j,'°',0,`90 − ${f} + 23,5 = ${msF(j)}°`]}
+  if(k===2){const f=msRi(R,0,66),j=msYx(66.5-f,1);return[`${f}° sh.k. da 22-dekabr kuni Quyosh balandligi?`,j,'°',0,`90 − ${f} − 23,5 = ${msF(j)}°`]}
+  if(k===3){const h=msRi(R,5,90);return[`Tengkunlik kuni tushda Quyosh ${h}° balandlikda. Joyning kengligi?`,90-h,'°',0,`φ = 90 − ${h} = ${90-h}°`]}
+  const f=msRi(R,24,85),h=msYx(113.5-f,1);return[`22-iyun kuni tushda Quyosh ${msF(h)}° balandlikda. Joyning kengligi (sh.k.)?`,f,'°',0,`φ = 90 + 23,5 − ${msF(h)} = ${f}°`]},
+ R=>{const k=R()*4|0,Z=msRi(R,2,160)*5,S=msRi(R,2,90)*500,A=Z*S;if(k===0)return[`Aholi ${msF(A)} kishi, maydon ${msF(S)} km². Aholi zichligi?`,Z,'kishi/km²',0,`${msF(A)} ÷ ${msF(S)} = ${Z} kishi/km²`];
+  if(k===1)return[`Zichlik ${Z} kishi/km², maydon ${msF(S)} km². Aholi soni?`,A,'kishi',0,`${Z} × ${msF(S)} = ${msF(A)} kishi`];
+  if(k===2)return[`Aholi ${msF(A)} kishi, zichlik ${Z} kishi/km². Maydon necha km²?`,S,'km²',0,`${msF(A)} ÷ ${Z} = ${msF(S)} km²`];
+  const Z2=msRi(R,2,160)*5,S2=msRi(R,2,90)*500;return[`A viloyat: ${msF(A)} kishi, ${msF(S)} km². B viloyat: ${msF(Z2*S2)} kishi, ${msF(S2)} km². Zichliklar farqi (katta − kichik)?`,Math.abs(Z-Z2),'kishi/km²',0,`A: ${Z}; B: ${Z2}; farq ${Math.abs(Z-Z2)}`]},
+ R=>{const k=R()*5|0,P=msRi(R,2,60)*50000;if(k===0){const b=msRi(R,8,40),n=P*b/1000;return[`Aholi ${msF(P)}, bir yilda ${msF(n)} bola tug‘ildi. Tug‘ilish koeffitsiyenti (‰)?`,b,'‰',0,`${msF(n)} ÷ ${msF(P)} × 1000 = ${b}‰`]}
+  if(k===1){const b=msRi(R,10,40),d=msRi(R,3,15);return[`Tug‘ilish ${b}‰, o‘lim ${d}‰. Tabiiy o‘sish (‰)?`,b-d,'‰',0,`${b} − ${d} = ${b-d}‰`]}
+  if(k===2){const t=msRi(R,2,30);return[`Aholi ${msF(P)}, tabiiy o‘sish ${t}‰. Bir yilda necha kishi ko‘paydi?`,P*t/1000,'kishi',0,`${msF(P)} × ${t} ÷ 1000 = ${msF(P*t/1000)}`]}
+  if(k===3){const a=msRi(R,10,90)*100,b=msRi(R,10,90)*100;return[`${msF(a)} kishi keldi, ${msF(b)} kishi ketdi. Mexanik o‘sish?`,a-b,'kishi',0,`${msF(a)} − ${msF(b)} = ${msF(a-b)}`]}
+  const b=msRi(R,14,30),d=msRi(R,4,8),m=msRi(R,-30,30)*100,j=P+P*(b-d)/1000+m;return[`Yil boshida ${msF(P)} kishi. Tug‘ilish ${b}‰, o‘lim ${d}‰, mexanik o‘sish ${msF(m)} kishi. Yil oxirida aholi?`,j,'kishi',0,`Tabiiy: ${msF(P)} × ${b-d} ÷ 1000 = ${msF(P*(b-d)/1000)}; ${msF(P)} + ${msF(P*(b-d)/1000)} ${m<0?'−':'+'} ${msF(Math.abs(m))} = ${msF(j)}`]},
+ R=>{const k=R()*4|0,P=msRi(R,5,90)/2,U=msRi(R,10,90);if(k===0){const s=msYx(P*U/100,3);return[`Aholi ${msF(P)} mln, shahar aholisi ${msF(s)} mln. Urbanizatsiya darajasi (%)?`,U,'%',0.05,`${msF(s)} ÷ ${msF(P)} × 100 = ${U}%`]}
+  if(k===1)return[`Urbanizatsiya ${U}%. Qishloq aholisi ulushi (%)?`,100-U,'%',0,`100 − ${U} = ${100-U}%`];
+  if(k===2)return[`Aholi ${msF(P)} mln, urbanizatsiya ${U}%. Shahar aholisi necha mln?`,msYx(P*U/100,3),'mln',0.002,`${msF(P)} × ${U} ÷ 100 = ${msF(P*U/100)} mln`];
+  const s=msRi(R,1,90)*10000,q=msRi(R,1,90)*10000,j=msYx(s/(s+q)*100,1);return[`Shaharda ${msF(s)}, qishloqda ${msF(q)} kishi. Urbanizatsiya darajasi (0,1 gacha)?`,j,'%',0.1,`${msF(s)} ÷ ${msF(s+q)} × 100 ≈ ${msF(j)}%`]},
+ R=>{const k=R()*4|0,a=msRi(R,2,20),K=msPk(R,[0.25,0.5,0.6,0.75,0.8,1.2,1.5,2,2.5,3]),m=msYx(a*K,2);
+  if(k===0||k===1){const j=msYx(m/a,2);return[`Hudud mamlakat aholisining ${a}% ini, mahsulotining ${msF(m)}% ini beradi. Ixtisoslashuv koeffitsiyenti?`,j,'',0.01,`${msF(m)} ÷ ${a} = ${msF(j)} — ${j>1?'ixtisoslashgan':'ixtisoslashmagan'}`]}
+  if(k===2)return[`K = ${msF(K)}, aholidagi ulush ${a}%. Mahsulotdagi ulush (%)?`,m,'%',0.01,`${msF(K)} × ${a} = ${msF(m)}%`];
+  return[`K = ${msF(K)}, mahsulotdagi ulush ${msF(m)}%. Aholidagi ulush (%)?`,a,'%',0.01,`${msF(m)} ÷ ${msF(K)} = ${a}%`]},
+ R=>{const k=R()*4|0;if(k===0){const p=msRi(R,1,99);return[`Ulush ${p}%. Doiraviy diagrammada sektor burchagi?`,msYx(p*3.6,1),'°',0,`${p} × 3,6 = ${msF(p*3.6)}°`]}
+  if(k===1){const T=msRi(R,2,20)*20,p=msPk(R,[5,10,15,20,25,30,40,50,60,75]),q=T*p/100;return[`Jami ${msF(T)}, qism ${msF(q)}. Sektor burchagi?`,p*3.6,'°',0,`${msF(q)} ÷ ${msF(T)} × 100 = ${p}%; ${p} × 3,6 = ${msF(p*3.6)}°`]}
+  if(k===2){const p=msRi(R,1,99);return[`Sektor burchagi ${msF(p*3.6)}°. Bu necha foiz?`,p,'%',0,`${msF(p*3.6)} ÷ 3,6 = ${p}%`]}
+  const N=['Sanoat','Qishloq xo‘jaligi','Qurilish','Xizmatlar','Transport'],n=msRi(R,3,5),V=[];let q=100;for(let i=0;i<n-1;i++){const v=msRi(R,5,Math.min(45,q-5*(n-1-i)))||5;V.push(v);q-=v}V.push(q);const i=msRi(R,0,n-1);
+  return[`Diagrammaga qarang: «${N[i]}» sektorining burchagi necha gradus?`,msYx(V[i]*3.6,1),'°',0,`${V[i]}% × 3,6 = ${msF(V[i]*3.6)}°`,MS_D.doira(N.slice(0,n).map((x,j)=>[x,V[j]]),'Tarmoqlar ulushi')]},
+ R=>{const k=R()*5|0,E=msRi(R,2,80),I=msRi(R,2,80);if(k===0)return[`Eksport ${E}, import ${I} mlrd $. Tashqi savdo aylanmasi?`,E+I,'mlrd $',0,`${E} + ${I} = ${E+I}`];
+  if(k===1)return[`Eksport ${E}, import ${I} mlrd $. Savdo saldosi? (salbiy bo‘lsa minus bilan)`,E-I,'mlrd $',0,`${E} − ${I} = ${E-I} — ${E>=I?'ijobiy':'salbiy'} balans`];
+  if(k===2)return[`Aylanma ${E+I}, import ${I} mlrd $. Eksport?`,E,'mlrd $',0,`${E+I} − ${I} = ${E}`];
+  if(k===3){const j=msYx(E/(E+I)*100,1);return[`Eksport ${E}, aylanma ${E+I} mlrd $. Eksport ulushi (0,1 gacha)?`,j,'%',0.1,`${E} ÷ ${E+I} × 100 ≈ ${msF(j)}%`]}
+  return['Diagrammaga qarang: tashqi savdo aylanmasi necha mlrd $?',E+I,'mlrd $',0,`${E} + ${I} = ${E+I}`,MS_D.ustun([E,I],['Eksport','Import'],'mlrd $','Tashqi savdo')]}
+];
+const msIdx=(bi,k)=>{let n=0;for(let i=0;i<bi;i++)n+=MS_BOB[i].m.length;return n+k};
+const MS_POOL={};
+function msPool(bi,k){const id=msK(bi,k);if(MS_POOL[id])return MS_POOL[id];const ix=msIdx(bi,k),M=MS_BOB[bi].m[k],L=M.v.slice(),seen=new Set(L.map(v=>v[0])),g=MS_GEN[ix];
+  if(g)for(let s=1;L.length<22&&s<400;s++){let v;try{v=g(msR(ix*1009+s*7919))}catch(e){continue}if(!v||seen.has(v[0])||v[1]==null||(typeof v[1]==='number'&&!isFinite(v[1])))continue;seen.add(v[0]);L.push(v)}
+  return MS_POOL[id]=L}
+
+/* ---- AI ustoz ovozi: matnni gapga aylantiradi, bo'laklab o'qiydi, keyingisini oldindan tayyorlaydi ---- */
+const msOv={on:()=>LS.get('ms_ov')!=='0',ses:0,band:false,
+  sozla(t){return String(t||'').replace(/(\d)\s*×\s*(\d)/g,'$1 ko‘paytiruv $2').replace(/×/g,' ko‘paytiruv ').replace(/÷/g,' bo‘lingan ').replace(/\s=\s/g,' teng ')
+    .replace(/√\s*(\d+)/g,'$1 ning ildizi').replace(/√/g,' ildiz ').replace(/(\d)\s*−\s*(\d)/g,'$1 minus $2').replace(/−\s*(\d)/g,'minus $1').replace(/(\d)\s*\+\s*(\d)/g,'$1 qo‘shuv $2').replace(/\+(\d)/g,'plyus $1')
+    .replace(/°C/g,' gradus').replace(/°/g,' gradus').replace(/‰/g,' promille').replace(/km²/g,' kvadrat kilometr').replace(/g\/m³/g,' gramm kub metrda').replace(/m³\/s/g,' kub metr sekundiga').replace(/m³/g,' kub metr').replace(/m²/g,' kvadrat metr')
+    .replace(/−/g,' minus ').replace(/m\/km/g,' metr kilometrga').replace(/(\d)\s*%/g,'$1 foiz').replace(/≈/g,' taxminan ').replace(/[₀₁₂]/g,'').replace(/·/g,' ').replace(/\s+/g,' ').trim()},
+  bolak(t){t=this.sozla(t);const S=t.match(/[^.!?]+[.!?]?/g)||[t],R=[];let c='';S.forEach(s=>{s=s.trim();if(!s)return;if((c+' '+s).length>280&&c){R.push(c);c=s}else c=c?c+' '+s:s});if(c)R.push(c);return R.map(x=>x.slice(0,310))},
+  async tayyor(t){if(!API||kxRej()!=='on'||orOvS.k[t])return;try{const r=await call('aisjtts',{t:t,uid:UID},45000);if(r&&r.ok&&r.b&&!orOvS.k[t])orOvS.k[t]={b:r.b,r:r.r}}catch(e){}},
+  brauzer(t){return new Promise(res=>{try{const ss=window.speechSynthesis;if(!ss)return res(false);const v=ss.getVoices().find(x=>/^uz/i.test(x.lang));if(!v)return res(false);
+    const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.95;u.onend=()=>res(true);u.onerror=()=>res(false);ss.cancel();ss.speak(u)}catch(e){res(false)}})},
+  async ayt(root,t,el){if(!this.on())return;const ses=++this.ses,B=this.bolak(t);orOvS.root=root;
+    if(el)el.classList.add('ms-gap');B.slice(0,2).forEach(x=>this.tayyor(x));
+    for(let i=0;i<B.length;i++){if(ses!==this.ses||!document.body.contains(root))break;if(B[i+1])this.tayyor(B[i+1]);
+      let ok=await orOvS.gap(B[i]);if(ses!==this.ses)break;if(!ok)ok=await this.brauzer(B[i]);
+      if(!ok){if(!this.ogoh){this.ogoh=1;kxToast(orOvS.xato||'🔇 AI ovozi hozir mavjud emas — matnni o‘qib boring')}break}}
+    if(el)el.classList.remove('ms-gap')},
+  jim(){this.ses++;try{orOvS.jim()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.ms-gap').forEach(e=>e.classList.remove('ms-gap'))}};
+
+/* ---- javobni tekshirish: son (vergul/nuqta, bo'shliqli minglar), vaqt (SS:DD) yoki matn ---- */
+function msSon(s){s=String(s||'').replace(/[−–—]/g,'-').replace(/(\d)[\s ](?=\d{3}\b)/g,'$1').replace(',','.');const m=s.match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
+function msTekshir(v,u){const j=v[1];if(Array.isArray(j)){const n=orNorm(u);return j.some(x=>n===orNorm(x)||n.startsWith(orNorm(x)+' '))}
+  if(typeof j==='string'){const a=String(u).match(/(\d{1,2})\s*[:.]\s*(\d{2})/)||String(u).match(/^\s*(\d{1,2})\s*$/),b=j.split(':');if(!a)return false;return (+a[1])%24===(+b[0])%24&&(+(a[2]||0))===+b[1]}
+  const x=msSon(u);if(isNaN(x))return false;const t=v[3]?v[3]:1e-6;return Math.abs(x-j)<=t+1e-9}
+const msK=(b,k)=>b+'.'+k,msHol=()=>{try{return JSON.parse(LS.get('ms_hol')||'{}')}catch(e){return{}}},msHolQoy=(id,v)=>{const h=msHol();h[id]=Math.max(h[id]||0,v);LS.set('ms_hol',JSON.stringify(h))};
+const msYech=()=>{try{return JSON.parse(LS.get('ms_y')||'{}')}catch(e){return{}}},msYechQoy=(id,i)=>{const y=msYech(),a=y[id]||(y[id]=[]);if(!a.includes(i)){a.push(i);LS.set('ms_y',JSON.stringify(y))}};
+const msYoz=s=>esc(String(s)).replace(/\n/g,'<br>');
+
+/* ---- 1) mavzular ro'yxati ---- */
+function orMasala(){const P=orSahifa('📐 Geografiyadan masalalar','','ms-pg');P.onYop=()=>msOv.jim();
+  const chiz=()=>{const H=msHol(),Y=msYech(),jami=MS_BOB.reduce((a,b)=>a+b.m.length,0),tug=Object.values(H).filter(x=>x>=3).length;let n=0;
+    P.bd.innerHTML=`<div class="ms-hero"><div class="ms-rb"><img src="${orRb()}" alt="AI ustoz"></div><div><b>Masalalarni AI ustoz bilan o‘rganing</b><p>Har bir mavzuda: <em>1) tushuntirish</em> → <em>2) yechib ko‘rsatilgan misollar</em> → <em>3) daftaringizga vazifa</em>. AI ustoz ovoz chiqarib tushuntiradi.</p></div></div>
+      <div class="ms-prog"><span style="width:${Math.round(tug/jami*100)}%"></span></div><p class="or-sub">${tug} / ${jami} mavzu o‘zlashtirildi · <button class="ms-ovt" id="msOvT">${msOv.on()?'🔊 Ovoz yoniq':'🔇 Ovoz o‘chiq'}</button></p>
+      ${MS_BOB.map((b,bi)=>`<h4 class="ms-bob">${esc(b.b)}</h4><div class="or-list">${b.m.map((m,k)=>{n++;const h=H[msK(bi,k)]||0;return `<button class="or-it ms-it" data-b="${bi}" data-k="${k}"><span class="or-n${h>=3?' ms-ok':''}">${h>=3?'✓':n}</span><span class="or-t"><b>${esc(m.n)}</b><small>${m.m.length} ta misol · ${msPool(bi,k).length} ta vazifa${(Y[msK(bi,k)]||[]).length?' · '+(Y[msK(bi,k)]||[]).length+' tasi ishlandi':''}${h>=3?' · ✅':''}</small></span>${kxI('chev','kx-chv')}</button>`}).join('')}</div>`).join('')}
+      <p class="ms-izoh">Mavzular «Geografiya fanidan amaliy mashg‘ulotlar» qo‘llanmasi bo‘limlari tartibida. Tushuntirish va masalalar TestUz uchun tuzilgan.</p>`;
+    P.bd.querySelector('#msOvT').onclick=e=>{e.stopPropagation();LS.set('ms_ov',msOv.on()?'0':'1');if(!msOv.on())msOv.jim();chiz()};
+    P.bd.querySelectorAll('.ms-it').forEach(b=>b.onclick=()=>msMavzu(+b.dataset.b,+b.dataset.k,chiz))};
+  chiz()}
+
+/* ---- 2) bitta mavzu: tushuntirish → misollar → vazifa ---- */
+function msMavzu(bi,k,qayt){const M=MS_BOB[bi].m[k],id=msK(bi,k),P=orSahifa('📐 '+esc(M.n),'','ms-pg');P.onYop=()=>{msOv.jim();qayt&&qayt()};
+  try{const ac=sfxAC();if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+  const qadamlar=(q)=>`<div class="or-hol" id="orHol" hidden></div><div class="ms-qd">${['📖 Tushuntirish','✏️ Misollar','📓 Vazifa'].map((t,i)=>`<span class="${i<q?'ok':i===q?'on':''}">${t}</span>`).join('<i>›</i>')}</div>`;
+  const ovT=()=>`<button class="ms-ovt" data-ov>${msOv.on()?'🔊 Ovoz yoniq':'🔇 Ovoz o‘chiq'}</button>`;
+  const ovBog=(f)=>P.bd.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{LS.set('ms_ov',msOv.on()?'0':'1');b.textContent=msOv.on()?'🔊 Ovoz yoniq':'🔇 Ovoz o‘chiq';if(!msOv.on())msOv.jim();else f&&f()});
+  const tepa=()=>P.bd.scrollTo?P.bd.scrollTo({top:0,behavior:'smooth'}):(P.bd.scrollTop=0);
+
+  /* 1-bosqich: tushuntirish — xatboshilar birin-ketin chiqadi va o'qiladi */
+  const ix=msIdx(bi,k),CH=MS_CHIZ[ix]?MS_CHIZ[ix]():null,QO=MS_QO[ix]||[];
+  const tush=async()=>{msOv.jim();P.hr.textContent='1/3';tepa();
+    P.bd.innerHTML=`${qadamlar(0)}<div class="ms-ai"><img src="${orRb()}" alt=""><div class="ms-bub" id="msTx"></div></div><div class="ms-f" hidden id="msF"><small>📌 Formula</small><pre>${msYoz(M.f)}</pre></div><div class="ms-chz" hidden id="msC">${CH?CH[0]+'<p>🖼 '+esc(CH[1])+'</p>':''}</div><div class="ms-qo" hidden id="msQo">${QO.map(x=>'<p>'+msYoz(x)+'</p>').join('')}</div>
+      <div class="ms-bt"><button class="kx-btn kxh" id="msQ">🔁 Qayta tinglash</button>${ovT()}<button class="kx-btn kxg" id="msN">Misollarga o‘tish ›</button></div>`;
+    const tx=P.bd.querySelector('#msTx');ovBog(()=>oqi(true));
+    const oqi=async(qayta)=>{const ss=++tush.s;msOv.jim();if(qayta){tx.querySelectorAll('p').forEach(p=>p.remove());['#msF','#msC','#msQo'].forEach(x=>{const e=P.bd.querySelector(x);if(e)e.hidden=true})}
+      for(let i=0;i<M.t.length;i++){if(ss!==tush.s||!document.body.contains(P.bd))return;const p=document.createElement('p');p.innerHTML=msYoz(M.t[i]);tx.appendChild(p);requestAnimationFrame(()=>p.classList.add('on'));
+        if(msOv.on())await msOv.ayt(P.bd,M.t[i],p);else await new Promise(r=>setTimeout(r,450))}
+      if(ss!==tush.s)return;const F=P.bd.querySelector('#msF');F.hidden=false;if(msOv.on())await msOv.ayt(P.bd,'Formulani daftaringizga yozib oling. '+M.f.replace(/\n/g,'. '),F);
+      if(ss!==tush.s)return;const C=P.bd.querySelector('#msC');if(CH){C.hidden=false;if(msOv.on())await msOv.ayt(P.bd,'Chizmaga qarang. '+CH[1],C);else await new Promise(r=>setTimeout(r,300))}
+      if(ss!==tush.s)return;const Q=P.bd.querySelector('#msQo');if(QO.length){Q.hidden=false;for(const x of QO){if(ss!==tush.s)return;if(msOv.on())await msOv.ayt(P.bd,x,Q)}}};
+    P.bd.querySelector('#msQ').onclick=()=>oqi(true);P.bd.querySelector('#msN').onclick=()=>{tush.s++;msOv.jim();msHolQoy(id,1);misol(0)};oqi(false)};
+  tush.s=0;
+
+  /* 2-bosqich: misollar — qadamlar bittadan ochiladi, AI har birini tushuntiradi */
+  const misol=(i)=>{msOv.jim();const X=M.m[i];P.hr.textContent='2/3';tepa();let q=0;
+    P.bd.innerHTML=`${qadamlar(1)}<p class="or-sub">✏️ ${i+1}-misol (${M.m.length} tadan) — AI yechib ko‘rsatadi</p><div class="ms-kart"><b>Masala</b><p>${msYoz(X[0])}</p></div><div class="ms-yech" id="msY"><b>Yechish</b></div>
+      <div class="ms-bt"><button class="kx-btn kxh" id="msQd">Keyingi qadam ›</button>${ovT()}</div>`;
+    const Y=P.bd.querySelector('#msY'),bq=P.bd.querySelector('#msQd');ovBog();
+    const ochQ=async()=>{if(q<X[1].length){const d=document.createElement('div');d.className='ms-st';d.innerHTML=`<u>${q+1}</u><span>${msYoz(X[1][q])}</span>`;Y.appendChild(d);requestAnimationFrame(()=>{d.classList.add('on');d.scrollIntoView({behavior:'smooth',block:'nearest'})});const t=X[1][q];q++;
+        if(q>=X[1].length)bq.textContent='Javobni ko‘rish ›';await msOv.ayt(P.bd,t,d)}
+      else if(q===X[1].length){q++;const d=document.createElement('div');d.className='ms-jv';d.innerHTML=`✅ Javob: <b>${msYoz(X[2])}</b>`;Y.appendChild(d);requestAnimationFrame(()=>d.scrollIntoView({behavior:'smooth',block:'nearest'}));
+        bq.textContent=i+1<M.m.length?'Keyingi misol ›':'Vazifaga o‘tish ›';bq.className='kx-btn kxg';await msOv.ayt(P.bd,'Javob: '+X[2]+'.',d)}
+      else{msOv.jim();if(i+1<M.m.length)misol(i+1);else{msHolQoy(id,2);vazifa()}}};
+    bq.onclick=ochQ;(async()=>{await msOv.ayt(P.bd,X[0]+' Keling, birga yechamiz.',P.bd.querySelector('.ms-kart'));if(document.body.contains(Y)&&q===0)ochQ()})()};
+
+  /* 3-bosqich: vazifa — daftarga ishlab, javobni yozadi; 2 urinish, so'ng yechim ko'rsatiladi */
+  const vazifa=()=>{msOv.jim();P.hr.textContent='3/3';tepa();const PL=msPool(bi,k),yz=msYech()[id]||[],idx=PL.map((_,j)=>j),qol=idx.filter(j=>!yz.includes(j)),bor=idx.filter(j=>yz.includes(j));
+    const tanl=(qol.length?qol:orMix(bor)).slice(0,5);if(tanl.length<5)tanl.push(...orMix(bor).filter(j=>!tanl.includes(j)).slice(0,5-tanl.length));const V=tanl.map(j=>PL[j]),nat=[];let i=0;
+    P.bd.innerHTML=`${qadamlar(2)}<div class="ms-ai"><img src="${orRb()}" alt=""><div class="ms-bub"><p class="on"><b>📓 Endi o‘zingiz!</b> Har bir masalani daftaringizga ishlang, so‘ng javobini shu yerga yozing. Ikki marta urinish mumkin.</p><p class="on ms-sx">Bu mavzuda jami <b>${PL.length} ta</b> vazifa · ishlangan: <b>${yz.length}</b> · har safar 5 tadan beriladi.</p></div></div><div id="msV"></div>`;
+    const W=P.bd.querySelector('#msV');
+    const chiz=()=>{if(i>=V.length)return yakun();const v=V[i];let ur=0;
+      W.innerHTML=`<div class="ms-kart ms-vz"><small>${i+1}-vazifa / ${V.length}</small><p>${msYoz(v[0])}</p>${v[5]?'<div class="ms-chz on">'+v[5]+'</div>':''}
+        <div class="ms-inp"><input id="msJ" inputmode="${Array.isArray(v[1])?'text':typeof v[1]==='string'?'text':'decimal'}" autocomplete="off" placeholder="${Array.isArray(v[1])?'Javobni yozing':typeof v[1]==='string'?'Masalan: 14:30':'Javob (son)'}"><em>${esc(v[2]||'')}</em></div>
+        <div class="ms-nat" id="msNt" hidden></div><div class="ms-bt"><button class="kx-btn kxg" id="msT">Tekshirish</button><button class="kx-btn kxh" id="msY2">💡 Yechimni ko‘rish</button></div></div>`;
+      const inp=W.querySelector('#msJ'),bt=W.querySelector('#msT'),nt=W.querySelector('#msNt'),yb=W.querySelector('#msY2');
+      setTimeout(()=>{try{inp.focus()}catch(e){}},300);msOv.ayt(P.bd,(i+1)+'-vazifa. '+v[0]+' Daftaringizda ishlang.');
+      const keyin=(ok)=>{nat.push(ok);if(ok)msYechQoy(id,tanl[i]);bt.textContent=i+1<V.length?'Keyingi vazifa ›':'Natijani ko‘rish ›';yb.hidden=true;inp.disabled=true;bt.onclick=()=>{msOv.jim();i++;chiz()}};
+      const yechim=(ok)=>{nt.hidden=false;nt.className='ms-nat '+(ok?'tog':'xat');nt.innerHTML=`<b>${ok?'✅ To‘g‘ri! Barakalla.':'❌ To‘g‘ri javob: '+esc(Array.isArray(v[1])?(x=>x.charAt(0).toUpperCase()+x.slice(1))(v[1][v[1].length>1?1:0]):typeof v[1]==='string'?v[1]:String(v[1]).replace('.',','))+' '+esc(v[2]||'')}</b><p>📝 Yechim: ${msYoz(v[4])}</p>`;
+        msOv.ayt(P.bd,(ok?'To‘g‘ri! Barakalla. ':'Afsuski xato. ')+'Yechim: '+v[4],nt);keyin(ok)};
+      const tek=()=>{const u=inp.value.trim();if(!u){inp.focus();return}const ok=msTekshir(v,u);ur++;
+        if(ok)return yechim(true);if(ur<2){nt.hidden=false;nt.className='ms-nat qis';nt.innerHTML='<b>🤔 Javob noto‘g‘ri. Daftaringizdagi hisobni yana bir tekshirib, qayta yozing.</b>';msOv.ayt(P.bd,'Javob noto‘g‘ri. Hisobni yana bir tekshirib ko‘ring.');inp.select();return}
+        yechim(false)};
+      bt.onclick=tek;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!inp.disabled)tek()}};yb.onclick=()=>{msOv.jim();yechim(false)}};
+    const yakun=()=>{const t=nat.filter(Boolean).length,n=V.length,p=Math.round(t/n*100),yj=(msYech()[id]||[]).length;if(p>=50)msHolQoy(id,3);orXp(t*5,1);P.hr.textContent='';
+      W.innerHTML='';P.bd.innerHTML=`<div class="or-nat"><div class="or-ring" style="--p:${p}"><b>${t}/${n}</b></div><h3>${p>=75?'🏆 Ajoyib! Mavzuni o‘zlashtirdingiz':p>=50?'👍 Yaxshi! Mavzu bajarildi':'📖 Yana bir bor takrorlang'}</h3><p class="kx-mut">+${t*5} XP · ${n} ta vazifadan ${t} tasi to‘g‘ri<br>Mavzu bo‘yicha: ${yj} / ${PL.length} vazifa ishlandi</p>
+        <button class="kx-btn kxg" id="msYa">📓 Yana 5 ta vazifa</button><button class="kx-btn kxh" id="msK">Keyingi mavzu ›</button><button class="kx-btn kxh" id="msQt">🔁 Mavzuni qaytadan</button></div>`;
+      msOv.ayt(P.bd,p>=50?'Barakalla! '+n+' ta vazifadan '+t+' tasini to‘g‘ri ishladingiz.':'Mavzuni yana bir bor takrorlab, vazifalarni qayta ishlang.');
+      const nx=MS_BOB[bi].m[k+1]?[bi,k+1]:MS_BOB[bi+1]?[bi+1,0]:null,kb=P.bd.querySelector('#msK');if(!nx)kb.hidden=true;
+      kb.onclick=()=>{msOv.jim();P.onYop=()=>{};qayt&&qayt();P.yop();setTimeout(()=>msMavzu(nx[0],nx[1],qayt),280)};P.bd.querySelector('#msQt').onclick=()=>tush();P.bd.querySelector('#msYa').onclick=()=>vazifa()};
+    chiz()};
+  tush()}
+
+Object.assign(KX_GO,{mas:()=>orMasala(),ovoz:()=>orOvoz(),sj:()=>orSavolJavob(),ai:()=>orAi(),zona:()=>orZonalar(),soat:()=>orSoatMintaqa(),xar:()=>orXaritalar(),qol:()=>orQollanmalar(),eslq:()=>eslOch(),eslkit:()=>eslKitoblar()});
+window.tzOrgan={masala:orMasala,ms:{bob:MS_BOB,tek:msTekshir,ov:msOv,pool:msPool,chiz:MS_CHIZ},mav:kxMavOyna,sinf:orMtSinf,test:orTest,sj:orSavolJavob,ai:orAi,pdf:orPdf,xarita:orXaritalar,soat:orSoatMintaqa,zona:orZonalar,qol:orQollanmalar,baho:orMahalliyBaho,soatSavol:orSoatSavol,ww:OR_WW};
 
 /* ===================== 📖 ESLAB QOL (v61): darslikdan 15 ta eng muhim ma'lumot — har biriga 20 soniya (5 daqiqa),
    so'ng shu ma'lumotlar bo'yicha 10 ta savol. Yakka va onlayn duet (bot v44). Har bir to'g'ri javob — 1 ball;
