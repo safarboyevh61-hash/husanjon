@@ -8701,7 +8701,7 @@ function orFanQ([k,n,e,c,L]){const P=orSahifa(`${e} ${n}`,L.length?`<div class="
   .map(x=>kxTile(x[0],x[1],x[2],x[3],'or-tl '+x[4])).join('')}</div>`)}
 {const sc=document.querySelector('#kxHome .or-sec');if(sc)sc.insertAdjacentHTML('beforebegin',`<div class="or-g ov-ban" role="button" tabindex="0" id="ovBan"><span class="ov-bi"><img alt="" data-rb></span><span class="ov-bt"><b>Ovozli AI ustoz</b><small>Savol ovozda beriladi — siz ovoz bilan javob berasiz</small></span><span class="ov-bm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M8.500 21h7"/></svg></span></div>`);
 const bn=document.getElementById('ovBan');if(bn){bn.onclick=()=>orOvoz();let n=0;const qo=()=>{const u=orRb(),im=bn.querySelector('img');if(u)im.src=u;else if(n++<40)setTimeout(qo,250)};qo()}}
-{const ov=document.getElementById('ovBan');if(ov&&!document.getElementById('msBan')){ov.insertAdjacentHTML('afterend',`<div class="ms-ban" id="msBan" role="button" tabindex="0"><span class="ms-bi">📐</span><span><b>Geografiyadan masalalar</b><small>27 mavzu · 590+ vazifa · chizma va grafiklar · AI ustoz tushuntiradi</small></span><span class="ms-ar">›</span></div>`);const m=document.getElementById('msBan');m.onclick=()=>orMasala();m.onkeydown=e=>{if(e.key==='Enter')orMasala()}}}
+{const ov=document.getElementById('ovBan');if(ov&&!document.getElementById('msBan')){ov.insertAdjacentHTML('afterend',`<div class="ms-ban or-g" id="msBan" role="button" tabindex="0"><span class="ms-bi">📐</span><span><b>Geografiyadan masalalar</b><small>27 mavzu · 590+ vazifa · chizma va grafiklar · AI ustoz tushuntiradi</small></span><span class="ms-ar">›</span></div>`);const m=document.getElementById('msBan');m.onclick=()=>orMasala();m.onkeydown=e=>{if(e.key==='Enter')orMasala()}}}
 
 /* ---------- 🤖 AI yo'lboshchi: ilovaga birinchi kirganda ovoz bilan tanishtiradi ---------- */
 const TZ_TUR=[
@@ -8868,6 +8868,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="msCss">
 .ms-chz.on{margin:10px 0 0;padding:6px}.ms-qo{margin:12px 0 0 56px;padding:4px 12px;border-radius:14px;background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.35)}
 .ms-qo p{font:500 14px/1.6 system-ui;color:var(--kx-tx);margin:8px 0}.ms-qo::before{content:'📚 Qo‘shimcha ma’lumot';display:block;font:800 12px system-ui;color:#0284c7;margin-top:8px}
 .ms-sx{font-size:13px!important;color:var(--kx-mu)!important;margin-top:-4px!important}
+#fanlar #kxHome>.ms-ban.or-g{display:flex!important;grid-template-columns:none!important;gap:12px!important;margin:12px 0 6px;border:2.5px solid #7df9ff;box-shadow:0 0 14px rgba(90,220,255,.6)}
 </style>`);
 /* ===================== 📐 GEOGRAFIYADAN MASALALAR (v226): AI ustoz tushuntiradi → misol yechib ko‘rsatadi → daftarga vazifa beradi.
    Mavzular tartibi «Geografiya fanidan amaliy mashg‘ulotlar» (M. Avezov, M. Mirakmalov, 2022) qo‘llanmasi bo‘limlariga mos;
