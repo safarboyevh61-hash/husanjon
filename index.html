@@ -3596,7 +3596,7 @@ img.mf-rmini.k{width:20px;height:20px;vertical-align:-5px;border-width:1px}
 <div class="tzs-ft">TESTUZ O‘QUV PLATFORMASI<small>Muallif: Husanjon Safarboyev</small></div></div>
 <script>(function(){var s=document.getElementById('tzSplash'),t0=Date.now(),res,done=false;window.TZLOGO=document.getElementById('tzSpLogo').src;window.tzSplashP=new Promise(function(r){res=r});
  var skip=false;try{skip=sessionStorage.getItem('tz_sp')==='test'/* v222: boshlanish sahifasi har safar chiqadi */}catch(e){}
- if(skip||/[?&](nosplash|t)=/.test(location.search)){s.parentNode.removeChild(s);res();return}
+ /* v235: boshlanish (BOSHLASH) sahifasi butunlay olib tashlandi */s.parentNode.removeChild(s);res();return;
  var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
  function end(){if(done)return;done=true;s.className='out';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);res()},480)}
  s.insertAdjacentHTML('beforeend','<div class="tzs-pst"><div class="tzs-pw"><button type="button" class="tzs-go" aria-label="Boshlash"></button></div></div>');setTimeout(function(){s.classList.add('pst')},rm?600:1500);s.querySelector('.tzs-go').addEventListener('click',end)})()</script>
