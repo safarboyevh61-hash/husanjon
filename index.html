@@ -8878,6 +8878,18 @@ document.head.insertAdjacentHTML('beforeend',`<style id="mvCss2">
 .mw .mv-kar{background:linear-gradient(180deg,#121c4d,#0b1230);border-top:1px solid rgba(125,211,252,.35);padding:10px}
 .mw .mv-kar button{width:92px;min-height:92px;border-radius:16px;background:linear-gradient(180deg,rgba(51,65,120,.85),rgba(20,28,70,.95));border:1.5px solid rgba(148,163,184,.45)}
 .mw .mv-kar button b{font-size:22px}.mw .mv-kar button.on{border:3px solid #7df9ff;box-shadow:0 0 16px rgba(125,249,255,.85),inset 0 0 12px rgba(125,249,255,.25)}
+
+.mv-hol{position:absolute;left:4%;top:64.5%;transform:none;max-width:60%;z-index:9;margin:0!important;padding:6px 12px!important;border-radius:12px;font:700 12px/1.3 system-ui;background:rgba(15,23,42,.85);color:#fff;text-align:center}
+.mv-hol.w{background:rgba(127,29,29,.9)}.mv-hol::before,.mv-hol::after{display:none!important;content:none!important}.mv-hol{font-size:10px!important;max-width:46%!important;padding:4px 8px!important;box-shadow:none!important;border:0!important;min-height:0!important}
+.mv-pas{display:flex;gap:8px;padding:8px 10px 2px;background:#0b1230}.mv-pas button{flex:1;min-height:46px;border-radius:14px;border:1.5px solid rgba(125,211,252,.5);background:linear-gradient(180deg,#1e3a8a,#172554);color:#fff;font:800 13.5px system-ui;cursor:pointer}
+.mv-pas button[data-p="mm"]{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#4ade80}
+.mv-fsx{display:none}
+html.mv-fs-on,html.mv-fs-on body{overflow:hidden!important}
+.mw.mv-fs{position:fixed!important;inset:0!important;z-index:2147483000!important;background:#000!important;margin:0!important}
+.mw.mv-fs>*:not(.mv-sc){display:none!important}
+.mw.mv-fs .mv-sc{position:fixed;left:50%;top:50%;width:min(100vw,calc(100vh*1246/1050));transform:translate(-50%,-50%)}
+@media (orientation:portrait){.mw.mv-fs .mv-sc{width:min(100vh,calc(100vw*1246/1050));transform:translate(-50%,-50%) rotate(90deg)}}
+.mw.mv-fs .mv-fsx{display:grid;place-items:center;position:absolute;right:1.2%;top:8%;z-index:10;width:7cqw;height:7cqw;border-radius:50%;border:0;background:rgba(15,23,42,.8);color:#fff;font:900 3.4cqw system-ui}
 </style>`);
 
 document.head.insertAdjacentHTML('beforeend',`<style id="msCss">
@@ -9692,7 +9704,7 @@ function msMavzu(bi,k,qayt){const M=MS_BOB[bi].m[k],id=msK(bi,k),ix=msIdx(bi,k),
   const qadamlar=(q)=>`<div class="ms-qd">${['📖 Dars','📓 Topshiriqlar'].map((t,i)=>`<span class="${i<q?'ok':i===q?'on':''}">${t}</span>`).join('<i>›</i>')}</div>`;
 
   const dars=()=>{msOv.jim();P.hr.textContent='';tepa();const PL=msPool(bi,k),n0=M.m.length;
-    P.bd.innerHTML=`${qadamlar(0)}<div class="mv-host" id="mvHost"></div><article class="ms-kit">
+    P.bd.innerHTML=`${qadamlar(0)}<div class="mv-host" id="mvHost"></div><article class="ms-kit" hidden>
       <div class="ms-tb"><button class="ms-pl" id="msPl">▶ AI o‘qib bersin</button>${ovT()}</div>
       <button class="ms-kbb" id="msKb"><span>📕</span><span><b>Kitobdan o‘qish</b><small>Shu mavzu betlari: ${MS_BET[ix]}–${msOxir(ix)} · har bir betni AI tushuntiradi</small></span><i>›</i></button><p class="ms-bbn">${msRim(bi+1)} BOB. ${esc(MS_BOB[bi].b.toUpperCase())}</p><h2 class="ms-sar">${N}-§. ${esc(M.n.toUpperCase())}</h2>
       <div class="ms-blk ms-esl" data-ay="${esc('Eslab qoling! '+M.t.join(' '))}"><p class="ms-eq"><i>Eslab qoling!</i></p>${M.t.map(p=>'<p>'+msYoz(p)+'</p>').join('')}</div>
@@ -9825,6 +9837,20 @@ function orMasala(){const P=orSahifa('🐍 Geografik masalalar','','ms-pg ms-rmp
     const jb=P.bd.querySelector('.ms-rg');if(jb&&joriy>3)setTimeout(()=>{try{jb.scrollIntoView({block:'center'})}catch(e){}},150)};
   chiz()}
 
+/* ---- 💾 v244: AI ovozi bir marta yuklangach qurilmada umrbod saqlanadi (IndexedDB) va internetsiz ham ijro etiladi ---- */
+const MVO={db:null,
+  ochish(){if(this.db)return this.db;this.db=new Promise(res=>{try{const r=indexedDB.open('tz_ai_ovoz',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('o')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return this.db},
+  async ol(t){const db=await this.ochish();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('o').objectStore('o').get(t);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+  async qoy(t,a){const db=await this.ochish();if(!db||!a||!a.b)return;try{db.transaction('o','readwrite').objectStore('o').put({b:a.b,r:a.r},t)}catch(e){}},
+  kalit:t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,320),
+  chal(a){return new Promise(async res=>{const ac=sfxAC(),buf=mfGapDek(a);if(!ac||!buf)return res(false);try{if(ac.state!=='running')await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,700))])}catch(e){}
+    if(ac.state!=='running')return res(false);orOvS.jim();let ok=false;const sr=ac.createBufferSource(),tug=()=>{if(ok)return;ok=true;if(orOvS.src===sr)orOvS.src=null;res(true)};sr.buffer=buf;sr.connect(ac.destination);sr.onended=tug;orOvS.src=sr;try{sr.start()}catch(e){tug()}setTimeout(tug,buf.duration*1000+1200)})}};
+(function(){try{const g0=orOvS.gap.bind(orOvS);
+  orOvS.gap=async function(t){const k=MVO.kalit(t);if(!k)return false;let a=this.k[k];if(!a){a=await MVO.ol(k);if(a)this.k[k]=a}
+    if(a){if(!this.tirik())return false;this.xato='';return MVO.chal(a)}const r=await g0(t);if(this.k[k])MVO.qoy(k,this.k[k]);return r};
+  const t0=msOv.tayyor.bind(msOv);msOv.tayyor=async function(t){const k=MVO.kalit(t);if(!orOvS.k[k]){const a=await MVO.ol(k);if(a){orOvS.k[k]=a;return}}await t0(t);if(orOvS.k[k])MVO.qoy(k,orOvS.k[k])}}catch(e){}})();
+
 /* ===== 👩‍🏫 v241: Virtual sinfxona — vaqt jadvali (timeline) asosida ovoz + marker + chizma sinxroni =====
    Ekran: SVG 1600×900 (matematik koordinatalar). Marker uchi qayerdan o'tsa — siyoh aynan o'sha joyda paydo bo'ladi.
    Ovoz: mavjud AI ovozi (orOvS.gap) — o'zgartirilmagan; faqat tovush kuchi lab uchun o'lchanadi. */
@@ -9841,31 +9867,54 @@ function mvTekshir(s){const P=String(s).replace(/[°‰%]/g,'').split('=');if(P.
   try{const v=Function('"use strict";return('+ifoda+')')(),j=mvSon(m[2]);if(!isFinite(v)||!isFinite(j))return null;return Math.abs(v-j)<=Math.max(.011,Math.abs(j)*.006)}catch(e){return null}}
 
 /* ---------- Azimut darsi: siz yozgan 6 bosqich bo'yicha aniq vaqt jadvali ---------- */
-function mvAzimutDars(){const C=[1010,560],R=200,N=mvAz(...C,R+40,0),Bp=mvAz(...C,R,60),Bt=mvAz(...C,R,240),E=mvAz(...C,R+40,90),S=mvAz(...C,R+40,180),W=mvAz(...C,R+40,270);
-  return [
-  {say:'Assalomu alaykum! Bugun azimutni birga o‘rganamiz. Masalani o‘qiymiz.',a:[{t:'sar',s:'Azimut'},{t:'lyoz',s:'Masala:',r:'#fde047',k:1},{t:'lyoz',s:'A nuqtadan B nuqtaga bo‘lgan yo‘nalishning azimuti 60° bo‘lsa, teskari yo‘nalishning azimutini toping.'}]},
-  {say:'Avval kuzatuv nuqtasi A ni belgilab, atrofiga aylana chizamiz.',a:[{t:'aylana',cx:C[0],cy:C[1],r:R,r_:'#e2e8f0',w:4},{t:'nuqta',x:C[0],y:C[1],r_:'#ef4444'},{t:'yoz',x:C[0]+18,y:C[1]+46,s:'A',z:59}]},
-  {say:'Avval shimol yo‘nalishini belgilaymiz.',a:[{t:'chiz',x1:C[0],y1:C[1],x2:N[0],y2:N[1],r_:'#f8fafc',w:5,uq:1},{t:'yoz',x:N[0]-18,y:N[1]-14,s:'N',z:59}]},
-  {say:'Shimolning azimuti nol daraja.',a:[{t:'yoz',x:N[0]+30,y:N[1]-14,s:'(0°)',z:48,r_:'#7dd3fc'}]},
-  {say:'Sharq yo‘nalishi to‘qson daraja.',a:[{t:'chiz',x1:C[0],y1:C[1],x2:E[0],y2:E[1],r_:'#f8fafc',w:4},{t:'yoz',x:E[0]+6,y:E[1]-12,s:'E 90°',z:43}]},
-  {say:'Janub bir yuz sakson, g‘arb ikki yuz yetmish daraja.',a:[{t:'chiz',x1:C[0],y1:C[1],x2:S[0],y2:S[1],r_:'#f8fafc',w:4},{t:'yoz',x:S[0]+14,y:S[1]+6,s:'S 180°',z:43},{t:'chiz',x1:C[0],y1:C[1],x2:W[0],y2:W[1],r_:'#f8fafc',w:4},{t:'yoz',x:W[0]-118,y:W[1]-14,s:'W 270°',z:43}]},
-  {say:'Shimoldan soat strelkasi bo‘yicha oltmish daraja o‘lchaymiz.',a:[{t:'transportir',on:1},{t:'yoy',cx:C[0],cy:C[1],r:110,a1:0,a2:60,r_:'#fde047',w:5},{t:'chiz',x1:C[0],y1:C[1],x2:Bp[0],y2:Bp[1],r_:'#fde047',w:6,uq:1},{t:'yoz',x:mvAz(...C,150,30)[0]-10,y:mvAz(...C,150,30)[1],s:'60°',z:48,r_:'#fde047'},{t:'yoz',x:Bp[0]+12,y:Bp[1]-6,s:'B',z:54,r_:'#fde047'},{t:'transportir',on:0}]},
-  {say:'Yechimni yozamiz: A dan B ga azimut oltmish daraja.',a:[{t:'lyoz',s:'Yechim:',r:'#4ade80',k:1},{t:'lyoz',s:'A → B = 60°'}]},
-  {say:'Teskari azimutni topish uchun bir yuz sakson daraja qo‘shamiz.',a:[{t:'lyoz',s:'Teskari = 60° + 180° = 240°',f:1},{t:'tagi'}]},
-  {say:'Teskari yo‘nalishni chizamiz: u ikki yuz qirq daraja.',a:[{t:'yoy',cx:C[0],cy:C[1],r:70,a1:0,a2:240,r_:'#f43f5e',w:4,uz:1},{t:'chiz',x1:C[0],y1:C[1],x2:Bt[0],y2:Bt[1],r_:'#f43f5e',w:6,uq:1},{t:'yoz',x:Bt[0]-30,y:Bt[1]+46,s:'240°',z:48,r_:'#fb7185'}]},
-  {say:'Javob ikki yuz qirq daraja.',a:[{t:'lyoz',s:'Javob: 240°',r:'#fde047',k:1,z:70},{t:'aylana_ol'}]}]}
+/* qisqa kalit qoida: uzun matn ekranga chiqmaydi — ovoz bilan tushuntiriladi */
+function mvKalit(p){p=String(p).replace(/\s+/g,' ').trim();const g=(p.match(/^[^.!?]+[.!?]?/)||[p])[0];if(g.length<=64)return g.replace(/\.$/,'');
+  const m=g.match(/^(.{6,60}?)\s+[—–-]\s+/);if(m)return m[1]+' — …';const c=g.split(/[,;:]/)[0];return (c.length<=60?c:c.slice(0,56).replace(/\s+\S*$/,''))+' …'}
+const MV_UL=['Diqqat qiling. ','Endi shuni tushunib olaylik. ','Bu juda muhim. ','Eslab qoling. ','Oddiy qilib aytsak, '];
 
-/* ---------- boshqa mavzular: ma'lumotlardan avtomatik vaqt jadvali ---------- */
-function mvDarsYasa(M,ix){if(ix===0)return mvAzimutDars();const Q=[];
-  Q.push({say:'Assalomu alaykum! Bugun «'+M.n+'» mavzusini birga o‘rganamiz.',a:[{t:'sar',s:M.n},{t:'vizual'},{t:'lyoz',s:M.n,r:'#fde047',k:1}]});
-  M.t.forEach((p,i)=>Q.push({say:p,a:[{t:'tozala',faqat:'chap'},...(i?[]:[]),{t:'lyoz',s:p}]}));
-  Q.push({say:'Formulani daftaringizga yozib oling. '+M.f.replace(/\n/g,'. '),a:[{t:'tozala'},{t:'sar',s:'Formula'},...M.f.split('\n').map(l=>({t:'lyoz',s:l,f:1,r:'#fde047'})),{t:'tagi'}]});
-  if(MS_CHIZ[ix])Q.push({say:'Chizmaga qarang. '+MS_CHIZ[ix]()[1],a:[{t:'tozala'},{t:'sar',s:'Chizma'},{t:'chizma',katta:1},{t:'lyoz',s:MS_CHIZ[ix]()[1]}]});
-  M.m.forEach((X,i)=>{Q.push({say:X[0],a:[{t:'tozala'},{t:'sar',s:(i+1)+'-masala'},...(X[3]?[{t:'chizma',svg:X[3]}]:[{t:'vizual'}]),{t:'lyoz',s:'Masala:',r:'#fde047',k:1},{t:'lyoz',s:X[0]}]});
-    Q.push({say:'Yechamiz.',a:[{t:'tozala',faqat:'chap'},{t:'lyoz',s:'Yechim:',r:'#4ade80',k:1}]});
-    X[1].forEach(q=>Q.push({say:q,a:[{t:'lyoz',s:q,f:/=/.test(q)?1:0}]}));
-    Q.push({say:'Javob: '+X[2],a:[{t:'lyoz',s:'Javob: '+X[2],r:'#fde047',k:1},{t:'aylana_ol'}]})});
-  Q.push({say:'Barakalla! Endi mustaqil topshiriqlarni daftaringizda ishlang.',a:[{t:'tozala'},{t:'sar',s:'Endi o‘zingiz!'},{t:'vizual'},{t:'lyoz',s:'✍️ Mustaqil topshiriqlarni bajaring',r:'#fde047',k:1},{t:'tugma'}]});return Q}
+/* ---------- Azimut darsi (siz yozgan tartibda) ---------- */
+function mvAzimutDars(M){const C=[1010,560],R=200,P=(a,r)=>mvAz(...C,r||R+40,a),Bp=mvAz(...C,R,60),Bt=mvAz(...C,R,240);
+  const yon=(nom,a,lab,dx,dy)=>({say:nom,a:[{t:'chiz',x1:C[0],y1:C[1],x2:P(a)[0],y2:P(a)[1],r_:'#f8fafc',w:5,uq:1},{t:'yoz',x:P(a)[0]+dx,y:P(a)[1]+dy,s:lab,z:48,r_:'#7dd3fc'}]});
+  const Q=[
+  {say:'Assalomu alaykum! Bugun siz bilan yo‘nalish azimuti va uni aniqlashni o‘rganamiz.',a:[{t:'sar',s:'Azimut'},{t:'yoz',x:110,y:500,s:'Yo‘nalish azimuti',z:84,r_:'#fde047'},{t:'yoz',x:110,y:610,s:'va uni aniqlash',z:84,r_:'#fde047'}]},
+  {say:'Azimut — bu shimol yo‘nalishidan soat mili bo‘yicha narsagacha bo‘lgan burchak. U nol gradusdan uch yuz oltmish gradusgacha o‘lchanadi. Hozir kompas chizib, buni ko‘rsataman.',a:[{t:'tozala'},{t:'sar',s:'Azimut'},{t:'lyoz',s:'Azimut — shimoldan soat mili bo‘yicha burchak',r:'#fde047',k:1},{t:'lyoz',s:'0° … 360°'}]},
+  {say:'Avval kuzatuv nuqtasi A ni belgilab, atrofiga aylana chizamiz.',a:[{t:'aylana',cx:C[0],cy:C[1],r:R,r_:'#e2e8f0',w:4},{t:'nuqta',x:C[0],y:C[1]},{t:'yoz',x:C[0]+16,y:C[1]+50,s:'A',z:56}]},
+  yon('Shimol — nol daraja. Shimol doim tepada bo‘ladi.',0,'N 0°',-40,-16),yon('Sharq — to‘qson daraja.',90,'E 90°',8,-14),yon('Janub — bir yuz sakson daraja.',180,'S 180°',14,8),yon('G‘arb — ikki yuz yetmish daraja.',270,'W 270°',-150,-16),
+  {say:'Oraliq yo‘nalishlar ham bor: shimoli-sharq qirq besh, janubi-sharq bir yuz o‘ttiz besh, janubi-g‘arb ikki yuz yigirma besh, shimoli-g‘arb uch yuz o‘n besh daraja. Jadvalga qarang.',
+    a:[{t:'tozala',faqat:'chap'},...[45,135,225,315].map(a=>({t:'chiz',x1:C[0],y1:C[1],x2:P(a,R)[0],y2:P(a,R)[1],r_:'#94a3b8',w:3})),{t:'jadval',j:MS_JAD[0]}]},
+  {say:'Endi masala. A nuqtadan B nuqtaga yo‘nalishning azimuti oltmish daraja. Teskari azimutni topamiz.',a:[{t:'tozala',faqat:'chap'},{t:'lyoz',s:'Masala:',r:'#fde047',k:1},{t:'lyoz',s:'A → B = 60°. Teskari azimut = ?'}]},
+  {say:'Shimoldan soat mili yo‘nalishida aniq oltmish daraja o‘lchaymiz.',a:[{t:'transportir',on:1},{t:'yoy',cx:C[0],cy:C[1],r:110,a1:0,a2:60,r_:'#fde047',w:6},{t:'chiz',x1:C[0],y1:C[1],x2:Bp[0],y2:Bp[1],r_:'#fde047',w:7,uq:1},{t:'yoz',x:mvAz(...C,150,30)[0]-12,y:mvAz(...C,150,30)[1],s:'60°',z:48,r_:'#fde047'},{t:'yoz',x:Bp[0]+12,y:Bp[1]-6,s:'B',z:54,r_:'#fde047'},{t:'transportir',on:0}]},
+  {say:'Teskari azimut formulasi: azimutga bir yuz sakson daraja qo‘shamiz va uch yuz oltmishdan oshsa, uch yuz oltmishni ayiramiz.',a:[{t:'lyoz',s:'Yechim:',r:'#4ade80',k:1},{t:'lyoz',s:'Teskari = (A + 180°) mod 360°',r:'#fde047',f:1},{t:'tagi'}]},
+  {say:'Oltmish qo‘shuv bir yuz sakson teng ikki yuz qirq daraja.',a:[{t:'lyoz',s:'60° + 180° = 240°',f:1},{t:'yoy',cx:C[0],cy:C[1],r:72,a1:0,a2:240,r_:'#f43f5e',w:5,uz:1},{t:'chiz',x1:C[0],y1:C[1],x2:Bt[0],y2:Bt[1],r_:'#f43f5e',w:7,uq:1},{t:'yoz',x:Bt[0]-36,y:Bt[1]+52,s:'240°',z:50,r_:'#fb7185'}]},
+  {say:'Javob: ikki yuz qirq daraja.',a:[{t:'lyoz',s:'Javob: 240°',r:'#fde047',k:1,z:78},{t:'aylana_ol'}]}];
+  /* sayohatchilar masalasi — masshtabda chizish */
+  const A0=[880,840],k=88;
+  Q.push({say:'Endi kitobdagi sayohatchilar masalasini yechamiz. Ular shimolga uch yuz metr, sharqqa to‘rt yuz metr, so‘ng janubga yuz metr yurishdi. Yo‘lni bir ga o‘n ming masshtabda chizamiz.',a:[{t:'tozala'},{t:'sar',s:'Masshtabda chizish'},{t:'lyoz',s:'Masala:',r:'#fde047',k:1},{t:'lyoz',s:'↑ 300 m, → 400 m, ↓ 100 m'},{t:'lyoz',s:'M 1 : 10 000'},{t:'tor',x:780,y:420,w:520,h:500,q:k}]},
+  {say:'Masshtab bir ga o‘n mingda bir santimetr yuz metrga teng.',a:[{t:'lyoz',s:'1 sm = 100 m',f:1,r:'#fde047'},{t:'tagi'}]},
+  {say:'Uch yuzni yuzga bo‘lamiz: uch santimetr.',a:[{t:'lyoz',s:'300 ÷ 100 = 3 sm',f:1}]},
+  {say:'To‘rt yuzni yuzga bo‘lamiz: to‘rt santimetr.',a:[{t:'lyoz',s:'400 ÷ 100 = 4 sm',f:1}]},
+  {say:'Yuzni yuzga bo‘lamiz: bir santimetr.',a:[{t:'lyoz',s:'100 ÷ 100 = 1 sm',f:1}]},
+  {say:'A nuqtadan yuqoriga, ya’ni shimolga, uch santimetr chizamiz.',a:[{t:'nuqta',x:A0[0],y:A0[1]},{t:'yoz',x:A0[0]-50,y:A0[1]+46,s:'A',z:56},{t:'chiz',x1:A0[0],y1:A0[1],x2:A0[0],y2:A0[1]-3*k,r_:'#f43f5e',w:7,uq:1},{t:'yoz',x:A0[0]-110,y:A0[1]-1.5*k,s:'3 sm',z:44,r_:'#fb7185'}]},
+  {say:'Keyin o‘ngga, sharqqa, to‘rt santimetr.',a:[{t:'chiz',x1:A0[0],y1:A0[1]-3*k,x2:A0[0]+4*k,y2:A0[1]-3*k,r_:'#f43f5e',w:7,uq:1},{t:'yoz',x:A0[0]+1.5*k,y:A0[1]-3*k-16,s:'4 sm',z:44,r_:'#fb7185'}]},
+  {say:'So‘ng pastga, janubga, bir santimetr. Shu yerda B nuqta.',a:[{t:'chiz',x1:A0[0]+4*k,y1:A0[1]-3*k,x2:A0[0]+4*k,y2:A0[1]-2*k,r_:'#f43f5e',w:7,uq:1},{t:'nuqta',x:A0[0]+4*k,y:A0[1]-2*k},{t:'yoz',x:A0[0]+4*k+16,y:A0[1]-2*k+50,s:'B',z:56},{t:'lyoz',s:'Javob: 3 sm ↑, 4 sm →, 1 sm ↓',r:'#fde047',k:1},{t:'aylana_ol'}]});
+  M.m.forEach((X,i)=>{if(i===0||i===2)return;mvMisol(Q,X,i)});mvYakun(Q);return Q}
+
+function mvMisol(Q,X,i){Q.push({say:(i+1)+'-misol. '+X[0],a:[{t:'tozala'},{t:'sar',s:(i+1)+'-misol'},...(X[3]?[{t:'chizma',svg:X[3]}]:[{t:'vizual'}]),{t:'lyoz',s:'Masala:',r:'#fde047',k:1},{t:'lyoz',s:X[0].length>110?mvKalit(X[0]):X[0]}]});
+  Q.push({say:'Yechamiz.',a:[{t:'lyoz',s:'Yechim:',r:'#4ade80',k:1}]});
+  X[1].forEach(q=>{const f=/[=÷×]/.test(q);Q.push({say:q,a:f||q.length<=60?[{t:'lyoz',s:q,f:f?1:0}]:[]})});
+  Q.push({say:'Javob: '+X[2],a:[{t:'lyoz',s:'Javob: '+X[2],r:'#fde047',k:1},{t:'aylana_ol'}]})}
+
+/* ---------- boshqa mavzular: kitob ma'lumotidan ovozli dars; ekranda faqat qoida, formula, jadval, chizma, masala va hisob ---------- */
+function mvDarsYasa(M,ix){if(ix===0)return mvAzimutDars(M);const Q=[];
+  Q.push({say:'Assalomu alaykum! Bugun siz bilan «'+M.n+'» mavzusini o‘rganamiz.',a:[{t:'sar',s:MS_QIS[ix]||M.n},{t:'yoz',x:110,y:560,s:M.n.length>34?M.n.slice(0,34).replace(/\s+\S*$/,'')+'…':M.n,z:70,r_:'#fde047'}]});
+  M.t.forEach((p,i)=>Q.push({say:MV_UL[i%MV_UL.length]+p,a:[...(i?[]:[{t:'tozala'},{t:'sar',s:MS_QIS[ix]||M.n},{t:'vizual'}]),{t:'lyoz',s:mvKalit(p),r:i?0:'#fde047',k:i?0:1}]}));
+  Q.push({say:'Formulani daftaringizga yozib oling. '+M.f.replace(/\n/g,'. '),a:[{t:'tozala',faqat:'chap'},{t:'lyoz',s:'Formula:',r:'#4ade80',k:1},...M.f.split('\n').map(l=>({t:'lyoz',s:l,f:1,r:'#fde047'})),{t:'tagi'}]});
+  if(MS_JAD[ix])Q.push({say:'Jadvalga qarang. '+MS_JAD[ix].s+'. '+MS_JAD[ix].r.map(r=>r.join(' — ')).join('. ')+'.',a:[{t:'tozala',faqat:'chap'},{t:'jadval',j:MS_JAD[ix]}]});
+  if(MS_CHIZ[ix])Q.push({say:'Chizmaga qarang. '+MS_CHIZ[ix]()[1],a:[{t:'tozala'},{t:'sar',s:'Chizma'},{t:'chizma',katta:1}]});
+  (MS_QO[ix]||[]).forEach(p=>Q.push({say:p,a:[{t:'tozala',faqat:'chap'},{t:'lyoz',s:mvKalit(p),r:'#7dd3fc'}]}));
+  M.m.forEach((X,i)=>mvMisol(Q,X,i));
+  mvYakun(Q);return Q}
+function mvYakun(Q){Q.push({say:'Barakalla! Endi mustaqil masalalarni daftaringizda ishlang. Yaxshi bajarsangiz, keyingi mavzu ochiladi.',a:[{t:'tozala'},{t:'sar',s:'Endi o‘zingiz!'},{t:'vizual'},{t:'lyoz',s:'✍️ Mustaqil masalalar',r:'#fde047',k:1},{t:'tugma'}]})}
 
 function mvStage(host,M,ix,tugadi){
   const T=MS_QIS,BX=1600,BY=1032,yoz_font="'Segoe Print','Comic Sans MS','Chalkboard SE','Bradley Hand',cursive";
@@ -9893,7 +9942,9 @@ function mvStage(host,M,ix,tugadi){
      <rect data-k="old" x="20" y="930" width="186" height="104" rx="30"/><rect data-k="pp" x="224" y="930" width="184" height="104" rx="30"/><rect data-k="dav" x="425" y="930" width="194" height="104" rx="30"/>
      <rect data-k="qay" x="636" y="930" width="185" height="104" rx="30"/><rect data-k="kit" x="836" y="930" width="170" height="104" rx="30"/><rect data-k="sav" x="1021" y="930" width="200" height="104" rx="30"/></g>
    <g id="mvPPi" opacity="0" pointer-events="none"><rect x="224" y="930" width="184" height="104" rx="30" fill="rgba(250,204,21,.28)" stroke="#fde047" stroke-width="4"/></g></svg>
-   <button class="mv-start" id="mvGo"><b>▶</b><span>Darsni boshlash</span><small>${esc(M.n)}</small></button></div>
+   <div class="or-hol mv-hol" id="orHol" hidden></div><button class="mv-fsx" id="mvFsx" aria-label="Kichik ekran">✕</button><button class="mv-start" id="mvGo"><b>▶</b><span>Darsni boshlash</span><small>${esc(M.n)}</small></button></div>
+  <div class="mv-pas"><button data-p="fs">⛶ Katta ekran (gorizontal)</button><button data-p="mm">📓 Mustaqil masalalar</button></div>
+  <div class="mv-pas"><button data-p="dl" id="mvDl">⬇️ Darsni oflayn uchun saqlash</button></div>
   <div class="mv-kar" id="mvKar"></div>
   <div class="mv-sb" id="mvSb"><textarea id="mvQ" rows="1" placeholder="Savolingizni yozing…"></textarea><button class="ms-mic" id="mvMic" aria-label="Ovoz bilan">🎤</button><button class="ms-snd" id="mvSnd" aria-label="Yuborish">➤</button></div>
   <div class="mv-asb"><span class="mv-rang">${['#f8fafc','#fde047','#f43f5e','#4ade80','#38bdf8'].map((c,i)=>`<button data-r="${c}" style="--c:${c}" class="${i?'':'on'}" aria-label="Marker rangi"></button>`).join('')}</span>
@@ -9928,6 +9979,15 @@ function mvStage(host,M,ix,tugadi){
     const x0=qism==='chap'?40:0,x1=qism==='chap'?770:BX,eraser=mvEl('g',{},Foy);mvEl('rect',{x:-50,y:-30,width:100,height:60,rx:12,fill:'#f1f5f9',stroke:'#334155','stroke-width':4},eraser);mvEl('rect',{x:-50,y:10,width:100,height:20,rx:6,fill:'#38bdf8'},eraser);
     await anim(tk,700,t=>{const x=x0+(x1-x0)*t,y=220+Math.abs(Math.sin(t*Math.PI*4))*520;eraser.setAttribute('transform',`translate(${x} ${y})`);pen(x,y,1);el.forEach(e=>{try{const b=e.getBBox();if(b.x<x)e.style.opacity=Math.max(0,1-(x-b.x)/180)}catch(_){}})});
     el.forEach(e=>e.remove());eraser.remove();pen(H.qx,H.qy,0);if(!qism||qism==='chap')H.ly=qism==='chap'||!qism?200:H.ly;if(!qism)Vz.innerHTML=''};
+  /* jadval: chap panelga satrma-satr yoziladi; gapirilayotgan satr sariq bilan ajratiladi */
+  const jadval=async(tk,J,ms)=>{if(!J)return;const z=J.r.length>8?46:54,Lh=z*1.38,n=J.h.length,x0=60,W2=680,cw=W2/n;let y=240;
+    const g=mvEl('g',{},Ink),hl=mvEl('rect',{x:x0,y:0,width:W2,height:Lh,rx:8,fill:'rgba(253,224,71,.28)',stroke:'#fde047','stroke-width':3,opacity:0},g);
+    await matn(tk,x0,y,J.s.length>40?J.s.slice(0,40).replace(/\s+\S*$/,'')+'…':J.s,38,'#7dd3fc',1,500);y+=24;
+    const qator=async(cells,rang,b)=>{y+=Lh;await chiziq(tk,`M${x0} ${y+12} L${x0+W2} ${y+12}`,'rgba(226,232,240,.5)',2,160);for(let c=0;c<n;c++)await matn(tk,x0+12+c*cw,y,String(cells[c]).slice(0,22),z,rang,b,180);return y};
+    await qator(J.h,'#4ade80',1);const ys=[];for(const r of J.r)ys.push(await qator(r,'#f8fafc',0));
+    for(let c=1;c<n;c++)await chiziq(tk,`M${x0+c*cw} ${264} L${x0+c*cw} ${y+12}`,'rgba(226,232,240,.5)',2,160);
+    const qadam=Math.max(500,(ms||4000)*1.4/ys.length);hl.setAttribute('opacity',1);for(const yy of ys){hl.setAttribute('y',yy-z*1.05);pen(x0+W2-20,yy-z*.4,0);await anim(tk,qadam,()=>{})}
+    hl.setAttribute('opacity',0);H.ly=Math.min(960,y+40)};
   const tagi=async tk=>{const e=H.oxirgi&&H.oxirgi[1];if(!e)return;const b=e.getBBox();await chiziq(tk,`M${b.x-4} ${b.y+b.height+8} Q${b.x+b.width/2} ${b.y+b.height+18} ${b.x+b.width+8} ${b.y+b.height+4}`,'#f43f5e',6,700)};
   const aylanaOl=async tk=>{const e=H.oxirgi&&H.oxirgi[1];if(!e)return;const b=e.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,rx=b.width/2+26,ry=b.height/2+18;
     await chiziq(tk,`M${cx+rx*.3} ${cy-ry} A${rx} ${ry} 0 1 1 ${cx-rx*.2} ${cy-ry*1.02} L${cx+rx*.45} ${cy-ry*.92}`,'#f43f5e',6,1000);
@@ -9958,14 +10018,25 @@ function mvStage(host,M,ix,tugadi){
     case 'aylana':await chiziq(tk,`M${a.cx} ${a.cy-a.r} A${a.r} ${a.r} 0 1 1 ${a.cx-.1} ${a.cy-a.r}`,a.r_,a.w,ms);break;
     case 'yoy':{const p1=mvAz(a.cx,a.cy,a.r,a.a1),p2=mvAz(a.cx,a.cy,a.r,a.a2);await chiziq(tk,`M${p1[0]} ${p1[1]} A${a.r} ${a.r} 0 ${a.a2-a.a1>180?1:0} 1 ${p2[0]} ${p2[1]}`,a.r_,a.w,ms,a.uz);break}
     case 'nuqta':mvEl('circle',{cx:a.x,cy:a.y,r:12,fill:a.r_||'#ef4444'},Ink);await anim(tk,150,()=>pen(a.x,a.y,1));pen(a.x,a.y,0);break;
+    case 'jadval':await jadval(tk,a.j,ms);break;
+    case 'tor':{const g=mvEl('g',{opacity:.35},Ink);for(let x=a.x;x<=a.x+a.w;x+=a.q)mvEl('line',{x1:x,y1:a.y,x2:x,y2:a.y+a.h,stroke:'#7dd3fc','stroke-width':1.5},g);for(let y=a.y;y<=a.y+a.h;y+=a.q)mvEl('line',{x1:a.x,y1:y,x2:a.x+a.w,y2:y,stroke:'#7dd3fc','stroke-width':1.5},g);await anim(tk,300,()=>{});break}
     case 'tagi':await tagi(tk);break;case 'aylana_ol':await aylanaOl(tk);break;case 'tozala':await ochir(tk,a.faqat);break;
     case 'transportir':transportir(a.on);break;case 'vizual':await vizual(tk);break;case 'chizma':await chizma(tk,a.svg||MS_CHIZ[ix]()[0],a.katta);break;
     case 'tugma':{const f=document.createElement('button');f.className='mv-tbtn';f.textContent='📓 Topshiriqlarga o‘tish ›';f.onclick=()=>{to();tugadi&&tugadi()};St.appendChild(f);break}}};
 
   /* ---------- ovoz: mavjud AI (bo'lakma-bo'lak) — pauzada to'xtaydi, davomida shu bo'lakdan boshlanadi ---------- */
-  const gapir=async(tk,matn)=>{const BL=msOv.bolak(matn);for(H.bolak=0;H.bolak<BL.length;H.bolak++){await kut(tk);const b=BL[H.bolak],t0=Date.now();MV.gap=1;let r=false;
-      try{r=await orOvS.gap(b)}catch(e){}if(!r)try{r=await msOv.brauzer(b)}catch(e){}MV.gap=0;ok(tk);
-      if(H.pauza){H.bolak--;continue}if(!r){const kk=Math.max(0,b.length*62-(Date.now()-t0));await anim(tk,kk,()=>{})}}};
+  const mvFs=on=>{W.classList.toggle('mv-fs',on);document.documentElement.classList.toggle('mv-fs-on',on);
+    try{if(on){(W.requestFullscreen||W.webkitRequestFullscreen||(()=>Promise.reject())).call(W).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&W.classList.contains('mv-fs')){W.classList.remove('mv-fs');document.documentElement.classList.remove('mv-fs-on')}});
+  const holat=(t,c)=>{const e=$('#orHol');if(e){e.textContent=t||'';e.className='or-hol mv-hol'+(c?' '+c:'');e.hidden=!t}};
+  const gapir=async(tk,matn)=>{if(!matn||!String(matn).trim())return;const BL=msOv.bolak(matn);
+    for(H.bolak=0;H.bolak<BL.length;H.bolak++){await kut(tk);const b=BL[H.bolak],t0=Date.now();if(BL[H.bolak+1])msOv.tayyor(BL[H.bolak+1]);
+      orOvS.root=host;let r=false;H.gapir=1;try{r=await orOvS.gap(b)}catch(e){}
+      if(!r&&!H.pauza){MV.gap=1;try{r=await msOv.brauzer(b)}catch(e){}MV.gap=0}H.gapir=0;ok(tk);
+      if(H.pauza){H.bolak--;continue}
+      if(r){holat('');H.ovozOk=1}else{holat((orOvS.xato||(!API||kxRej()!=='on'?'🔇 Ovoz uchun internet kerak.':'🔇 AI ovozi chiqmadi.'))+' Dars matn bilan davom etmoqda.','w');const kk=Math.max(0,b.length*55-(Date.now()-t0));await anim(tk,kk,()=>{})}}};
+  /* keyingi bosqich ovozini oldindan tayyorlash — ovoz va marker birga boshlanishi uchun */
+  const oldin=q=>{if(q&&q.say){const b=msOv.bolak(q.say);if(b[0])return msOv.tayyor(b[0])}return Promise.resolve()};
   /* ---------- o'qituvchi: ko'z, lab (AI ovozi), bosh, qo'l — marker uchi yozilayotgan nuqtaga tegadi ---------- */
   const A={tir:1,t0:performance.now(),amp:0,kz:0,kzT:performance.now()+2000,qA:0,qE:0};const PV=[775,525],TIP=[641,406],TL=Math.hypot(TIP[0]-PV[0],TIP[1]-PV[1]),T0=Math.atan2(TIP[1]-PV[1],TIP[0]-PV[0]);
   const kadr=now=>{if(!A.tir)return;if(!document.body.contains(St)){A.tir=0;MV.on=0;try{orOvS.jim()}catch(e){}return}
@@ -9976,7 +10047,7 @@ function mvStage(host,M,ix,tugadi){
     const bosh=Math.sin(t*.7)*.9+Math.sin(t*1.9)*.3+(am?Math.sin(t*5)*.9*am:0)+(H.yozadi?-1.4:0);Bosh.setAttribute('transform',`rotate(${bosh.toFixed(2)} 1010 372)`);
     if(now>A.kzT){A.kz=now;A.kzT=now+2300+Math.random()*3300}const kp=(now-A.kz)/140,b=kp<0||kp>2?0:kp<1?kp:2-kp;Q1.setAttribute('ry',(b*9).toFixed(2));Q2.setAttribute('ry',(b*9).toFixed(2));Q1.setAttribute('cy',(251+b*4).toFixed(1));Q2.setAttribute('cy',(237+b*4).toFixed(1));
     /* qo'l: bilak atrofida burilib, marker uchini nuqtaga yo'naltiradi; yetmasa — elektron nur */
-    let qa=am?Math.sin(t*2.2)*3*am:0,qe=0,tx=0,ty=0;
+    let qa=am?(Math.sin(t*2.2)*5+Math.sin(t*.9)*3)*am:0,qe=0,tx=0,ty=0;
     if(H.yozadi&&!H.pauza){const k=876/BX,kY=565/BY;tx=50+H.qx*k;ty=97+H.qy*kY;const d=Math.hypot(tx-PV[0],ty-PV[1]),ang=Math.atan2(ty-PV[1],tx-PV[0]);
       qa=Math.max(-24,Math.min(26,(ang-T0)*57.3));qe=Math.max(-10,Math.min(14,d-TL))}
     A.qA+=(qa-A.qA)*.2;A.qE+=(qe-A.qE)*.2;const r=A.qA*Math.PI/180;
@@ -9989,15 +10060,17 @@ function mvStage(host,M,ix,tugadi){
 
   /* ---------- ijro: har bosqichda ovoz va amallar birga; ikkalasi tugamaguncha keyingi bosqich boshlanmaydi ---------- */
   let D=mvDarsYasa(M,ix),asos=null;
-  const bosqich=async(tk,q)=>{const est=Math.max(900,q.say.length*62),n=q.a.filter(x=>/lyoz|yoz|chiz|yoy|aylana/.test(x.t)).length||1;
-    await Promise.all([gapir(tk,q.say),(async()=>{for(const a of q.a)await amal(tk,a,/lyoz|yoz|chiz|yoy|aylana/.test(a.t)?Math.max(300,est*.85/n):0)})()])};
+  const bosqich=async(tk,q)=>{const est=Math.max(900,q.say.length*62),n=q.a.filter(x=>/lyoz|yoz|chiz|yoy|aylana|jadval/.test(x.t)).length||1;
+    if(q.say){holat(API&&kxRej()==='on'?'⏳ O‘qituvchi tayyorlanmoqda…':'');await Promise.race([oldin(q),new Promise(r=>setTimeout(r,9000))]);holat('')}ok(tk);
+    oldin(D[H.qadam+1]);
+    await Promise.all([gapir(tk,q.say),(async()=>{await anim(tk,250,()=>{});for(const a of q.a)await amal(tk,a,/lyoz|yoz|chiz|yoy|aylana|jadval/.test(a.t)?Math.max(300,est*.8/n):0)})()])};
   const ijro=async(n,dars)=>{if(dars)D=dars;H.qadam=Math.max(0,Math.min(D.length-1,n));const tk=++H.tk;H.pauza=0;try{orOvS.jim()}catch(e){}
     try{if(H.qadam===0){Ink.innerHTML='';Vz.innerHTML='';H.ly=240}while(H.qadam<D.length){await bosqich(tk,D[H.qadam]);await kut(tk);H.qadam++}
       if(asos&&D!==asos.D){const o=asos;asos=null;await anim(tk,600,()=>{});Ink.innerHTML='';Vz.innerHTML='';H.ly=200;D=o.D;return ijro(o.q)}H.tugadi=1}catch(e){if(e!=='mv-stop')console.warn(e)}};
   const to=()=>{H.tk++;H.pauza=0;try{orOvS.jim()}catch(e){}pen(H.qx,H.qy,0)};
   const pauza=()=>{if(H.pauza)return;H.pauza=1;try{orOvS.jim()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
   const davom=()=>{if($('#mvGo'))return boshla();if(!H.pauza){if(H.tugadi||H.tk===0)ijro(0);return}H.pauza=0;0};
-  const boshla=()=>{try{const ac=sfxAC();if(ac&&ac.state!=='running')ac.resume()}catch(e){}LS.set('ms_ov','1');const g=$('#mvGo');if(g)g.remove();ijro(0)};
+  const boshla=()=>{try{const ac=sfxAC();if(ac){if(ac.state!=='running')ac.resume();const bf=ac.createBuffer(1,1,22050),sr=ac.createBufferSource();sr.buffer=bf;sr.connect(ac.destination);sr.start(0)}}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}orOvS.root=host;LS.set('ms_ov','1');const g=$('#mvGo');if(g)g.remove();ijro(0)};
   $('#mvGo').onclick=boshla;
   /* qayta tushuntirish: joriy bosqichni AI boshqa usulda tushuntiradi */
   const aiDars=async(sarl,savol,ovozB)=>{const g=$('#mvGo');if(g)g.remove();LS.set('ms_ov','1');if(!asos)asos={D,q:H.qadam};to();const tk=++H.tk;
@@ -10020,7 +10093,7 @@ function mvStage(host,M,ix,tugadi){
   host.querySelectorAll('.mv-asb [data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='kalk'){const k=$('#mvKalk');k.hidden=!k.hidden;if(!k.innerHTML){k.innerHTML='<input readonly id="mvKi"><div>'+['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+','C','(',')','√'].map(x=>`<button>${x}</button>`).join('')+'</div>';const I=k.querySelector('input');
         k.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=x.textContent;if(v==='C')I.value='';else if(v==='='){try{const r=Function('"use strict";return('+I.value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/√\(?([\d.]+)\)?/g,'Math.sqrt($1)')+')')();I.value=String(+r.toFixed(6)).replace('.',',')}catch(e){I.value='Xato'}}else I.value+=v})}return}
-    if(a==='globus'){globus(40);return}if(a==='toliq'){try{document.fullscreenElement?document.exitFullscreen():(W.requestFullscreen||W.webkitRequestFullscreen).call(W)}catch(e){}return}
+    if(a==='globus'){globus(40);return}if(a==='toliq'){mvFs(!W.classList.contains('mv-fs'));return}
     if(a==='chizgich'||a==='transportir'){if(Tool.dataset.a===a){Tool.innerHTML='';Tool.dataset.a='';sel(null);return}pauza();Tool.dataset.a=a;Tool.innerHTML='';
       if(a==='transportir')transportir(1);else{const g=mvEl('g',{transform:'translate(300 760) rotate(-8)',opacity:.75},Tool);mvEl('rect',{x:0,y:0,width:1000,height:70,rx:8,fill:'#fde68a',stroke:'#92400e','stroke-width':3},g);for(let i=0;i<=100;i++)mvEl('line',{x1:i*10,y1:0,x2:i*10,y2:i%10?16:30,stroke:'#78350f','stroke-width':2},g)}
       sel(b);return}
@@ -10039,6 +10112,12 @@ function mvStage(host,M,ix,tugadi){
   $('#mvKar').innerHTML=Lm.map((x,i)=>{const o=i===0||(Hs[Lm[i-1][2]]||0)>=3;return `<button class="${i===ix?'on':''}${o?'':' yop'}" data-i="${i}"><b>${o?i+1:'🔒'}</b><span>${esc(T[i])}</span></button>`}).join('');
   host.querySelectorAll('.mv-kar button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.classList.contains('yop')){kxToast('🔒 Avval '+i+'-mavzuni bajaring');return}if(i===ix)return;to();A.tir=0;MV.on=0;msMavzu(Lm[i][0],Lm[i][1])});
   setTimeout(()=>{const o=host.querySelector('.mv-kar .on');if(o)o.scrollIntoView({inline:'center',block:'nearest'})},200);
+  /* butun darsning ovozini oldindan yuklab, qurilmaga saqlash */
+  const yukla=async b=>{if(b.dataset.ish)return;const C=[];D.forEach(q=>msOv.bolak(q.say||'').forEach(x=>C.push(x)));let n=0,xato=0;b.dataset.ish=1;
+    for(const c of C){const k=MVO.kalit(c);let bor=orOvS.k[k]||await MVO.ol(k);if(!bor){if(!API||kxRej()!=='on'){xato++;}else{await msOv.tayyor(c);if(!orOvS.k[k])xato++}}n++;b.textContent=`⬇️ Saqlanmoqda… ${n}/${C.length}`}
+    delete b.dataset.ish;b.textContent=xato?`⚠️ ${C.length-xato}/${C.length} saqlandi — internet bilan qayta bosing`:'✅ Dars ovozi saqlandi — internetsiz ham ishlaydi'};
+  (async()=>{const C=[];D.forEach(q=>msOv.bolak(q.say||'').forEach(x=>C.push(x)));let bor=0;for(const c of C)if(await MVO.ol(MVO.kalit(c)))bor++;const b=$('#mvDl');if(b&&bor===C.length&&C.length)b.textContent='✅ Dars ovozi saqlangan — internetsiz ishlaydi';else if(b&&bor)b.textContent=`⬇️ Oflayn uchun saqlash (${bor}/${C.length} tayyor)`})();
+  $('#mvFsx').onclick=()=>mvFs(false);host.querySelectorAll('.mv-pas button').forEach(b=>b.onclick=()=>{if(b.dataset.p==='dl')return yukla(b);if(b.dataset.p==='fs')mvFs(true);else{to();tugadi&&tugadi()}});
   St.__ijro=(d)=>ijro(0,mvAiDars(d,'AI'));return {to}}
 
 /* AI yuborgan dars rejasi (JSON) → vaqt jadvali. Koordinatalar o'ng panelda 0..600 → ekranga moslanadi, chegaradan chiqmaydi */
