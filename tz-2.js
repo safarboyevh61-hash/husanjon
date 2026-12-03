@@ -32,9 +32,13 @@ function call(act,params,timeout){return new Promise(res=>{
   if(LS.get('tz_rejim')==='off'){try{window.kxOflaynXabar&&window.kxOflaynXabar()}catch(e){}res({ok:false,err:'📴 Oflayn rejim — Profil → Rejim → Onlayn'});return}
   const cb='tzcb'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),s=document.createElement('script');let done=false;
   const fin=v=>{if(done)return;done=true;try{delete window[cb]}catch(_){window[cb]=undefined}s.remove();if(v&&v.now){OFF=v.now-Date.now();window.TZ_BV=+v.bv||0}res(v||{ok:false,err:'net'})};
-  window[cb]=fin;s.onerror=()=>fin(null);
-  s.src=API+'?'+new URLSearchParams(Object.assign({api:act,cb:cb},SS?{ss:SS,su:UID}:{},params||{})).toString();
-  document.head.appendChild(s);setTimeout(()=>fin(null),timeout||25000)})}
+  const q=new URLSearchParams(Object.assign({api:act,cb:cb},SS?{ss:SS,su:UID}:{},params||{})).toString();
+  /* v350: JSONP ishlamasa (masalan, Chrome'da bir nechta Google hisobi — «Не удалось открыть файл»), cookie'larsiz fetch bilan qayta so'raladi */
+  let zax=false;const zaxira=()=>{if(done||zax)return;zax=true;try{s.remove()}catch(_){}
+    fetch(API+'?'+q,{credentials:'omit',redirect:'follow',cache:'no-store'}).then(r=>r.text()).then(t=>{const a=t.indexOf('('),b=t.lastIndexOf(')');let v=null;try{v=JSON.parse(a>=0&&b>a?t.slice(a+1,b):t)}catch(_){}fin(v)}).catch(()=>fin(null))};
+  window[cb]=fin;s.onerror=zaxira;s.onload=()=>setTimeout(()=>{if(!done)zaxira()},400);
+  s.src=API+'?'+q;
+  document.head.appendChild(s);setTimeout(()=>{if(!done&&!zax)zaxira()},timeout||25000);setTimeout(()=>fin(null),(timeout||25000)+20000)})}
 /* 🤖 bot versiyasi: sayt qaysi bot nusxasiga (развертывание) ulangan */
 const BOT_KERAK=65;
 function apiId(){const m=String(API||'').match(/\/s\/([\w-]+)\/exec/);return m?m[1].slice(-6):'?'}
