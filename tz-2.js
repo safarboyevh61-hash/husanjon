@@ -10,7 +10,7 @@ const API_RE=/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/s\/[\w-]+\/
 const Q=new URLSearchParams(location.search);
 /* --- bot manzili (API): config.js, havoladagi ?api= yoki oldin saqlangani --- */
 let API=(window.TZ_API&&API_RE.test(window.TZ_API))?window.TZ_API:'';
-{const a=Q.get('api')||'';if(API_RE.test(a)){LS.set('tz_api',a);if(!API)API=a}}
+{const a=Q.get('api')||'';if(API_RE.test(a)){LS.set('tz_api',a);API=a}}
 if(!API){const a=LS.get('tz_api')||'';if(API_RE.test(a))API=a}
 /* --- foydalanuvchi ID: Telegram orqali kirsa — Telegram ID (istalgan qurilmada bir xil) --- */
 let TG='';try{const h=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(h){const u=JSON.parse(new URLSearchParams(h).get('user')||'{}');if(u&&u.id)TG='tg'+u.id}}catch(e){}
@@ -5144,7 +5144,7 @@ const msOv={on:()=>LS.get('ms_ov')!=='0',ses:0,band:false,
       [/(\d)\s*[−–]\s*(\d)/g,'$1 minus $2'],[/[−–]\s*(\d)/g,'minus $1'],[/(\d)\s*\+\s*(\d)/g,'$1 qo‘shuv $2'],[/\+\s*(\d)/g,'plyus $1'],[/\+/g,' qo‘shuv '],
       [/[₀₁₂]/g,''],[/·/g,' ko‘paytiruv '],[/[()«»"]/g,' '],[/\s+/g,' ']];
     for(const [a,b] of B)t=t.replace(a,b);return t.trim()},
-  bolak(t){t=this.sozla(t);const S=t.match(/[^.!?]+[.!?]?/g)||[t],R=[];let c='';S.forEach(s=>{s=s.trim();if(!s)return;if((c+' '+s).length>280&&c){R.push(c);c=s}else c=c?c+' '+s:s});if(c)R.push(c);return R.map(x=>x.slice(0,310))},
+  bolak(t){t=this.sozla(t);const S=t.match(/[^.!?]+[.!?]?/g)||[t],R=[];let c='';S.forEach(s=>{s=s.trim();if(!s)return;if(c&&((c+' '+s).length>280||!R.length&&c.length>=50)){R.push(c);c=s}else c=c?c+' '+s:s});if(c)R.push(c);return R.map(x=>x.slice(0,310))},
   async tayyor(t){if(!API||kxRej()!=='on'||orOvS.k[t])return;try{const r=await call('aisjtts',{t:t,uid:UID},45000);if(r&&r.ok&&r.b&&!orOvS.k[t])orOvS.k[t]={b:r.b,r:r.r}}catch(e){}},
   brauzer(t){return new Promise(res=>{try{const ss=window.speechSynthesis;if(!ss)return res(false);const v=ss.getVoices().find(x=>/^uz/i.test(x.lang));if(!v)return res(false);
     const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.95;u.onend=()=>res(true);u.onerror=()=>res(false);ss.cancel();ss.speak(u)}catch(e){res(false)}})},
@@ -5435,7 +5435,9 @@ function mvTekshir(s){const P=String(s).replace(/[°‰%]/g,'').split('=');if(P.
 
 /* ---------- Azimut darsi: siz yozgan 6 bosqich bo'yicha aniq vaqt jadvali ---------- */
 /* qisqa kalit qoida: uzun matn ekranga chiqmaydi — ovoz bilan tushuntiriladi */
-function mvBol(t){t=String(t||'').replace(/\s+/g,' ').trim();const S=t.match(/[^.!?]+[.!?]*/g)||[t],R=[];let c='';S.forEach(x=>{x=x.trim();if(!x)return;if((c+' '+x).length>260&&c){R.push(c);c=x}else c=c?c+' '+x:x});if(c)R.push(c);return R.map(o=>({o,t:msOv.sozla(o).slice(0,310)}))}
+const MV_TOL=['Yaxshi savol! Hozir tushuntirib beraman.','Juda yaxshi savol. Keling, birga ko‘rib chiqamiz.'];let MV_TOLi=0;
+function mvTol(host){try{if(!msOv.on()||!API||kxRej()!=='on')return Promise.resolve();orOvS.root=host;const t=msOv.sozla(MV_TOL[MV_TOLi++%MV_TOL.length]);return Promise.resolve(orOvS.gap(t)).catch(()=>{})}catch(e){return Promise.resolve()}}
+function mvBol(t){t=String(t||'').replace(/\s+/g,' ').trim();const S=t.match(/[^.!?]+[.!?]*/g)||[t],R=[];let c='';S.forEach(x=>{x=x.trim();if(!x)return;if(c&&((c+' '+x).length>260||!R.length&&c.length>=50)){R.push(c);c=x}else c=c?c+' '+x:x});if(c)R.push(c);return R.map(o=>({o,t:msOv.sozla(o).slice(0,310)}))}
 function mvKalit(p){p=String(p).replace(/\s+/g,' ').trim();const g=(p.match(/^[^.!?]+[.!?]?/)||[p])[0].replace(/\.$/,'');return g}
 const MV_UL=['Diqqat qiling. ','Endi shuni tushunib olaylik. ','Bu juda muhim. ','Eslab qoling. ','Oddiy qilib aytsak, '];
 
@@ -5764,14 +5766,13 @@ function mvStage(host,M,ix,tugadi){
     mvMasalaTop(K);mvYulTop(K);if(K.length){K.unshift({say:'Endi mavzuni kitob asosida batafsil tushuntiraman. Muhim qoida va formulalarni doskaga yozib boraman.',a:[{t:'tozala'},{t:'sar',s:MS_QIS[ix]||M.n},{t:'vizual'}]});
       K.push({say:'Kitobdagi mavzuni o‘qib chiqdik. Endi masalalarni doskada chizib, birga ishlaymiz.',a:[{t:'kbetYop'},{t:'tozala'}]})}
     D=mvMasshtabQo([Sl,...K,...G.slice(1)]);ijro(0)};
-  $('#mvGo').onclick=boshla;
+  $('#mvGo').onclick=boshla;setTimeout(()=>{try{MV_TOL.forEach(t=>msOv.tayyor(msOv.sozla(t)))}catch(_){}},1500);
   /* qayta tushuntirish: joriy bosqichni AI boshqa usulda tushuntiradi */
-  const aiDars=async(sarl,savol,ovozB)=>{const g=$('#mvGo');if(g)g.remove();LS.set('ms_ov','1');if(!asos)asos={D,q:H.qadam};to();const tk=++H.tk;
-    try{await ochir(tk);Sar.textContent=sarl;await chapYoz(tk,{s:'🧠 O‘ylayapman…',r:'#cbd5e1'},500);let r=null;
-      if(!API||kxRej()!=='on')r={ok:false,err:'net'};else{try{const x=await fetch(API,{method:'POST',body:JSON.stringify({act:'msdars',q:savol||'',b:ovozB||'',m:M.n,c:(M.t.join(' ')+' Formula: '+M.f+' '+MV_MQ).slice(0,1800),uid:UID,init:INIT||'',ss:SS||'',su:UID})});r=await x.json()}catch(e){r={ok:false,err:'net'}}}
+  const aiDars=async(sarl,savol,ovozB)=>{const fP=(API&&kxRej()==='on')?fetch(API,{method:'POST',body:JSON.stringify({act:'msdars',q:savol||'',b:ovozB||'',m:M.n,c:(M.t.join(' ')+' Formula: '+M.f+' '+MV_MQ).slice(0,1800),uid:UID,init:INIT||'',ss:SS||'',su:UID})}).then(x=>x.json()).catch(()=>({ok:false,err:'net'})):Promise.resolve({ok:false,err:'net'});let gP=Promise.resolve();const g=$('#mvGo');if(g)g.remove();LS.set('ms_ov','1');if(!asos)asos={D,q:H.qadam};to();const tk=++H.tk;
+    try{await ochir(tk);Sar.textContent=sarl;gP=mvTol(host);await chapYoz(tk,{s:'🧠 O‘ylayapman…',r:'#cbd5e1'},300);let r=await fP;
       ok(tk);if(!r||!r.ok){if(r&&/Noma.lum|unknown/i.test(r.err||'')&&savol){try{const r2=await call('mssor',{q:savol.slice(0,700),m:M.n,c:M.t.join(' ').slice(0,1800),uid:UID},60000);if(r2&&r2.ok)r={ok:true,d:{sarlavha:sarl,qadamlar:String(r2.javob).split(/\n+/).filter(Boolean).map(x=>({say:x,yoz:[x]}))}}}catch(e){}}}
       if(!r||!r.ok){await ochir(tk);const e=r&&r.err;await chapYoz(tk,{s:/Noma.lum|unknown/i.test(e||'')?'⚠️ Botga yangi «masala.gs» qo‘shilishi kerak.':e==='limit'?'⏳ Bugungi limit tugadi.':e==='net'?'📶 Internet bilan aloqa yo‘q.':e==='jim'?'🤔 Ovozingiz eshitilmadi.':'⚠️ AI hozir javob bera olmadi.',r:'#fca5a5'});return}
-      ijro(0,mvAiDars(r.d,sarl))}catch(e){if(e!=='mv-stop')console.warn(e)}};
+      {const QQ=mvAiDars(r.d,sarl);QQ.slice(0,2).forEach(q=>{try{if(q&&q.say){const b=mvBol(q.say);if(b[0])msOv.tayyor(b[0].t)}}catch(_){}});try{await gP}catch(_){}ok(tk);ijro(0,QQ)}}catch(e){if(e!=='mv-stop')console.warn(e)}};
   host.querySelectorAll('.mv-hs [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='orqa'){const P2=host.closest('.or-pg');const y=P2&&P2.querySelector('.or-bk');if(y)y.click();return}if(k==='savA'){const s=$('#mvQ');s.focus();s.scrollIntoView({block:'center',behavior:'smooth'});return}
     if(k==='pp'){if($('#mvGo'))return boshla();H.pauza?davom():pauza()}else if(k==='dav')davom();
     else if(k==='old'){if($('#mvGo'))return boshla();ijro(H.qadam-1)}
@@ -7886,11 +7887,11 @@ function dmLsMenyu(u,n,av){const me=u==='me',jm=!!dmJim()[u],x=(DMX.L||[]).find(
 // 👥 kontaktlar: hamma TestUz foydalanuvchilari
 async function dmOdamOch(fon){if(!DMX.o)return;if(DMX.pg!=='ko'&&!fon){dmPg('ko');return}const el=DMX.o.querySelector('#tgOl');
   if(!DMX.odam||Date.now()-DMX.odamT>45000){if(!DMX.odam)el.innerHTML='<div class="tg-bo">⏳ Yuklanmoqda…</div>';const r=await call('dm',chP({d:'odam'}),20000);if(!DMX.o)return;
-    if(r&&r.ok){DMX.odam=r.L||[];DMX.odamT=Date.now()}else if(!DMX.odam){el.innerHTML=`<div class="tg-bo">${esc(r&&r.err&&r.err!=='net'?r.err:'📡 Yuklanmadi')}</div>`;return}}
+    if(r&&r.ok){DMX.odam=r.L||[];DMX.odamT=Date.now();DMX.odamD=null;if(!DMX.odam.length){try{const h=await call('bilim',{d:'hamma',uid:UID,sah:0,q:''},20000);DMX.odamD={j:h&&h.ok?h.jami:'?',bv:r.bv||'?',api:String(API).slice(-14)}}catch(_){}if(!DMX.o)return}}else if(!DMX.odam){el.innerHTML=`<div class="tg-bo">${esc(r&&r.err&&r.err!=='net'?r.err:'📡 Yuklanmadi')}</div>`;return}}
   dmOdamChiz()}
 function dmOdamChiz(){const o=DMX.o;if(!o||!DMX.odam)return;const q=o.querySelector('#tgOq').value.trim().toLowerCase(),el=o.querySelector('#tgOl');
   const L=DMX.odam.filter(x=>!q||String(x.n).toLowerCase().includes(q)).slice(0,300),n1=DMX.odam.filter(x=>x.on===1).length;
-  el.innerHTML=`<p class="tg-sec">👥 TestUz foydalanuvchilari&nbsp; • &nbsp;${DMX.odam.length} kishi${n1?`<b> · ${n1} onlayn</b>`:''}</p>`+(L.length?L.map(x=>`<button class="tg-it" data-u="${esc(x.p)}" data-n="${esc(x.n)}" data-av="${esc(x.a||'')}"><span class="tg-avw" data-pr>${chAvH(x.n,x.a,'tg-av')}${x.on===1?'<i class="tg-dot"></i>':''}</span><span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b></span><span class="tg-r2"><span>${dmHolMatn(x.on,x.ls)}</span></span></span></button>`).join(''):'<div class="tg-bo">Hech kim topilmadi</div>');
+  el.innerHTML=`<p class="tg-sec">👥 TestUz foydalanuvchilari&nbsp; • &nbsp;${DMX.odam.length} kishi${n1?`<b> · ${n1} onlayn</b>`:''}</p>`+(L.length?L.map(x=>`<button class="tg-it" data-u="${esc(x.p)}" data-n="${esc(x.n)}" data-av="${esc(x.a||'')}"><span class="tg-avw" data-pr>${chAvH(x.n,x.a,'tg-av')}${x.on===1?'<i class="tg-dot"></i>':''}</span><span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b></span><span class="tg-r2"><span>${dmHolMatn(x.on,x.ls)}</span></span></span></button>`).join(''):(!q&&DMX.odamD?`<div class="tg-bo">⚠️ Bot kontaktlar ro‘yxatini bo‘sh qaytardi.<br>Botda ro‘yxatdan o‘tganlar: <b>${esc(String(DMX.odamD.j))}</b> kishi<br><small>Bot versiyasi: ${esc(String(DMX.odamD.bv))} · manzil: …${esc(DMX.odamD.api)}</small></div>`:'<div class="tg-bo">Hech kim topilmadi</div>'));
   el.querySelectorAll('.tg-it').forEach(b=>{b.onclick=e=>{if(b._lp){b._lp=0;return}if(e.target.closest('[data-pr]')){dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av);return}dmOch(b.dataset.u,b.dataset.n,b.dataset.av)};dmUzun(b,()=>dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av))})}
 // ⚙️ mening sozlamalarim (serverdan)
 async function dmMenOl(){if(!dmTg()||!API)return;const r=await call('dm',chP({d:'men'}),15000);if(!r||!r.ok)return;DMX.men=r;LS.set('tz_dmmx',r.mx||'HHHHH');
