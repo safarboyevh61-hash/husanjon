@@ -35,7 +35,7 @@ function call(act,params,timeout){return new Promise(res=>{
   const q=new URLSearchParams(Object.assign({api:act,cb:cb},SS?{ss:SS,su:UID}:{},params||{})).toString();
   /* v350: JSONP ishlamasa (masalan, Chrome'da bir nechta Google hisobi — «Не удалось открыть файл»), cookie'larsiz fetch bilan qayta so'raladi */
   let zax=false;const zaxira=()=>{if(done||zax)return;zax=true;try{s.remove()}catch(_){}
-    fetch(API+'?'+q,{credentials:'omit',redirect:'follow',cache:'no-store'}).then(r=>r.text()).then(t=>{const a=t.indexOf('('),b=t.lastIndexOf(')');let v=null;try{v=JSON.parse(a>=0&&b>a?t.slice(a+1,b):t)}catch(_){}fin(v)}).catch(()=>fin(null))};
+    fetch(API+'?'+q,{credentials:'omit',redirect:'follow',cache:'no-store'}).then(r=>r.text()).then(t=>{const a=t.indexOf('('),b=t.lastIndexOf(')');let v=null;try{v=JSON.parse(a>=0&&b>a?t.slice(a+1,b):t)}catch(_){const x=String(t).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#\d+;/g,' ').replace(/\s+/g,' ').trim().slice(0,220);v={ok:false,err:'🤖 Bot javobi: '+(x||'bo‘sh')}}fin(v)}).catch(e=>fin({ok:false,err:'📡 Botga ulanib bo‘lmadi: '+(e&&e.message||e)}))};
   window[cb]=fin;s.onerror=zaxira;s.onload=()=>setTimeout(()=>{if(!done)zaxira()},400);
   s.src=API+'?'+q;
   document.head.appendChild(s);setTimeout(()=>{if(!done&&!zax)zaxira()},timeout||25000);setTimeout(()=>fin(null),(timeout||25000)+20000)})}
