@@ -6668,6 +6668,18 @@ html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button[data-p="ch"]{--nc:#ffa53a}html b
 html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on .tg-bnav{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.5' r='4.5' fill='%234ade80'/%3E%3Cpath d='M3 22c0-5 4-8 9-8s9 3 9 8z' fill='%234ade80'/%3E%3C/svg%3E")!important;filter:drop-shadow(0 0 6px #4ade80)}
 html body .tg-o.tz60 .tg-ls .tg-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 </style>`);
+/* v332: telefon ilovasi (APK) ichida — tepadagi soat qatori va pastki chiziq qatorini ilova rangiga bo'yash (qaysi o'ram bo'lsa, o'shaniki ishlaydi) */
+(function(){const RANG='#2a0b6e';
+  const qil=()=>{try{const m=window.median||window.gonative;if(m&&m.statusbar&&m.statusbar.set)m.statusbar.set({style:'light',color:RANG,overlay:false,blur:false})}catch(_){}
+    try{const m=window.median||window.gonative;if(m&&m.navigationBar&&m.navigationBar.set)m.navigationBar.set({color:RANG,style:'light'})}catch(_){}
+    try{const C=window.Capacitor&&window.Capacitor.Plugins;if(C&&C.StatusBar){C.StatusBar.setOverlaysWebView&&C.StatusBar.setOverlaysWebView({overlay:false});C.StatusBar.setStyle&&C.StatusBar.setStyle({style:'DARK'});C.StatusBar.setBackgroundColor&&C.StatusBar.setBackgroundColor({color:RANG});C.StatusBar.show&&C.StatusBar.show()}if(C&&C.NavigationBar&&C.NavigationBar.setColor)C.NavigationBar.setColor({color:RANG,darkButtons:false})}catch(_){}
+    try{if(window.StatusBar&&window.StatusBar.backgroundColorByHexString){window.StatusBar.overlaysWebView&&window.StatusBar.overlaysWebView(false);window.StatusBar.styleLightContent&&window.StatusBar.styleLightContent();window.StatusBar.backgroundColorByHexString(RANG);window.StatusBar.show&&window.StatusBar.show()}}catch(_){}
+    try{if(window.NavigationBar&&window.NavigationBar.backgroundColorByHexString)window.NavigationBar.backgroundColorByHexString(RANG,false)}catch(_){}
+    try{const A=window.Android||window.AndroidInterface||window.AppInterface;if(A&&A.setStatusBarColor)A.setStatusBarColor(RANG);if(A&&A.setNavigationBarColor)A.setNavigationBarColor(RANG)}catch(_){}};
+  qil();document.addEventListener('deviceready',qil);addEventListener('load',()=>{qil();setTimeout(qil,1500)})})();
+document.head.insertAdjacentHTML('beforeend',`<style id="tzSafe">
+html body #tzHm.hm7.hm7{padding-top:env(safe-area-inset-top,0px)!important}
+</style>`);
 
 Object.assign(KX_GO,{mas:()=>orMasala(),ovoz:()=>orOvoz(),sj:()=>orSavolJavob(),ai:()=>orAi(),zona:()=>orZonalar(),soat:()=>orSoatMintaqa(),xar:()=>orXaritalar(),qol:()=>orQollanmalar(),eslq:()=>eslOch(),eslkit:()=>eslKitoblar()});
 window.tzOrgan={masala:orMasala,ms:{bob:MS_BOB,tek:msTekshir,ov:msOv,pool:msPool,chiz:MS_CHIZ,bet:msBetAI},mav:kxMavOyna,sinf:orMtSinf,test:orTest,sj:orSavolJavob,ai:orAi,pdf:orPdf,xarita:orXaritalar,soat:orSoatMintaqa,zona:orZonalar,qol:orQollanmalar,baho:orMahalliyBaho,soatSavol:orSoatSavol,ww:OR_WW};
