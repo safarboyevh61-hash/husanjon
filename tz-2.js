@@ -3647,9 +3647,20 @@ function kxNoApi(){const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-tg 
 function kxOnlaynmi(){if(kxRej()==='off'){KX_CLK=Date.now();KX_OFS=0;window.kxOflaynXabar();return false}if(!API){kxNoApi();return false}return true}
 function kxKirOyna(){
   const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-tg kxi-big">${kxI('login')}</span></div><h3>${kt('k_t')}</h3><p class="kx-mut">${kt('k_s')}</p>
-    <button class="kx-btn kxt" data-k="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
+    <button class="kx-btn kxt" data-k="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk kx-rev" data-k="rev" style="font-size:13px;opacity:.75;margin-top:2px">🔑 Login va parol bilan kirish</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
   sh.o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.close();setTimeout(()=>kxUsul(b.dataset.k),250)})}
-function kxUsul(k){if(k==='tg'&&INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(k==='tg')kxTgOyna();else if(k==='tel')kxTelOyna();else kxEmOyna()}
+function kxUsul(k){if(k==='rev'){kxRevOyna();return}if(k==='tg'&&INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(k==='tg')kxTgOyna();else if(k==='tel')kxTelOyna();else kxEmOyna()}
+function kxRevOyna(){const sh=kxSh(`<h3>🔑 Login va parol bilan kirish</h3><p class="kx-mut">Bu kirish faqat ilovani tekshiruvchilar uchun (Google Play review).</p>
+  <input id="kxRvL" placeholder="Login" autocomplete="username" style="width:100%;box-sizing:border-box;margin:6px 0;padding:14px;border-radius:14px;border:1.5px solid #c4b5fd;font-size:16px">
+  <input id="kxRvP" type="password" placeholder="Parol" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin:6px 0;padding:14px;border-radius:14px;border:1.5px solid #c4b5fd;font-size:16px">
+  <small id="kxRvX" style="display:block;color:#ef4444;min-height:18px;margin:4px 0"></small><button class="kx-btn kxg" id="kxRvGo">Kirish</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
+  const x=sh.o.querySelector('[data-kx-x]');if(x)x.onclick=()=>sh.close();
+  sh.o.querySelector('#kxRvGo').onclick=async()=>{const l=sh.o.querySelector('#kxRvL').value.trim().toLowerCase(),p=sh.o.querySelector('#kxRvP').value,e=sh.o.querySelector('#kxRvX');let h='';
+    try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));h=Array.from(new Uint8Array(b)).map(v=>v.toString(16).padStart(2,'0')).join('')}catch(_){}
+    if(l!=='reviewer@testuz.uz'||h!=='26762a1bd99e72288e4847609506c68da7424ddca68a6f5fa58c6c8ee64eae94'){e.textContent='Login yoki parol noto‘g‘ri';return}
+    const uid='gprev1';LS.set('tz_acc',JSON.stringify({uid,usul:'rev',ism:'Google Reviewer',t:Date.now()}));LS.set('tz_uid',uid);LS.set('tz_onb','1');LS.set('tz_tilb','1');
+    LS.set('tz_pro_pend',String(Date.now()+365*864e5));try{if(ownr())proSet(Date.now()+365*864e5)}catch(_){}
+    e.style.color='#16a34a';e.textContent='✅ Kirildi — PRO (barcha testlar) ochildi';setTimeout(()=>location.reload(),700)}}
 function kxTgOyna(){if(INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(!kxOnlaynmi())return;
   const sh=kxSh(`<a class="kx-help" href="https://t.me/${KXA}" target="_blank" rel="noopener">${kxI('help')} ${kt('yordam')}</a><div class="kx-hd2"><span class="kx-ic kxi-tg kxi-big">${kxI('send')}</span></div><h3>${kt('tg_t')}</h3><p class="kx-mut">${kt('tg_s')}</p>
     <div class="kx-ben"><div class="kxb-g">${kxI('cloud')}<span>${kt('b1')}</span></div><div class="kxb-b">${kxI('swords')}<span>${kt('b2')}</span></div><div class="kxb-y">${kxI('sync')}<span>${kt('b3')}</span></div></div>
@@ -3742,7 +3753,7 @@ function kxOnb(bosh){if($('kxOnb'))return;const o=document.createElement('div');
   const foot=()=>st===0?`<button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button>`
     :st<3?`<div class="kx-two"><button class="kx-btn kxh" data-go="-1">${kt('orqaga')}</button><button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button></div>`
     :tgIn?`<button class="kx-btn kxt" id="kxOTg">${kxI('send')} ${kt('k_tgdav')}</button>`
-    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button>`;
+    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button><button class="kx-lnk kx-rev" data-u="rev" style="font-size:13px;opacity:.75;margin-top:2px">🔑 Login va parol bilan kirish</button>`;
   const draw=()=>{o.innerHTML=`<div class="kx-ob-top"><div class="kx-prg" hidden>${[0,1,2,3].map(i=>`<i class="${i<=st?'kx-sel':''}"></i>`).join('')}</div><a class="kx-help" href="https://t.me/${KXA}" target="_blank" rel="noopener">${kxI('help')} ${kt('yordam')}</a></div><div class="kx-ob-b" data-st="${st}">${body()}</div><div class="kx-ob-f">${foot()}</div>`;
     o.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{KXL=b.dataset.l;KXI=KX_TL.indexOf(KXL);LS.set('tz_til',KXL==='uz'?null:KXL);LS.set('tz_tilb','1');draw()});
     o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{LS.set('tz_tilb','1');st=st===0?3:0;LS.set('tz_onb',st===3?'kir':null);draw()});
