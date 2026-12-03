@@ -6794,6 +6794,60 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tvTt">
 .tv-top .tv-tt.tt-a{animation:ttA .35s ease-out}
 @keyframes ttA{0%{opacity:0;transform:translateY(6px) scale(.96)}100%{opacity:1;transform:none}}
 </style>`);
+/* v356: Google Play Billing — ilova Play Market'dan (TWA) ochilganda to'lov faqat Google Play orqali.
+   Telegram va brauzerda eski to'lov (karta, chek, kod) o'zgarmaydi. */
+const PLAY_SKU={ms:'test_ms',at:'test_at',p1:'pro_1',p3:'pro_3',p12:'pro_12'};
+const PLAY_KUN={pro_1:30,pro_3:90,pro_12:365};
+const PLAY=(()=>{try{if(/^android-app:\/\/uz\.safarboyev\.testuz/.test(document.referrer||''))sessionStorage.setItem('tz_play','1');return sessionStorage.getItem('tz_play')==='1'}catch(e){return false}})();
+let PLAY_SVC=null,PLAY_NARX={};
+async function playSvc(){if(PLAY_SVC)return PLAY_SVC;if(!('getDigitalGoodsService' in window))return null;
+  try{PLAY_SVC=await window.getDigitalGoodsService('https://play.google.com/billing')}catch(e){PLAY_SVC=null}return PLAY_SVC}
+async function playNarxlar(){const s=await playSvc();if(!s)return;try{const d=await s.getDetails(Object.values(PLAY_SKU));
+  (d||[]).forEach(x=>{try{if(x.price.currency==='UZS'){PLAY_NARX[x.itemId]=String(Math.round(+x.price.value)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';return}PLAY_NARX[x.itemId]=new Intl.NumberFormat('uz-UZ',{style:'currency',currency:x.price.currency,maximumFractionDigits:0}).format(+x.price.value)}catch(_){PLAY_NARX[x.itemId]=x.price.value+' '+x.price.currency}})}catch(e){}}
+// xarid qilingan narsani berish (test → 1 ta qatnashish, PRO → muddat)
+function playBer(sku){const b=Object.keys(PLAY_SKU).find(k=>PLAY_SKU[k]===sku);if(!b)return false;
+  if(b==='ms'||b==='at'){krQo(b,1);return b}
+  const kun=PLAY_KUN[sku]||30;proSet(Math.max(proGet(),Date.now())+kun*864e5);return b}
+// tugallanmay qolgan xaridlar (ilova yopilib qolgan bo'lsa) — keyingi ochilishda beriladi
+async function playTikla(){const s=await playSvc();if(!s||!s.listPurchases)return;try{const L=await s.listPurchases();
+  for(const p of (L||[])){if(LS.get('tz_gp_'+p.purchaseToken.slice(-24)))continue;if(playBer(p.itemId)){LS.set('tz_gp_'+p.purchaseToken.slice(-24),'1');try{await s.consume(p.purchaseToken)}catch(_){}}}}catch(e){}}
+async function playSot(b){const sku=PLAY_SKU[b];const s=await playSvc();
+  if(!s)return{err:'Google Play to‘lovi faqat Play Market’dan o‘rnatilgan ilovada ishlaydi.'};
+  if(!window.PaymentRequest)return{err:'Bu telefonda Google Play to‘lovi qo‘llab-quvvatlanmaydi.'};
+  let r;try{const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku}}],{total:{label:'TestUz',amount:{currency:'USD',value:'0'}}});r=await req.show()}
+  catch(e){return{err:e&&e.name==='AbortError'?'To‘lov bekor qilindi.':'To‘lov oynasi ochilmadi: '+(e&&e.message||e)}}
+  const tok=r.details&&r.details.purchaseToken;if(!tok){try{await r.complete('fail')}catch(_){}return{err:'To‘lov tasdiqlanmadi.'}}
+  LS.set('tz_gp_'+tok.slice(-24),'1');const ok=playBer(sku);
+  try{await s.consume(tok)}catch(_){}try{await r.complete('success')}catch(_){}
+  try{if(API)call('gplay',{uid:UID,sku,tok:tok.slice(-40)},8000)}catch(_){}
+  return{ok:!!ok,b:ok}}
+if(PLAY){
+  document.documentElement.classList.add('tz-play');
+  setTimeout(()=>{playNarxlar();playTikla()},1500);
+  document.head.insertAdjacentHTML('beforeend',`<style id="tzPlay">
+html.tz-play .pf-sh.b3 .bl-card,html.tz-play .pf-sh.b3 #blBot,html.tz-play .pf-sh.b3 ol.bl-st,html.tz-play .pf-sh.b3 #blChk,html.tz-play .pf-sh.b3 .bl-prs,html.tz-play #intro .bl-free span~span,html.tz-play #intro .adm a.tzbot{display:none!important}
+html.tz-play .pf-sh.b3 .gp-buy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin:2px 0 14px;border:2px solid #b8ff8a;border-radius:30px;background:linear-gradient(180deg,#5fe034,#2fae00 55%,#1f8400);color:#fff;font:900 clamp(18px,5.2vw,21px)/1.15 system-ui,sans-serif;text-shadow:0 1px 0 rgba(0,60,0,.5);box-shadow:0 0 14px rgba(110,255,60,.6),0 4px 0 #176400,inset 0 2px 0 rgba(255,255,255,.45);cursor:pointer}
+html.tz-play .pf-sh.b3 .gp-buy:disabled{filter:grayscale(.5) brightness(.9)}
+html.tz-play .pf-sh.b3 .gp-buy svg{width:26px;height:26px;flex:none}
+html.tz-play .pf-sh.b3 .gp-msg{margin:-6px 0 12px;text-align:center;font:700 14px/1.35 system-ui;color:#ffd6d6}
+html.tz-play .pf-sh.b3 .gp-msg.ok{color:#b8ffb0}
+</style>`);
+  const GP_IC='<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l.1.1 9.2-9.2v-.2L4.1 2.5z"/><path fill="#e8ffe0" d="M16.4 15.4l-3.1-3.1v-.2l3.1-3.1.1.1 3.6 2.1c1 .6 1 1.6 0 2.2l-3.6 2.1z"/><path fill="#fff" opacity=".85" d="M16.5 15.3l-3.2-3.2L4 21.4c.3.4.9.4 1.6 0l10.9-6.1"/><path fill="#fff" opacity=".7" d="M16.5 8.9L5.6 2.7C4.9 2.3 4.3 2.4 4 2.7l9.3 9.3z"/></svg>';
+  // to'lov oynasiga «Google Play orqali to'lash» tugmasi
+  setInterval(()=>{document.querySelectorAll('.pf-sh.b3:not([data-gp])').forEach(o=>{o.dataset.gp='1';const b=/b3-at/.test(o.className)?'at':'ms';
+    const kod=o.querySelector('.bl-kod');if(!kod)return;const nx=PLAY_NARX[PLAY_SKU[b]]||narx(b);
+    kod.insertAdjacentHTML('beforebegin',`<button type="button" class="gp-buy">${GP_IC}<span>Google Play orqali to‘lash · ${esc(nx)}</span></button><div class="gp-msg"></div>`);
+    const btn=o.querySelector('.gp-buy'),msg=o.querySelector('.gp-msg');
+    btn.onclick=async()=>{btn.disabled=true;msg.className='gp-msg';msg.textContent='⏳ Google Play ochilmoqda…';const r=await playSot(b);btn.disabled=false;
+      if(r.err){msg.textContent=r.err;return}msg.className='gp-msg ok';msg.textContent='✅ To‘lov qabul qilindi — test ochildi!';
+      setTimeout(()=>{const x=o.querySelector('[data-x]');if(x)x.click();try{goSec('cover');setTimeout(()=>blStart(b),300)}catch(_){}},900)}})},400);
+  // PRO sahifasi: «Obuna bo'lish» → Google Play
+  document.addEventListener('click',async e=>{const g=e.target.closest&&e.target.closest('.pro-pg #proGo');if(!g)return;e.preventDefault();e.stopImmediatePropagation();
+    const pg=g.closest('.pro-pg'),c=pg.querySelector('.pro-c.on'),k=c?c.dataset.p:'p3';g.disabled=true;const t0=g.textContent;g.textContent='⏳ Google Play…';
+    const r=await playSot(k);g.disabled=false;g.textContent=t0;
+    if(r.err){try{kxToast(r.err)}catch(_){alert(r.err)}return}try{kxToast('⭐ TESTUZ PRO yoqildi — hammasi bepul!')}catch(_){}const x=pg.querySelector('.pro-x');if(x)x.click()},true);
+}
+window.tzPlay={PLAY,sot:playSot,tikla:playTikla};
 
 Object.assign(KX_GO,{mas:()=>orMasala(),ovoz:()=>orOvoz(),sj:()=>orSavolJavob(),ai:()=>orAi(),zona:()=>orZonalar(),soat:()=>orSoatMintaqa(),xar:()=>orXaritalar(),qol:()=>orQollanmalar(),eslq:()=>eslOch(),eslkit:()=>eslKitoblar()});
 window.tzOrgan={masala:orMasala,ms:{bob:MS_BOB,tek:msTekshir,ov:msOv,pool:msPool,chiz:MS_CHIZ,bet:msBetAI},mav:kxMavOyna,sinf:orMtSinf,test:orTest,sj:orSavolJavob,ai:orAi,pdf:orPdf,xarita:orXaritalar,soat:orSoatMintaqa,zona:orZonalar,qol:orQollanmalar,baho:orMahalliyBaho,soatSavol:orSoatSavol,ww:OR_WW};
