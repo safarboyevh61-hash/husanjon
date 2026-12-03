@@ -3590,9 +3590,9 @@ const kxTemaV=()=>{const t=LS.get('tz_tema');return t==='light'||t==='sys'?t:'da
 let KX_LT=false;
 function kxTema(){const t=kxTemaV();let l=t==='light';try{if(t==='sys')l=matchMedia('(prefers-color-scheme: light)').matches}catch(e){}
   KX_LT=l;document.documentElement.classList.toggle('lt',l);
-  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=l?'#dce9ff':'#0a2a7c';
-  try{if(INIT&&Telegram.WebApp.setHeaderColor){Telegram.WebApp.setHeaderColor(l?'#dce9ff':'#0a2a7c');Telegram.WebApp.setBackgroundColor(l?'#f5f9ff':'#04123a')}}catch(e){}
-  try{if(INIT){tzTgEv('web_app_set_header_color',{color:l?'#dce9ff':'#0a2a7c'});tzTgEv('web_app_set_background_color',{color:l?'#f5f9ff':'#04123a'})}}catch(e){}
+  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=l?'#dce9ff':'#2a0b6e';
+  try{if(INIT&&Telegram.WebApp.setHeaderColor){Telegram.WebApp.setHeaderColor(l?'#dce9ff':'#2a0b6e');Telegram.WebApp.setBackgroundColor(l?'#f5f9ff':'#2a0b6e');try{Telegram.WebApp.setBottomBarColor&&Telegram.WebApp.setBottomBarColor(l?'#f5f9ff':'#2a0b6e')}catch(_){}}}catch(e){}
+  try{if(INIT){tzTgEv('web_app_set_header_color',{color:l?'#dce9ff':'#2a0b6e'});tzTgEv('web_app_set_background_color',{color:l?'#f5f9ff':'#2a0b6e'});tzTgEv('web_app_set_bottom_bar_color',{color:l?'#f5f9ff':'#2a0b6e'})}}catch(e){}
   if(l)kxLtAll()}
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(kxTemaV()==='sys')kxTema()})}catch(e){}
 // yorug‘ mavzu: sahifadagi qo‘lda yozilgan ranglar (style="…") ham yorug‘ga moslanadi (o‘yinlar o‘z rangida qoladi)
@@ -6612,6 +6612,61 @@ html body #fanlar .kxt-gold{position:relative;overflow:hidden}
 html body #fanlar .kxt-gold .kx-ti svg{display:none!important}
 html body #fanlar .kxt-gold .kx-ti::before{content:"👑";font-size:28px;line-height:1}
 html body #fanlar .kxt-gold::after{content:"";position:absolute;right:16px;top:50%;width:112px;height:80px;transform:translateY(-50%) rotate(-8deg);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2086%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff3a0%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ffcc33%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d97f00%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2244%22%20ry%3D%229%22%20fill%3D%22%23b36200%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M14%2070L6%2018L38%2044L60%206L82%2044L114%2018L106%2070Z%22%20fill%3D%22url%28%23c%29%22%20stroke%3D%22%23a35a00%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M16%2062H104%22%20stroke%3D%22%23fff6c0%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.7%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%226%22%20fill%3D%22%23ffe680%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%226%22%20r%3D%226%22%20fill%3D%22%23ffe680%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2218%22%20r%3D%226%22%20fill%3D%22%23ffe680%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(150,70,0,.45));pointer-events:none}
+</style>`);
+/* v326: pastki menyu — ixcham, maketdagidek (bitta nurli tasma, alohida qutichalarsiz) */
+document.head.insertAdjacentHTML('beforeend',`<style id="tzNavKichik">
+html body nav#tzNav.tzn.tzn.tzn[class]{min-height:0!important;height:auto!important;padding:7px 6px 6px!important;gap:0!important;border-radius:999px!important;border:2px solid #c084fc!important;background:linear-gradient(180deg,#4c1d95 0%,#3b0f8f 50%,#2a0a6b 100%)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 12px rgba(192,132,252,.85),0 0 28px rgba(76,29,149,.55)!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button{min-height:52px!important;height:auto!important;padding:2px 1px!important;gap:3px!important;font-size:12.5px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button>svg.n3{width:26px!important;height:26px!important;transform:none!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button>span{font:700 12.5px/1.05 system-ui,sans-serif!important;color:#fff}
+html body nav#tzNav.tzn.tzn.tzn[class] button[data-mtn]>span{font-size:10px!important;line-height:1.05!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on>span{color:#fbbf24!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on>span::after{height:3px!important;margin-top:3px!important}
+@media (max-width:359px){html body nav#tzNav.tzn.tzn.tzn[class] button>span{font-size:11px!important}html body nav#tzNav.tzn.tzn.tzn[class] button[data-mtn]>span{font-size:9px!important}}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn{min-height:0!important;padding:6px 6px!important;gap:0!important;border-radius:999px!important;border:2px solid #c084fc!important;background:linear-gradient(180deg,#4c1d95 0%,#3b0f8f 50%,#2a0a6b 100%)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 12px rgba(192,132,252,.85),0 0 28px rgba(76,29,149,.55)!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button{min-height:52px!important;padding:2px 1px!important;gap:3px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:16px!important;position:relative}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button svg,html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn .tg-bnav{width:26px!important;height:26px!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button span{font:700 12.5px/1.05 system-ui,sans-serif!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on{background:transparent!important;border:0!important;box-shadow:none!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on::after{content:"";position:absolute;left:50%;bottom:-1px;width:34px;height:3px;margin-left:-17px;border-radius:2px;background:#fbbf24;box-shadow:0 0 6px rgba(251,191,36,.8)}
+html body .tg-o.tz60 .tg-ls .tg-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style id="tzNavKichik2">
+html body #fanlar[data-v="more"]::after{height:150px!important;background:url(data:image/webp;base64,${MS_PIN.bot}) center bottom 40px/100% auto no-repeat,linear-gradient(180deg,transparent 0,transparent 73%,#4c1d95 73.5%,#2e0a78 100%)!important}
+html body .tg-o.tz60 .tg-ls{background-position:center bottom 34px,0 0!important}
+</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style id="tzToliq">
+html:not(.lt):not(#tzX),html:not(.lt):not(#tzX) body:not(#tzX){background:#2a0b6e!important}
+html:not(.lt) body{min-height:100vh;min-height:100dvh}
+html body #tzHm.hm7.hm7{bottom:0!important;height:auto!important;max-height:none!important;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style id="tzNavRang">
+/* v330: pastki menyu ekran pastiga yopishgan; har bir bo'lim bosilganda o'z rangida yonadi */
+html body nav#tzNav.tzn.tzn.tzn[class]{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:24px 24px 0 0!important;border:0!important;border-top:2px solid #c084fc!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -6px 20px rgba(76,29,149,.55),0 -1px 12px rgba(192,132,252,.6)!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button{position:relative;transition:transform .2s}
+html body nav#tzNav.tzn.tzn.tzn[class] button:not(.on) stop.a{stop-color:#fff!important}html body nav#tzNav.tzn.tzn.tzn[class] button:not(.on) stop.b{stop-color:#e3d7ff!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button:not(.on)>span{color:#e9dfff!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on{animation:tzNvPop .38s cubic-bezier(.2,1.6,.4,1)}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on::before{content:"";position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-34px 0 0 -31px;border-radius:50%;background:radial-gradient(circle,var(--nc) 0,transparent 68%);opacity:.38;pointer-events:none}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on>svg.n3{filter:drop-shadow(0 0 6px var(--nc)) drop-shadow(0 0 2px var(--nc))!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on>span{color:var(--nc)!important;text-shadow:0 0 8px color-mix(in srgb,var(--nc) 60%,transparent)}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on>span::after{background:var(--nc)!important;box-shadow:0 0 8px var(--nc)!important}
+@keyframes tzNvPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(1){--nc:#ffa53a}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(1) stop.a{stop-color:#ffd36b!important}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(1) stop.b{stop-color:#ff8a1f!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(2){--nc:#47b8ff}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(2) stop.a{stop-color:#8ee3ff!important}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(2) stop.b{stop-color:#2f9bff!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(3){--nc:#c084fc}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(3) stop.a{stop-color:#e3b5ff!important}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(3) stop.b{stop-color:#a855f7!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(4){--nc:#f472b6}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(4) stop.a{stop-color:#ffb3dc!important}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(4) stop.b{stop-color:#ec4899!important}
+html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(5){--nc:#4ade80}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(5) stop.a{stop-color:#9ff5b8!important}html body nav#tzNav.tzn.tzn.tzn[class] button.on:nth-child(5) stop.b{stop-color:#22c55e!important}
+
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn{position:fixed!important;margin:0!important;left:0!important;right:0!important;bottom:max(0px,calc(100% - 100dvh))!important;width:auto!important;z-index:30;border-radius:24px 24px 0 0!important;border:0!important;border-top:2px solid #c084fc!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -6px 20px rgba(76,29,149,.55),0 -1px 12px rgba(192,132,252,.6)!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on{animation:tzNvPop .38s cubic-bezier(.2,1.6,.4,1)}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on svg,html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on span{color:var(--nc)!important;stroke:var(--nc)!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on span{stroke:none!important;text-shadow:0 0 8px color-mix(in srgb,var(--nc) 60%,transparent)}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on svg{filter:drop-shadow(0 0 6px var(--nc))}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on::after{background:var(--nc)!important;box-shadow:0 0 8px var(--nc)!important}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button[data-p="ch"]{--nc:#ffa53a}html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button[data-p="ko"]{--nc:#47b8ff}html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button[data-p="so"]{--nc:#c084fc}html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button[data-p="pf"]{--nc:#4ade80}
+html body .tg-o.tz60 .tg-ls .tg-bn.tg-bn button.on .tg-bnav{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.5' r='4.5' fill='%234ade80'/%3E%3Cpath d='M3 22c0-5 4-8 9-8s9 3 9 8z' fill='%234ade80'/%3E%3C/svg%3E")!important;filter:drop-shadow(0 0 6px #4ade80)}
+html body .tg-o.tz60 .tg-ls .tg-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 </style>`);
 
 Object.assign(KX_GO,{mas:()=>orMasala(),ovoz:()=>orOvoz(),sj:()=>orSavolJavob(),ai:()=>orAi(),zona:()=>orZonalar(),soat:()=>orSoatMintaqa(),xar:()=>orXaritalar(),qol:()=>orQollanmalar(),eslq:()=>eslOch(),eslkit:()=>eslKitoblar()});
