@@ -3647,7 +3647,7 @@ function kxNoApi(){const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-tg 
 function kxOnlaynmi(){if(kxRej()==='off'){KX_CLK=Date.now();KX_OFS=0;window.kxOflaynXabar();return false}if(!API){kxNoApi();return false}return true}
 function kxKirOyna(){
   const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-tg kxi-big">${kxI('login')}</span></div><h3>${kt('k_t')}</h3><p class="kx-mut">${kt('k_s')}</p>
-    <button class="kx-btn kxt" data-k="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-btn kxh" data-k="tel">${kxI('phone')} ${kt('k_tel')}</button><button class="kx-btn kxh" data-k="em">${kxI('mail')} ${kt('k_em')}</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
+    <button class="kx-btn kxt" data-k="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
   sh.o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.close();setTimeout(()=>kxUsul(b.dataset.k),250)})}
 function kxUsul(k){if(k==='tg'&&INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(k==='tg')kxTgOyna();else if(k==='tel')kxTelOyna();else kxEmOyna()}
 function kxTgOyna(){if(INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(!kxOnlaynmi())return;
@@ -3741,8 +3741,8 @@ function kxOnb(bosh){if($('kxOnb'))return;const o=document.createElement('div');
       <div class="kx-ben"><div class="kxb-g">${kxI('cloud')}<span>${kt('b1')}</span></div><div class="kxb-b">${kxI('swords')}<span>${kt('b2')}</span></div><div class="kxb-y">${kxI('sync')}<span>${kt('b3')}</span></div></div>`;
   const foot=()=>st===0?`<button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button>`
     :st<3?`<div class="kx-two"><button class="kx-btn kxh" data-go="-1">${kt('orqaga')}</button><button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button></div>`
-    :tgIn?`<button class="kx-btn kxt" id="kxOTg">${kxI('send')} ${kt('k_tgdav')}</button><div class="kx-two"><button class="kx-btn kxh" data-u="tel">${kxI('phone')} ${kt('k_tel')}</button><button class="kx-btn kxh" data-u="em">${kxI('mail')} ${kt('k_em')}</button></div>`
-    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><div class="kx-two"><button class="kx-btn kxh" data-u="tel">${kxI('phone')} ${kt('k_tel')}</button><button class="kx-btn kxh" data-u="em">${kxI('mail')} ${kt('k_em')}</button></div><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button>`;
+    :tgIn?`<button class="kx-btn kxt" id="kxOTg">${kxI('send')} ${kt('k_tgdav')}</button>`
+    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button>`;
   const draw=()=>{o.innerHTML=`<div class="kx-ob-top"><div class="kx-prg" hidden>${[0,1,2,3].map(i=>`<i class="${i<=st?'kx-sel':''}"></i>`).join('')}</div><a class="kx-help" href="https://t.me/${KXA}" target="_blank" rel="noopener">${kxI('help')} ${kt('yordam')}</a></div><div class="kx-ob-b" data-st="${st}">${body()}</div><div class="kx-ob-f">${foot()}</div>`;
     o.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{KXL=b.dataset.l;KXI=KX_TL.indexOf(KXL);LS.set('tz_til',KXL==='uz'?null:KXL);LS.set('tz_tilb','1');draw()});
     o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{LS.set('tz_tilb','1');st=st===0?3:0;LS.set('tz_onb',st===3?'kir':null);draw()});
