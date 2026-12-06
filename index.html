@@ -4739,7 +4739,7 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
   function lt9(){var V=window.TZ_V210||{},h;
     if(st.v==='a'){h=l9hd('Testlar')+'<div class="l9-bd">'+
       '<div class="l9-hero"><img alt="" src="'+(V.hero||'')+'"><h2>Imtihonga <i>tayyorlaning!</i></h2><p>Milliy sertifikat va Attestatsiya formatidagi testlar</p></div>'+
-      '<button class="l9-big" data-a="tur" data-t="ms"><img alt="" src="'+(V.hero||'')+'"><div><b>Milliy sertifikat testlari</b><small>Haqiqiy imtihon formati, vaqt va baholash</small></div><i class="l9-ar">›</i></button>'+
+      '<button class="l9-big" data-a="tur" data-t="ms"><img alt="" src="'+(V.hero||'')+'"><div><b>Milliy sertifikat testlari</b><small>Imtihonga tayyorgarlik uchun mashq formati</small></div><i class="l9-ar">›</i></button>'+
       '<button class="l9-big pu" data-a="tur" data-t="at"><img alt="" src="'+(V.clip||'')+'"><div><b>Attestatsiya testlari</b><small>O‘qituvchilar uchun: fan + pedagogik mahorat</small></div><i class="l9-ar">›</i></button>'+
       '<button class="l9-row" data-a="fanlar"><img alt="" src="'+(V.book||'')+'"><b>Barcha 9 ta fan bo‘yicha testlar</b><i class="l9-ar">›</i></button></div>';return h}
     if(st.v==='b'){h=l9hd('Ta’lim yo‘nalishlari','back')+'<div class="l9-bd"><div class="l9-sh"><b>Fanni tanlang</b></div><div class="l9-g3">'+
@@ -7688,4 +7688,16 @@ html body div#tzHub,html body div#tzHub.on,html body div#tzMt,html body div#tzMt
 /* v224: Asosiydagi «Fanlar» kartasida fanlar rasmi (kichik) */
 #tzHm.hm6 .h6-c img.fb{width:min(17cqw,80px);height:min(12cqw,56px);object-fit:cover;object-position:50% 55%;border-radius:12px;box-shadow:0 0 0 1.5px rgba(255,200,90,.9),0 4px 10px rgba(90,30,180,.3);filter:none}
 </style>
+
+<style id="tzOfficialSourcesCss">
+.tz-official-sources{box-sizing:border-box;position:relative;flex-shrink:0;width:calc(100% - 20px);max-width:500px;margin:10px auto 14px;padding:12px 14px;border:1px solid #d8c8fa;border-radius:15px;background:#fff;color:#302050;font:500 13px/1.5 system-ui,sans-serif;text-align:left;box-shadow:0 3px 12px #512a8315;overflow-wrap:anywhere}
+.tz-official-sources strong{display:block;color:#54269a;font-size:14px;margin-bottom:5px}.tz-official-sources a{display:block;color:#54269a!important;text-decoration:underline!important;margin-top:5px}.tz-official-sources p{margin:5px 0;color:#302050!important}#tzHub.on:has(>.tz-official-sources){overflow-y:auto!important;padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}#tzHub>.tz-official-sources{flex-shrink:0}#tzHm>.tz-official-sources{flex-shrink:0}
+</style>
+<script id="tzOfficialSourcesJs">
+(function(){
+ var markup='<strong>Muhim ma’lumot — mustaqil ta’lim ilovasi</strong><p>TestUz davlat tashkilotlariga aloqador emas, ularning vakili emas va ular tomonidan tasdiqlanmagan. Testlar mashq uchun; ball va darajalar taxminiy. Ilova rasmiy sertifikat yoki attestatsiya natijasini bermaydi va imtihon natijasini kafolatlamaydi.</p><strong>Rasmiy axborot manbalari</strong><a href="https://uzbmb.uz/" target="_blank" rel="noopener noreferrer">Milliy sertifikat — uzbmb.uz</a><a href="https://my.gov.uz/uz/service/540" target="_blank" rel="noopener noreferrer">Pedagoglar attestatsiyasi — my.gov.uz</a>';
+ function sync(){['tzHm','tzHub'].forEach(function(id){var root=document.getElementById(id);if(!root||!root.firstElementChild||root.querySelector(':scope > .tz-official-sources'))return;var box=document.createElement('aside');box.className='tz-official-sources';box.setAttribute('aria-label','Rasmiy manbalar va mustaqillik bayonoti');box.innerHTML=markup;root.appendChild(box);});}
+ var pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;sync();});}sync();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
