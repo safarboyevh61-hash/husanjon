@@ -760,24 +760,87 @@ function bellCompanion(){
  withCloud.tdCloud=true;window.tzBildir=withCloud;
 }
 
+function planRead(){
+ try {const a=JSON.parse(config('plan.'+cloudAccount())||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.task==='string').slice(0,24):[];}catch(_){return [];}
+}
+const planWrite=a=>config('plan.'+cloudAccount(),JSON.stringify(a.slice(0,24)));
+const planTrim=(text, n)=>String(text||'').replace(/\s+/g,' ').trim().slice(0,n);
+const planDate=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x||'')&&Number.isFinite(Date.parse(x+'+05:00'))?x:'';
+const planStamp=x=>Date.parse(x+'+05:00');
+const uzMonths=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+function planWhen(x){
+ if(!planDate(x))return 'vaqt belgilanmagan';
+ const [d,t]=x.split('T'), [,m,n]=d.split('-');
+ return d===cloudDay()?'bugun soat '+t:(+n)+'-'+uzMonths[+m-1]+', soat '+t;
+}
+function planAnswer(q){
+ const n=norm(q), hazil=/^(?:mening |bugungi |ertangi |qolgan )*(?:vazifa|topshiriq|uyga vazifa)(?:lar|m|larim|si|sini|larni|larimni)?$/.test(n),
+       task=hazil||/topshiriq|vazifa/.test(n)&&/qachon|muddat|qolgan|nima|qaysi|qanday|bor|ayt|berilgan|qilish|uyga|menda|mening|bugun|ertaga|topshirish|bajarish/.test(n),
+       dates=/jadval|dars qachon|keyingi dars|dars soat|dars .* (qachon|soat nechada|qaysi kuni)|bugun qanday dars|ertaga qanday dars|bugungi dars|ertangi dars|darslarim/.test(n);
+ if(!task&&!dates)return null;
+ const entries=planRead();
+ const day=cloudDay(), tomorrow=new Date(Date.now()+29*3600e3).toISOString().slice(0,10);
+ const filter=key=>!(/\bbugun(?:gi)?\b/.test(n))||key?.startsWith(day),
+       tFilter=key=>!(/\bertaga|ertangi\b/.test(n))||key?.startsWith(tomorrow);
+ const bySubjects=entries.filter(e=>{const w=words(e.title);return w.length&&w.every(x=>words(n).includes(x));});
+ const list=bySubjects.length?bySubjects:entries;
+ let text=[];
+ if(dates){
+   const a=list.filter(e=>planDate(e.lesson)&&filter(e.lesson)&&tFilter(e.lesson)&&planStamp(e.lesson)>=Date.now()-2*60e3).sort((x,y)=>x.lesson.localeCompare(y.lesson));
+   text.push(a.length?'Jadvalingizda: '+a.slice(0,3).map(e=>e.title+' — '+planWhen(e.lesson)).join('; ')+'.':'Bu vaqt uchun dars jadvalingizda yozuv yo‘q. «Rejam» bo‘limiga dars va vaqtini qo‘shishingiz mumkin.');
+ }
+ if(task){
+   const all=list.filter(e=>e.task&&!e.done&&filter(e.due)&&tFilter(e.due));
+   const a=all.sort((x,y)=>(x.due||'z').localeCompare(y.due||'z'));
+   text.push(a.length?'Vazifalaringiz: '+a.slice(0,3).map(e=>e.title+': '+e.task+(planDate(e.due)?' Topshirish: '+planWhen(e.due)+(planStamp(e.due)<Date.now()?' (muddati o‘tgan)':''):' Topshirish vaqti belgilanmagan.')).join('; ')+(a.length>3?' Yana '+(a.length-3)+' ta.':'.'):'Bu so‘rov bo‘yicha bajarilmagan vazifa saqlanmagan. Vazifa va muddatini «Rejam»ga yozishingiz mumkin.');
+ }
+ return text.join(' ');
+}
+const dialPhone='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.55 3.7c.6-.1 1.17.16 1.47.69l1.74 3.12c.31.55.21 1.24-.24 1.68l-1.35 1.22a13 13 0 0 0 5.4 5.41l1.25-1.33a1.4 1.4 0 0 1 1.65-.23l3.15 1.75c.53.3.8.88.66 1.47-.3 1.44-1.36 3.18-3.2 3.12C10.3 20.39 3.61 13.69 3.39 6.93c-.06-1.8 1.7-2.95 3.16-3.23Z"/></svg>';
+const dialMarkup=`<section class="td-dial" hidden aria-label="Bulutcha bilan qo‘ng‘iroq">
+ <div class="td-dial-head">${cloudFace}<h2>Bulutcha</h2><span>TESTUZ · OVOZLI QO‘NG‘IROQ</span></div>
+ <div class="td-dial-timer" data-dial-time>00:00</div>
+ <div class="td-dial-status" data-dial-status role="status">Ulanmoqda…</div>
+ <div class="td-dial-words" data-dial-words aria-live="polite"></div>
+ <div class="td-dial-suggest" aria-label="Savol namunalari"><button type="button" data-dial-quick="Dars qachon?">Dars qachon?</button><button type="button" data-dial-quick="Qanday vazifalar bor?">Vazifalarim</button></div>
+ <form class="td-dial-form"><input maxlength="420" aria-label="Qo‘ng‘iroqdagi savol" placeholder="Kerak bo‘lsa yozing…"><button type="submit" aria-label="Savolni yuborish">${glyph('send')}</button></form>
+ <div class="td-dial-foot">
+  <button type="button" data-dial-volume aria-pressed="true"><i>${glyph('sound')}</i><span>Ovoz</span></button>
+  <button type="button" class="td-dial-end" data-dial-end><i>${dialPhone}</i><span>Yakunlash</span></button>
+  <button type="button" data-dial-mic aria-pressed="false"><i>${glyph('mic')}</i><span>Mikrofon</span></button>
+ </div>
+</section>`;
+const planMarkup=`<section class="td-plan" hidden aria-labelledby="td-plan-heading">
+ <header><button type="button" data-plan-back aria-label="Orqaga">‹</button><div><small>TESTUZ · SHAXSIY JADVAL</small><h2 id="td-plan-heading">Dars va vazifalar</h2></div></header>
+ <p>Yozuvlar shu qurilmada saqlanadi. Bulutcha qo‘ng‘iroqda dars va vazifalar haqida shular asosida aytadi. Vaqtlar Toshkent vaqti bilan.</p>
+ <form class="td-plan-form"><label>Fan yoki dars mavzusi <input name="title" maxlength="90" required placeholder="Masalan, Geografiya"></label>
+ <label>Dars vaqti <input name="lesson" type="datetime-local"></label>
+ <label>Vazifa <textarea name="task" maxlength="280" rows="2" placeholder="Masalan, azimut bo‘yicha 3 ta mashq"></textarea></label>
+ <label>Vazifa muddati <input name="due" type="datetime-local"></label>
+ <button type="submit">Saqlash</button><button type="button" data-plan-clear hidden>Yangi yozuv</button><div role="status" data-plan-status></div></form>
+ <div class="td-plan-list" aria-label="Saqlangan dars va vazifalar"></div>
+</section>`;
+
 function open() {
  if(openPanel?.open)return;
  const p=node('dialog','tzdars'); p.setAttribute('aria-labelledby','tzdars-title');
  p.innerHTML=`<div class="td-shell">
-  <header class="td-head"><div class="td-head-title"><button type="button" class="td-mascot-button" aria-label="Darsga taklifni eshitish">${cloudFace}</button><div><small>TESTUZ · O‘RGANISH MARKAZI</small><h1 id="tzdars-title">Dars yordamchisi</h1></div></div><button type="button" class="td-icon" data-close aria-label="Yopish">${glyph('close')}</button></header>
+  <header class="td-head"><div class="td-head-title"><button type="button" class="td-mascot-button" aria-label="Darsga taklifni eshitish">${cloudFace}</button><div><small>TESTUZ · O‘RGANISH MARKAZI</small><h1 id="tzdars-title">Dars yordamchisi</h1></div></div><div class="td-head-controls"><button type="button" class="td-icon" data-dial-open aria-label="Bulutchaga qo‘ng‘iroq qilish">${dialPhone}</button><button type="button" class="td-icon" data-close aria-label="Yopish">${glyph('close')}</button></div></header>
   <div class="td-settings"><label>Fan <select data-sub><option value="geo">Geografiya</option><option value="bio">Biologiya</option><option value="tar">Tarix</option><option value="mat">Matematika</option></select></label><button type="button" data-voice aria-pressed="false">🔈 Ovoz: o‘chiq</button><button type="button" data-lesson aria-pressed="false">⏱ Darsni boshlash</button></div>
   <div class="td-hero"><button type="button" class="td-orb" data-orb aria-label="Mikrofon: savol berish"><i></i><span>${glyph('mic')}</span></button><div class="td-status" data-status role="status">Savol yozing yoki aylanani bosing</div><div class="td-clock" data-clock hidden></div></div>
   <main class="td-log" aria-label="Suhbat" role="log" aria-live="polite"></main>
-  <div class="td-actions"><button type="button" data-quiz>Meni sinang</button><button type="button" data-example>Namunaviy savol</button></div>
+  <div class="td-actions"><button type="button" data-quiz>Meni sinang</button><button type="button" data-example>Namuna</button><button type="button" data-plan-open>Rejam</button></div>
   <form class="td-form"><input type="text" maxlength="420" required aria-label="Savolingiz" placeholder="Savolingizni yozing…"><button type="button" class="td-icon" data-mic aria-label="Mikrofon">${glyph('mic')}</button><button type="submit" class="td-icon td-send" aria-label="Yuborish">${glyph('send')}</button></form>
-  <details class="td-info"><summary>Ovoz va dars haqida</summary>Matnli savollar TestUz materiallaridan qurilmangizda izlanadi. Mikrofon faqat tugma bosilganda yoqiladi; brauzer nutqni tanish uchun internetdan foydalanishi mumkin. Ovozli javob OvozAI modeli bilan qurilmada yaratiladi (birinchi safar ovoz fayllari yuklanadi). Dars taymeri faqat shu oyna ochiq va ko‘rinib turganda ishlaydi.</details>
+  <details class="td-info"><summary>Ovoz va dars haqida</summary>Matnli savollar TestUz materiallaridan qurilmangizda izlanadi. Mikrofon savol tugmasini bosganda yoki ovozli qo‘ng‘iroqni ochganda ishlaydi; brauzer nutqni tanish uchun internetdan foydalanishi mumkin. Ovozli javob OvozAI modeli bilan qurilmada yaratiladi (birinchi safar ovoz fayllari yuklanadi). Dars taymeri faqat shu oyna ochiq va ko‘rinib turganda ishlaydi.</details>
+  ${dialMarkup}
+  ${planMarkup}
  </div>`;
  document.body.append(p); openPanel=p; p.dataset.tdMood=cloudMood(); p.showModal();
  const $=sel=>p.querySelector(sel), status=$('[data-status]'), log=$('.td-log'), input=$('input'), submit=$('[type=submit]'), mic=$('[data-mic]'), orb=$('[data-orb]'), sp=$('[data-voice]'), clock=$('[data-clock]'), study=$('[data-lesson]'), select=$('select');
  let voice=config('voice')==='1', ac=null, src=null, turn=0, stt=null, micUntil=null, pending=false, closed=false, used=null, quiz=null, checked=0, hits=0, lesson=0, elapsed=0, last=0, idle=0, checkTime=0;
  const active=()=>!closed&&p.open&&!document.hidden;
- const update=(state,t)=>{p.dataset.state=state;status.textContent=t;};
- const sayUser=()=>update('', 'Savol yozing yoki aylanani bosing');
+ const update=(state,t)=>{p.dataset.state=state;status.textContent=t;if(liveCall())dialStatus.textContent=t;};
+ const sayUser=()=>update('',liveCall()?'Navbat sizda.':'Savol yozing yoki aylanani bosing');
  const unlock=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac ||= new A();if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(_){}};
  const stopSound=()=>{turn++; if(src){try{src.stop()}catch(_){}src=null;}};
  const warm=()=>{if(voice)setupVoice().catch(()=>{})};
@@ -801,7 +864,7 @@ function open() {
      if(!data.length)continue;
      const b=ac.createBuffer(1,data.length,24000);b.copyToChannel(data,0);
      const item=ac.createBufferSource();item.buffer=b;item.connect(ac.destination);src=item;update('speaking','Yordamchi gapiryapti…');
-     await new Promise(r=>{item.onended=r; item.start();}); queued++;
+     await new Promise(r=>{item.onended=r; item.start();}); if(src===item)src=null; queued++;
    }
    if(queued)A();else if(valid())update('','Bu javob uchun ovoz tayyorlanmadi.');
   }catch(_){if(valid())update('','Ovoz yuklanmadi. Matn tayyor; 🔊 bilan qayta urinib ko‘ring.');}
@@ -814,10 +877,11 @@ function open() {
  }
  async function request(q,heard=false){
   if(!active()||pending)return;
-  q=q.trim().slice(0,420); if(!q)return; recordCloudVisit();
+  q=q.trim().slice(0,420); if(!q)return; if(liveCall())clearTimeout(rearm); recordCloudVisit();
   stopSound(); unlock(); idle=elapsed; input.value=''; bubble(q,'you'); const n=norm(q);
-  let r='', ref='';
-  if(quiz){
+  let r='', ref=''; const inCall=liveCall()?call:null; const planned=planAnswer(q);
+  if(planned){r=planned;ref='Shaxsiy reja';}
+  else if(quiz){
     const a=quiz; quiz=null; checked++;
     const x=words(q), y=words(a.t); const nums=norm(a.t).match(/\b\d+\b/g)||[]; const yn=norm(a.t);
     const ok=n===yn || (x.length>0 && x.length<=y.length+2 && x.every(v=>y.includes(v)) && y.filter(v=>x.includes(v)).length>=Math.max(1,Math.ceil(y.length*.7))&&nums.every(v=>norm(q).split(' ').includes(v)));
@@ -843,24 +907,27 @@ function open() {
       } finally {pending=false;submit.disabled=false;}
     }
   }
-  if(!active())return;
-  bubble(r,'ai',ref); sayUser(); if(heard||voice)speak(r,heard);
+  if(!active()||(inCall&&inCall!==call)||(!inCall&&p.dataset.view!=='chat'))return;
+  bubble(r,'ai',ref);sayUser();
+  if(inCall){dialWords.textContent='Siz: '+q+'\n\nBulutcha: '+r;if(inCall.speaker){inCall.audioPending=true;try{await speak(r,true);}finally{inCall.audioPending=false;}}if(liveCall()&&inCall===call)armNext(inCall);}
+  else if(heard||voice)speak(r,heard);
  }
  function micUi(on){for(const b of [orb,mic]){b.setAttribute('aria-pressed',String(on));}mic.innerHTML=glyph(on?'stop':'mic');}
  function endMic(abort=true){const obj=stt;stt=null;clearTimeout(micUntil);if(obj&&abort)try{obj.abort()}catch(_){}micUi(false);}
- async function startMic(){
+ async function startMic(fromDial=false){
+  const dc=fromDial===true?call:null;if(dc&&(!liveCall()||dc.muted))return;
   if(stt){try{stt.stop()}catch(_){endMic()}return;}
   if(pending||!active())return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){update('','Bu brauzer mikrofon orqali matn kiritishni qo‘llamaydi. Savolni yozing.');input.focus();return;}
-  stopSound();unlock();warm();
+  stopSound();unlock();if(!dc)warm();
   const sr=new SR(); stt=sr;sr.lang='uz-UZ';sr.interimResults=false;sr.continuous=false;sr.maxAlternatives=1;
   sr.onstart=()=>stt===sr&&update('listening','Tinglayapman… O‘zbekcha gapiring');
-  sr.onresult=e=>{if(stt!==sr||!active())return;const q=String(e.results?.[0]?.[0]?.transcript||'').trim();endMic(false);if(q)request(q,true);else update('','Gapni ajratib bo‘lmadi. Qayta urinib ko‘ring.');};
-  sr.onerror=e=>{if(stt!==sr)return;endMic(false);const er=e.error;
+  sr.onresult=e=>{if(stt!==sr||!active())return;const q=String(e.results?.[0]?.[0]?.transcript||'').trim();endMic(false);if(q)request(q,true);else{if(dc)dc.manual=true;update('','Gapni ajratib bo‘lmadi. Qayta urinib ko‘ring.');}};
+  sr.onerror=e=>{if(stt!==sr)return;endMic(false);if(dc)dc.manual=true;const er=e.error;
    update('', er==='not-allowed'?'Mikrofonga ruxsat berilmadi. Savolni yozishingiz mumkin.':er==='language-not-supported'?'Bu brauzer o‘zbekcha ovoz kiritishni qo‘llamaydi. Savolni yozing.':'Ovoz aniqlanmadi. Qayta bosing yoki savolni yozing.');};
-  sr.onend=()=>{if(stt===sr){endMic(false);update('','Mikrofon to‘xtadi. Yana bosishingiz yoki savol yozishingiz mumkin.');}};
-  try{micUi(true);update('listening','Mikrofon ochilmoqda…');sr.start();micUntil=setTimeout(()=>{if(stt===sr)try{sr.stop()}catch(_){endMic()}},16000);}catch(_){endMic();update('','Mikrofon ochilmadi. Savolni yozing.');}
+  sr.onend=()=>{if(stt===sr){endMic(false);if(dc)dc.manual=true;update('','Mikrofon to‘xtadi. Yana bosishingiz yoki savol yozishingiz mumkin.');}};
+  try{micUi(true);update('listening','Mikrofon ochilmoqda…');sr.start();micUntil=setTimeout(()=>{if(stt===sr)try{sr.stop()}catch(_){endMic()}},16000);}catch(_){endMic();if(dc)dc.manual=true;update('','Mikrofon ochilmadi. Savolni yozing.');}
  }
  function tick(){
    if(!lesson||!active()){last=0;return;}
@@ -876,17 +943,17 @@ function open() {
      const t='Yigirma daqiqalik dars tugadi. Biroz dam oling, keyin mavzuni takrorlang.';bubble(t);if(voice&&!stt)speak(t);
    }
  }
- const timer=setInterval(tick,1000);
- function hide(){if(document.hidden){endMic();stopSound();last=0;sayUser();}}
+ const timer=setInterval(()=>{if(liveCall())dialTick();else tick();},1000);
+ function hide(){if(document.hidden){endCall(false);endMic();stopSound();last=0;sayUser();}}
  document.addEventListener('visibilitychange',hide);
- const dismiss=()=>{if(closed)return;closed=true;clearInterval(timer);endMic();stopSound();document.removeEventListener('visibilitychange',hide);removeEventListener('pagehide',dismiss);ac?.close().catch(()=>{});p.remove();openPanel=null;};
+ const dismiss=()=>{if(closed)return;closed=true;clearInterval(timer);endCall(false);endMic();stopSound();document.removeEventListener('visibilitychange',hide);removeEventListener('pagehide',dismiss);ac?.close().catch(()=>{});p.remove();openPanel=null;};
  addEventListener('pagehide',dismiss);p.addEventListener('close',dismiss);
  $('.td-mascot-button').onclick=()=>{if(active()&&!pending&&!stt){const t=studyInvites[0]+' Savolingizni yozing yoki aylanani bosing.';speak(t,true);}};
  $('[data-close]').onclick=()=>{p.close();dismiss()};
  sp.onclick=()=>{voice=!voice;config('voice',voice?'1':'0');stateVoice();if(voice){unlock();warm();}else{stopSound();sayUser();}};
  study.onclick=()=>{if(lesson){tick();lesson=0;last=0;study.setAttribute('aria-pressed','false');study.textContent='⏱ Darsni boshlash';bubble('Dars yakunlandi. Mashqlar: '+checked+' ta, to‘g‘ri: '+hits+' ta.');return;}
    recordCloudVisit();lesson=1;elapsed=idle=checkTime=checked=hits=0;last=Date.now();clock.hidden=false;study.setAttribute('aria-pressed','true');study.textContent='⏹ Darsni yakunlash';tick();const t='Dars boshlandi. Birga o‘rganamiz! Savol bering yoki «Meni sinang»ni bosing.';bubble(t);if(voice&&!pending&&!stt)speak(t);};
- $('form').onsubmit=e=>{e.preventDefault();endMic();request(input.value)};
+ $('.td-form').onsubmit=e=>{e.preventDefault();endMic();request(input.value)};
  const examples={geo:'Azimut nima?',bio:'Fotosintez nima?',tar:'Amir Temur qachon tug‘ilgan?',mat:'80 ning 25 foizi qancha?'};
  $('[data-example]').onclick=()=>{input.value=examples[select.value];input.focus()};
  $('[data-quiz]').onclick=async ()=>{
@@ -899,6 +966,89 @@ function open() {
   pending=false;submit.disabled=false;if(!active())return;sayUser();
   const t=quiz?'Mashq: '+quiz.q:'Bu fandan hozircha mashq topilmadi.';bubble(t);if(voice)speak(t);
  };
+ const dial=$('.td-dial'), plan=$('.td-plan'), dialStatus=$('[data-dial-status]'), dialWords=$('[data-dial-words]'), dialMic=$('[data-dial-mic]'), dialSpeaker=$('[data-dial-volume]');
+ let call=null,rearm=0,editPlan='';
+ function liveCall(){return !!call&&active()&&p.dataset.view==='dial';}
+ function showMode(v){
+   p.dataset.view=v;dial.hidden=v!=='dial';plan.hidden=v!=='plan';
+   for(const n of p.querySelectorAll('.td-shell > :not(.td-dial):not(.td-plan)'))n.inert=v!=='chat';
+ }
+ function dialTick(){if(!call)return;const s=Math.floor((Date.now()-call.start)/1000);$('[data-dial-time]').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+ function dialButtons(){
+   if(!call)return;dialMic.disabled=!call.recognizer;dialMic.setAttribute('aria-pressed',String(call.muted));dialMic.querySelector('span').textContent=call.muted?'Mikrofon o‘chiq':'Mikrofon';dialMic.querySelector('i').innerHTML=glyph(call.muted?'stop':'mic');
+   dialSpeaker.setAttribute('aria-pressed',String(call.speaker));dialSpeaker.querySelector('span').textContent=call.speaker?'Ovoz':'Ovoz o‘chiq';
+ }
+ function armNext(c){
+   clearTimeout(rearm);
+   if(!liveCall()||call!==c||c.muted||c.manual||!c.recognizer)return;
+   rearm=setTimeout(()=>{if(liveCall()&&call===c&&!c.muted&&!c.manual&&!stt&&!pending)startMic(true);},475);
+ }
+ function endCall(show=true){
+  if(!call)return;
+  const t=$('[data-dial-time]').textContent;call=null;clearTimeout(rearm);endMic();stopSound();showMode('chat');
+  if(show){sayUser();bubble('Qo‘ng‘iroq yakunlandi · '+t,'system');$('[data-dial-open]').focus();}
+ }
+ function openCall(){
+  if(!active()||pending||liveCall())return;
+  endMic();stopSound();quiz=null;showMode('dial');
+  call={start:Date.now(),muted:false,speaker:true,manual:false,recognizer:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
+  unlock();setupVoice().catch(()=>{});dialWords.textContent='Dars vaqti, vazifa yoki o‘rganayotgan mavzuyingiz haqida so‘rang.';
+  $('.td-dial-form input').value='';dialTick();dialButtons();$('[data-dial-end]').focus();
+  update('', 'Bulutcha bilan ulanasiz…');
+  if(call.recognizer)startMic(true);else{dialMic.disabled=true;update('', 'Bu brauzerda ovozli savol ishlamaydi. Savolni yozing.');}
+ }
+ function renderPlan(){
+  const list=$('.td-plan-list');list.replaceChildren();
+  const a=planRead();
+  if(!a.length){list.append(node('p','td-plan-empty','Hozircha dars yoki vazifa yozilmagan.'));return;}
+  for(const e of a){
+   const row=node('article','td-plan-entry');row.append(node('strong','',e.title));
+   if(e.lesson)row.append(node('small','','Dars: '+planWhen(e.lesson)));
+   if(e.task)row.append(node('p','',(e.done?'✅ ':'')+e.task));
+   if(e.due)row.append(node('small','','Muddat: '+planWhen(e.due)));
+   const ctrl=node('div','td-plan-ctrl');
+   const edit=node('button','','Tahrirlash');edit.type='button';ctrl.append(edit);
+   edit.onclick=()=>{editPlan=e.id;let form=$('.td-plan-form');for(const k of ['title','lesson','task','due'])form.elements.namedItem(k).value=e[k]||'';$('[data-plan-clear]').hidden=false;form.elements.title.focus();};
+   if(e.task){const done=node('button','',e.done?'Qayta ochish':'Bajarildi');done.type='button';ctrl.append(done);done.onclick=()=>{planWrite(planRead().map(x=>x.id===e.id?{...x,done:!x.done}:x));renderPlan();};}
+   const del=node('button','','O‘chirish');del.type='button';ctrl.append(del);del.onclick=()=>{const rest=planRead().filter(x=>x.id!==e.id);planWrite(rest);if(editPlan===e.id)clearPlan();renderPlan();$('[data-plan-status]').textContent='Yozuv o‘chirildi.';};
+   row.append(ctrl);list.append(row);
+  }
+ }
+ function clearPlan(){editPlan='';$('.td-plan-form').reset();$('[data-plan-clear]').hidden=true;$('[data-plan-status]').textContent='';}
+ $('[data-dial-open]').onclick=openCall;
+ $('[data-dial-end]').onclick=()=>endCall(true);
+ dialMic.onclick=()=>{
+  if(!liveCall())return;
+  if(call.manual||(!stt&&!call.muted&&call.recognizer&&!pending&&p.dataset.state!=='speaking')){
+   call.manual=false;call.muted=false;dialButtons();startMic(true);return;
+  }
+  call.muted=!call.muted;dialButtons();
+  if(call.muted){clearTimeout(rearm);endMic();update('', 'Mikrofon o‘chiq. Savolni yozishingiz mumkin.');}
+  else if(!pending&&p.dataset.state!=='speaking')startMic(true);
+ };
+ dialSpeaker.onclick=()=>{
+  if(!liveCall())return;
+  call.speaker=!call.speaker;dialButtons();
+  if(!call.speaker&&call.audioPending){stopSound();update('', 'Javob matnda ko‘rinadi.');armNext(call);}
+  else if(call.speaker)unlock();
+ };
+ $('.td-dial-form').onsubmit=e=>{e.preventDefault();if(!liveCall()||pending)return;const el=e.currentTarget.querySelector('input');if(!el.value.trim())return;endMic();const q=el.value;el.value='';request(q,false);};
+ for(const b of dial.querySelectorAll('[data-dial-quick]'))b.onclick=()=>{if(liveCall()&&!pending){endMic();request(b.dataset.dialQuick,false);}};
+ $('[data-plan-open]').onclick=()=>{if(!active()||pending)return;endMic();stopSound();clearPlan();renderPlan();showMode('plan');$('[data-plan-back]').focus();};
+ $('[data-plan-back]').onclick=()=>{showMode('chat');sayUser();$('[data-plan-open]').focus();};
+ $('[data-plan-clear]').onclick=clearPlan;
+ $('.td-plan-form').onsubmit=e=>{
+  e.preventDefault();
+  const d=new FormData(e.currentTarget),title=planTrim(d.get('title'),90),task=planTrim(d.get('task'),280),lessonAt=planDate(d.get('lesson')),due=task?planDate(d.get('due')):'';
+  if(!title||(!task&&!lessonAt)){$('[data-plan-status]').textContent='Dars vaqtini yoki vazifani kiriting.';return;}
+  const prev=planRead(), old=prev.find(x=>x.id===editPlan);
+  if(!old&&prev.length>=24){$('[data-plan-status]').textContent='24 ta yozuv saqlangan. Yangi yozuv uchun bitganlaridan birini o‘chiring.';return;}
+  const next={id:old?.id||(typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36)),title,task,lesson:lessonAt,due,done:old?.task===task&&!!old?.done};
+  planWrite(old?prev.map(x=>x.id===editPlan?next:x):[...prev,next]);clearPlan();renderPlan();$('[data-plan-status]').textContent='Saqlandi.';
+ };
+ p.addEventListener('cancel',e=>{if(call){e.preventDefault();endCall(true);}else if(p.dataset.view==='plan'){e.preventDefault();$('[data-plan-back]').click();}});
+ showMode('chat');
+
  orb.onclick=()=>stt?startMic():src?(stopSound(),sayUser()):startMic();mic.onclick=startMic;
  stateVoice(); subject('geo'); warm(); bubble('Salom! TestUz darslariga yordam beraman. Savolingizni yozing yoki dumaloq mikrofonni bosing.');
 }
@@ -989,6 +1139,47 @@ styling.textContent+=`
 .td-bell-card .td-bell-opt{margin:4px 5px 2px;padding:7px 10px;min-height:38px;border-radius:9px;border:1px solid #d9b9ff78;background:#493173;color:white;font-size:11px;font-weight:700;cursor:pointer}
 :is(.tzdars,#testuz-dars-link,.td-bell-card) .td-cloud .td-cloud-mouth{stroke:#27223e!important;fill:none!important}
 :is(.tzdars,#testuz-dars-link,.td-bell-card) .td-cloud .td-cloud-eyebrows{stroke:#514763!important;fill:none!important}
+
+`;
+styling.textContent+=`
+.tzdars .td-head-controls{display:flex;align-items:center;gap:5px}
+.tzdars [data-dial-open]{background:#4a2d78;color:#f4deff}
+.tzdars [data-dial-open] svg path,.tzdars .td-dial-end svg path{fill:currentColor!important;stroke:none!important}
+.tzdars .td-dial[hidden],.tzdars .td-plan[hidden],.tzdars[data-view="dial"] .td-shell>:not(.td-dial),.tzdars[data-view="plan"] .td-shell>:not(.td-plan){display:none!important}
+.tzdars[data-view="dial"] .td-shell,.tzdars[data-view="plan"] .td-shell{padding:0!important;gap:0}
+.tzdars .td-dial{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:max(15px,env(safe-area-inset-top)) 18px max(15px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 30% -15%,#a8e1eb80 0,transparent 52%),radial-gradient(ellipse at 110% 49%,#073368bd 0,transparent 65%),linear-gradient(163deg,#156e97,#095785 38%,#093c69 71%,#0b274c);overflow:auto;color:#f9fbff}
+.td-dial-head{margin-top:clamp(5px,3dvh,28px)}
+.tzdars .td-dial-head .td-cloud{width:clamp(58px,12dvh,104px)!important;height:clamp(58px,12dvh,104px)!important;filter:drop-shadow(0 2px 12px #80d9ff98)}
+.tzdars .td-dial-head h2{margin:0;color:#fff;font-size:23px}.td-dial-head>span:last-child{font-size:9px;font-weight:800;letter-spacing:.15em;color:#c9f1ff}
+.td-dial-timer{font-size:29px;font-variant-numeric:tabular-nums;font-weight:550;margin-top:6px;color:#fff}
+.td-dial-status{font-size:12px;color:#e5f7ff;min-height:16px}
+.td-dial-words{min-height:42px;max-height:33vh;min-width:0;width:min(100%,420px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font-size:14px;background:#062d4a55;border:1px solid #a6e2ff3f;border-radius:15px;padding:9px 11px;text-align:left;margin-top:9px}
+.td-dial-suggest{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tzdars .td-dial-suggest button{background:#ffffff23;padding:0 9px;min-height:33px;color:#fff}
+.td-dial-form{display:flex;width:min(420px,100%);gap:6px;margin:auto 0 0;align-items:center}
+.tzdars .td-dial-form input{background:#063454bd;border-color:#bbedff68}.tzdars .td-dial-form button{min-width:43px;min-height:43px;background:#d9f4ff;color:#083e61;display:grid;place-items:center}
+.td-dial-foot{display:flex;align-items:flex-start;justify-content:space-evenly;gap:5px;width:min(100%,430px);margin-top:8px}
+.tzdars .td-dial-foot button{background:none;border:0;min-width:75px;flex:1;display:grid;gap:4px;justify-items:center;font-size:11px;color:#fff}
+.tzdars .td-dial-foot button i{width:clamp(46px,8.5dvh,66px);height:clamp(46px,8.5dvh,66px);display:grid;place-items:center;border-radius:50%;background:#2d729f;color:#fff}
+.tzdars .td-dial-foot [data-dial-volume][aria-pressed=true] i{background:#f0fbff;color:#103956}
+.tzdars .td-dial-foot [data-dial-mic][aria-pressed=true] i{background:#f0fbff;color:#103956}
+.tzdars .td-dial-foot .td-dial-end i{background:#dd3b49;color:white}.tzdars .td-dial-end i svg{transform:rotate(135deg)}
+.tzdars .td-plan{height:100%;overflow:auto;padding:14px;color:#faf2ff;}
+.tzdars .td-plan header{display:flex;align-items:center;gap:10px}.tzdars .td-plan h2{margin:0;font-size:22px;color:#fff}.tzdars .td-plan header small{font-size:10px;color:#dfcdf8}
+.tzdars .td-plan header button{width:42px;font-size:24px}.td-plan>p{font-size:12px;line-height:1.45;color:#e8daf8}
+.td-plan-form{display:grid;grid-template-columns:1fr 1fr;gap:7px 8px}
+.tzdars .td-plan label{font-size:11px;font-weight:750;color:#f7eeff;display:grid;min-width:0;gap:3px}
+.td-plan-form label:first-child,.td-plan-form label:nth-child(3),.td-plan-form [data-plan-status]{grid-column:1/-1}
+.tzdars .td-plan input[type=datetime-local]{font-size:12px;color-scheme:dark;padding-right:3px}
+.tzdars .td-plan textarea{background:#261440;color:#fff;border:1px solid #b298e779;border-radius:12px;padding:9px;font:inherit;font-size:15px;resize:vertical;min-width:0}
+.tzdars .td-plan-form [type=submit]{background:#9c6bf5;color:#150a30}
+.td-plan-form [data-plan-status]{color:#e7cfff;font-size:11px;min-height:14px}
+.td-plan-list{display:grid;gap:8px;margin-top:5px}
+.td-plan-entry{border:1px solid #b893f262;border-radius:13px;background:#2d174c;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.td-plan-entry small{display:block;font-size:11px;color:#e9d6ff}.td-plan-entry p{color:#fff;margin:3px 0}
+.td-plan-ctrl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.tzdars .td-plan-ctrl button{min-height:31px;padding:0 6px;font-size:10px}
+.tzdars .td-msg.system{background:transparent;color:#d7c5ee;align-self:center;text-align:center;border-style:dashed}
+@media(max-width:355px){.tzdars .td-head h1{font-size:17px}.tzdars .td-head-controls .td-icon{width:36px;height:36px;min-height:36px}.td-dial-words{font-size:13px}}
 
 `;
 document.head.append(styling);
