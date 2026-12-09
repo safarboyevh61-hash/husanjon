@@ -3767,7 +3767,7 @@ async function kxTgDavom(){window.__tzEntryVoiceQuiet?.();
   const a={uid:TG,usul:'tg',ism:kxTgNom(),t:Date.now()};LS.set('tz_acc',JSON.stringify(a));const chiq=kxSS('kx_chiq');kxSSs('kx_chiq',null);LS.set('tz_onb','1');
   if(chiq||LS.get('tz_bak_'+TG)){kxTikla(TG);kxQayta()}else kxOnbYop()}
 // 🚪 chiqish: shu akkauntning ma'lumotlari telefonda zaxiraga olinadi (qayta kirsa tiklanadi), ilova mehmon holatiga qaytadi
-const KX_QOL=/^(tz_api|tz_til|tz_tema|tz_rejim|tz_onb|tz_vseen|tz_vchk|tz_vtry|tz_key|tz_narx|tz_bak_.+|geo5_used|geo5_used2)$/;
+const KX_QOL=/^(tz_api|tz_til|tz_tema|tz_rejim|tz_onb|tz_welcome_done94|tz_vseen|tz_vchk|tz_vtry|tz_key|tz_narx|tz_bak_.+|geo5_used|geo5_used2)$/;
 function kxChiq(){const uid=UID,bak={},ks=[];try{for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i))}catch(e){}
   ks.forEach(k=>{if(!/^(tz_|geo5_)/.test(k)||KX_QOL.test(k))return;if(!/^(tz_acc|tz_ss|tz_tg|tz_uid)$/.test(k))bak[k]=LS.get(k);LS.set(k,null)});
   try{LS.set('tz_bak_'+uid,JSON.stringify({t:Date.now(),d:bak}));const B=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tz_bak_/.test(k))B.push(k)}
@@ -6169,7 +6169,8 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
 </style>`);
 /* TestUz: full introduction from the original TestUz aisjtts voice. Spoken brand: “Test uz”. */
 (function(){
-  const voiceKey='tz_open_voice_89';
+  const voiceKey='tz_open_voice_89', welcomeKey='tz_welcome_done94';
+  const rememberWelcome=()=>{try{localStorage.setItem(welcomeKey,'1')}catch(_){}};
   let splashGate=null, stopIntro=()=>{}, pickKey='', sectionVoice=null, activeHelper=null;
   const helperNames={uz:'AI yordamchi',kaa:'AI járdemshi',ru:'ИИ-помощник',en:'AI assistant'};
   const replayNames={uz:'AI yo‘riqnomasini eshitish',kaa:'AI járdemshisin tıńlaw',ru:'Послушать ИИ-помощника',en:'Listen to the AI assistant'};
@@ -6264,7 +6265,7 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
   }catch(_){}
   let heard=false, skip=false, registered=false;
   try{heard=sessionStorage.getItem(voiceKey)==='1';
-    skip=sessionStorage.getItem('tz_bsh')==='1'||sessionStorage.getItem('tz_sp')==='test';
+    skip=sessionStorage.getItem('tz_bsh')==='1'||sessionStorage.getItem('tz_sp')==='test'||localStorage.getItem(welcomeKey)==='1';
     const l=localStorage,a=JSON.parse(l.getItem('tz_acc')||'null');
     registered=!!((a&&a.uid)||l.getItem('geo5_prof')||l.getItem('geo5_owner')||l.getItem('tzq_pin')||l.getItem('tz_onb'));
   }catch(_){}
@@ -6292,6 +6293,7 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
       started=true;
       window.__tzIntroVoiceActive=true;
       try{sessionStorage.setItem(voiceKey,'1')}catch(_){}
+      rememberWelcome();
       document.removeEventListener('click',gesture,true);
       if(splash&&splash.isConnected){splash.classList.add('gap');requestAnimationFrame(animate);}
       if(typeof MutationObserver==='function'){
@@ -6308,7 +6310,7 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
     if(!heard)play(); // Telegram/Chrome may require the real first click above.
     return stop;
   }
-  if(registered||skip||typeof INIT!=='undefined'&&INIT||/[?&](nosplash|t)=/.test(location.search)){if(!syncStage())stopIntro=salute(null)||stopIntro;return;}
+  if(registered||skip||typeof INIT!=='undefined'&&INIT||/[?&](nosplash|t)=/.test(location.search)){syncStage();return;}
   const d=document.createElement('div');d.id='tzBsh';
   d.innerHTML='<div class="bs-w"><img alt="TestUz — Bilim kelajak taliti" src="data:image/webp;base64,'+MS_TIL.bosh+'"><i class="bs-nur"></i>'+
     '<div class="bs-ai"><div class="bs-rb"><i class="bs-gl"></i><img alt="AI" src="data:image/webp;base64,'+MS_PIN.robot+'"><i class="bs-k l"></i><i class="bs-k r"></i><svg class="bs-ms" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="bsMg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".55" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bsMp"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="52" cy="37.6" rx="8.6" ry="3.9" fill="#000830" filter="url(#bsMp)"/><path id="bsMo" d="" fill="#020617" stroke="#5ff2ff" stroke-width=".95" stroke-linejoin="round" filter="url(#bsMg)"/><path id="bsMt" d="" fill="#ff6fae" opacity=".0"/></svg></div></div>'+
@@ -6328,6 +6330,7 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
   splashGate=d;stopIntro=salute(d,animate)||stopIntro;
   d.querySelector('.bs-go').addEventListener('click',()=>{
     stopIntro(true);
+    rememberWelcome();
     try{sessionStorage.setItem('tz_bsh','1')}catch(_){}
     d.classList.add('chiq');
     syncStage();
