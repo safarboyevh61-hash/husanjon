@@ -3665,21 +3665,32 @@ function kxTgOyna(){if(INIT&&/^tg\d/.test(TG)){kxTgDavom();return}if(!kxOnlaynmi
   const sh=kxSh(`<a class="kx-help" href="https://t.me/${KXA}" target="_blank" rel="noopener">${kxI('help')} ${kt('yordam')}</a><div class="kx-hd2"><span class="kx-ic kxi-tg kxi-big">${kxI('send')}</span></div><h3>${kt('tg_t')}</h3><p class="kx-mut">${kt('tg_s')}</p>
     <div class="kx-ben"><div class="kxb-g">${kxI('cloud')}<span>${kt('b1')}</span></div><div class="kxb-b">${kxI('swords')}<span>${kt('b2')}</span></div><div class="kxb-y">${kxI('sync')}<span>${kt('b3')}</span></div></div>
     <button class="kx-btn kxt" id="kxTgGo">${kxI('send')} ${kt('k_tg')}</button>`);
-  sh.o.querySelector('#kxTgGo').onclick=()=>{const k=kxRnd(24);kxTgOch(`https://t.me/${KXB}?start=kir_${k}`);kxKut(sh,k,'tg')}}
-function kxKut(sh,k,usul){const lnk=`https://t.me/${KXB}?start=${usul==='tel'?'tel':'kir'}_${k}`;
+  sh.o.querySelector('#kxTgGo').onclick=()=>{const k=kxRnd(24);kxKut(sh,k,'tg');kxTgOch(`https://t.me/${KXB}?start=kir_${k}`)}}
+const kxPendingKey95='tz_apk_pending95',kxPendingMs95=15*60000;
+function kxPendingGet95(){
+  try{const p=JSON.parse(LS.get(kxPendingKey95)||'null'),now=Date.now();
+    if(p&&/^[a-z0-9]{24}$/.test(p.k)&&['tg','tel'].includes(p.u)&&Number.isFinite(p.t)&&p.t<=now&&now-p.t<kxPendingMs95)return p;
+  }catch(_){}
+  LS.set(kxPendingKey95,null);return null;
+}
+function kxPendingClear95(k){if(!k||kxPendingGet95()?.k===k)LS.set(kxPendingKey95,null)}
+function kxKut(sh,k,usul,resumed){const existing=kxPendingGet95(),t0=existing?.k===k?existing.t:Date.now();
+  LS.set(kxPendingKey95,JSON.stringify({k,u:usul,t:t0}));
+  const lnk=`https://t.me/${KXB}?start=${usul==='tel'?'tel':'kir'}_${k}`;
   sh.set(`<div class="kx-hd2"><span class="kx-ic kxi-tg kxi-big kx-pulse">${kxI(usul==='tel'?'phone':'send')}</span></div><h3>${kt('kut_t')}</h3><p class="kx-mut">${kt(usul==='tel'?'kut_tel':'kut_s')}</p><div class="kx-spin"><i></i><i></i><i></i></div><div class="kx-err" id="kxE"></div>
     <button class="kx-btn kxh" id="kxReo">${kxI('send')} ${kt('qayta_och')}</button><button class="kx-lnk" data-kx-x>${kt('bekor')}</button>`);
   sh.o.querySelector('#kxReo').onclick=()=>kxTgOch(lnk);
-  const t0=Date.now();let bz=false,dead=false;
+  let bz=false,dead=false;
   const stop=()=>{dead=true;clearInterval(iv);document.removeEventListener('visibilitychange',vis);removeEventListener('focus',vis)};
-  const tik=async()=>{if(dead)return;if(!document.body.contains(sh.o)||Date.now()-t0>15*60000){stop();return}if(bz||document.hidden)return;bz=true;
+  const close=sh.close.bind(sh);sh.close=()=>{stop();kxPendingClear95(k);close()};
+  const tik=async()=>{if(dead)return;if(!document.body.contains(sh.o)||Date.now()-t0>kxPendingMs95||kxPendingGet95()?.k!==k){stop();kxPendingClear95(k);return}if(bz||document.hidden)return;bz=true;
     const r=await call('kirish',{d:'tg',k,old:/^w/.test(UID)?UID:''},15000);bz=false;if(dead)return;
-    if(r&&r.ok&&r.uid){stop();if(usul==='tg')kxKirdi(r);else kxTayyor(sh,r)}else if(r&&r.ok===false&&r.err&&r.err!=='net'){const e=sh.o.querySelector('#kxE');if(e)e.textContent=r.err}};
+    if(r&&r.ok&&r.uid){stop();kxPendingClear95(k);if(usul==='tg'||resumed)kxKirdi(r);else kxTayyor(sh,r)}else if(r&&r.ok===false&&r.err&&r.err!=='net'){const e=sh.o.querySelector('#kxE');if(e)e.textContent=r.err}};
   const iv=setInterval(tik,1800),vis=()=>{if(!document.hidden)tik()};document.addEventListener('visibilitychange',vis);addEventListener('focus',vis);vis()}
 function kxTelOyna(){if(!kxOnlaynmi())return;
   const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-gr kxi-big">${kxI('phone')}</span></div><h3>${kt('tel_t')}</h3><p class="kx-mut">${kt('tel_s')}</p>
     <div class="kx-two"><button class="kx-btn kxt" id="kxTT">${kxI('send')} ${kt('tel_tg')}</button><button class="kx-btn kxg" id="kxTS">${kxI('sms')} ${kt('tel_sms')}</button></div><p class="kx-mut kx-msm">${kt('tel_tg_s')}</p>`);
-  sh.o.querySelector('#kxTT').onclick=()=>{const k=kxRnd(24);kxTgOch(`https://t.me/${KXB}?start=tel_${k}`);kxKut(sh,k,'tel')};
+  sh.o.querySelector('#kxTT').onclick=()=>{const k=kxRnd(24);kxKut(sh,k,'tel');kxTgOch(`https://t.me/${KXB}?start=tel_${k}`)};
   sh.o.querySelector('#kxTS').onclick=()=>kxKirit(sh,'sms')}
 function kxEmOyna(){if(!kxOnlaynmi())return;const sh=kxSh('');kxKirit(sh,'em')}
 const kxTelF=d=>{d=d.slice(0,9);return[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).reduce((s,x,i)=>s+(i===0?x:i===1?' '+x:'-'+x),'')};
@@ -3720,13 +3731,13 @@ function kxTayyor(sh,r){sh.o.classList.add('kx-lock');try{navigator.vibrate&&nav
   sh.set(`<div class="kx-hd2"><span class="kx-ic kxi-gr kxi-big kx-pop">${kxI('check')}</span></div><h3>${kt(r.usul==='email'?'ok_em':r.usul==='tg'?'ok_tg':'ok_tel')}</h3><p class="kx-mut">${r.ism?'<b>'+esc(r.ism)+'</b> — ':''}${kt('ok_s')}</p><button class="kx-btn kxg" id="kxFin">${kt('davom')}</button>`);
   sh.o.querySelector('#kxFin').onclick=()=>kxKirdi(r)}
 // akkauntga kirildi: ID, profil va shu telefondagi zaxira tiklanadi → ilova qayta ochiladi
-function kxKirdi(r){LS.set('tz_acc',JSON.stringify({uid:r.uid,usul:r.usul,ism:r.ism||'',tel:r.tel||'',em:r.em||'',t:Date.now()}));
+function kxKirdi(r){kxPendingClear95();LS.set('tz_acc',JSON.stringify({uid:r.uid,usul:r.usul,ism:r.ism||'',tel:r.tel||'',em:r.em||'',t:Date.now()}));
   LS.set('tz_ss',r.ss||null);LS.set('tz_tg',/^tg\d/.test(r.uid)?r.uid:null);LS.set('tz_uid',r.uid);kxSSs('kx_chiq',null);
   kxTikla(r.uid);
   if(r.prof&&r.prof.ln&&r.prof.fn){const p={ln:r.prof.ln,fn:r.prof.fn,pt:r.prof.pt||'',vl:r.prof.vl||'',ds:r.prof.ds||''};LS.set('geo5_prof',JSON.stringify(p));LS.set('geo5_owner',kxN(p.ln)+'|'+kxN(p.fn)+'|'+kxN(p.pt));LS.set('tz_regd',r.uid+'|'+[p.ln,p.fn,p.pt].filter(Boolean).join(' '))}
   else if(r.ism)kxSSs('kx_ism',r.ism);
   LS.set('tz_onb','1');kxSSs('kx_xush',r.ism||'1');kxQayta()}
-function kxQayta(){try{const u=new URL(location.href);u.searchParams.delete('kir');if(u.href!==location.href){location.replace(u.href);return}}catch(e){}location.reload()}
+function kxQayta(){try{const u=new URL(location.href);u.searchParams.delete('kir');if(u.searchParams.get('from')==='telegram')u.searchParams.delete('from');if(u.href!==location.href){location.replace(u.href);return}}catch(e){}location.reload()}
 // The bot verifies the user's own Telegram contact; the browser never accepts typed numbers as proof.
 let kxPhoneState93='',kxPhoneWait93=null,kxPhonePanel93=null;
 function kxPhoneCheck93(force){
@@ -3768,7 +3779,7 @@ async function kxTgDavom(){window.__tzEntryVoiceQuiet?.();
   if(chiq||LS.get('tz_bak_'+TG)){kxTikla(TG);kxQayta()}else kxOnbYop()}
 // 🚪 chiqish: shu akkauntning ma'lumotlari telefonda zaxiraga olinadi (qayta kirsa tiklanadi), ilova mehmon holatiga qaytadi
 const KX_QOL=/^(tz_api|tz_til|tz_tema|tz_rejim|tz_onb|tz_welcome_done94|tz_vseen|tz_vchk|tz_vtry|tz_key|tz_narx|tz_bak_.+|geo5_used|geo5_used2)$/;
-function kxChiq(){const uid=UID,bak={},ks=[];try{for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i))}catch(e){}
+function kxChiq(){kxPendingClear95();const uid=UID,bak={},ks=[];try{for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i))}catch(e){}
   ks.forEach(k=>{if(!/^(tz_|geo5_)/.test(k)||KX_QOL.test(k))return;if(!/^(tz_acc|tz_ss|tz_tg|tz_uid)$/.test(k))bak[k]=LS.get(k);LS.set(k,null)});
   try{LS.set('tz_bak_'+uid,JSON.stringify({t:Date.now(),d:bak}));const B=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tz_bak_/.test(k))B.push(k)}
     if(B.length>3)B.map(k=>[k,(JSON.parse(LS.get(k)||'{}').t||0)]).sort((a,b)=>a[1]-b[1]).slice(0,B.length-3).forEach(x=>LS.set(x[0],null))}catch(e){}
@@ -3801,7 +3812,9 @@ function kxOnb(bosh){if($('kxOnb'))return;const o=document.createElement('div');
   let x0=null;o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});o.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)<60||st!==0||d>0)return;const g=o.querySelector('[data-go="1"]');if(g)g.click()},{passive:true});
   draw()}
 function kxOnbYop(){window.__tzEntryVoiceQuiet?.();if(KXL!==KXL0){kxQayta();return}const o=$('kxOnb');if(!o)return;o.classList.add('kx-out');document.documentElement.classList.remove('kx-onb-on');setTimeout(()=>o.remove(),350);try{navPaint()}catch(e){}}
-(()=>{const on=LS.get('tz_onb');if(Q.get('kir')){LS.set('tz_onb','1');return}
+(()=>{const on=LS.get('tz_onb');
+  if(!INIT&&kxPendingGet95()){const p=kxPendingGet95();if(p){const sh=kxSh('');kxKut(sh,p.k,p.u,true);return;}}
+  if(Q.get('kir')){if(INIT||SS||kxAcc()){LS.set('tz_onb','1');return}if(Q.get('from')==='telegram'){kxOnb(3);return}LS.set('tz_onb','1');return}
   if(on==='1'||(navigator.webdriver&&!Q.get('onb'))||Q.get('view')||Q.get('aud')||Q.get('sert')){document.documentElement.classList.remove('kx-onb-on');return}
   // Telegram ichida tili tanlangan bo'lsa — hech narsa so'ralmaydi, Telegram akkaunti bilan darhol kiradi
   if(on!=='kir'&&INIT&&/^tg\d/.test(TG)&&LS.get('tz_tilb')){LS.set('tz_onb','1');try{if(!kxAcc())LS.set('tz_acc',JSON.stringify({uid:TG,usul:'tg',ism:kxTgNom(),t:Date.now()}))}catch(e){}document.documentElement.classList.remove('kx-onb-on');return}
