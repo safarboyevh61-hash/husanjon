@@ -3724,7 +3724,7 @@ function kxKod(sh,tur,v){const sms=tur==='sms',ko=sms?'+'+v.slice(0,3)+' '+v.sli
   let n=60;const tk=()=>{if(!document.body.contains(o)){clearInterval(ti);return}n--;R.disabled=n>0;R.textContent=n>0?kt('qayta_n',{n}):kt('qayta_yub');if(n<=0)clearInterval(ti)};R.textContent=kt('qayta_n',{n});const ti=setInterval(tk,1000);
   R.onclick=async()=>{R.disabled=true;const r=await call('kirish',{d:sms?'sms':'em',v},25000);if(r&&r.ok){n=60;clearInterval(ti);R.textContent=kt('qayta_n',{n});kxKod(sh,tur,v)}else{R.disabled=false;E.textContent=r&&r.err&&r.err!=='net'?r.err:'⚠️ Internet aloqasini tekshiring'}};
   let bz=false;B.onclick=async()=>{if(bz||!tek())return;bz=true;B.disabled=true;B.innerHTML='<span class="kx-dot"></span>';
-    const r=await call('kirish',{d:sms?'sms2':'em2',v,c:kod(),old:/^w/.test(UID)?UID:''},55000);bz=false;
+    const r=await call('kirish',sms?{d:'sms2',v,c:kod(),old:/^w/.test(UID)?UID:''}:{d:'em2',v,otp:kod(),old:/^w/.test(UID)?UID:''},55000);bz=false;
     if(!sms&&(!o.classList.contains('kx-vis')||o.querySelector('#kxOk')!==B)){clearInterval(ti);return}
     if(r&&r.ok&&r.uid){clearInterval(ti);kxTayyor(sh,r);return}
     B.innerHTML=kt('tasdiq');E.textContent=r&&r.err&&r.err!=='net'?r.err:'⚠️ Server javob bermadi. Bir oz kutib, «Tasdiqlash»ni yana bosing';o.querySelector('.kx-otp').classList.add('kx-xato');setTimeout(()=>{const q=o.querySelector('.kx-otp');if(q)q.classList.remove('kx-xato')},500);
