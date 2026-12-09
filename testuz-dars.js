@@ -1,0 +1,870 @@
+/*! OvozAI Uzbek frontend (pinned upstream 6db443b3c1984bcdf5a8f026af08c02c19206851): Apache-2.0. Bundled as a private module for TestUz.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+*/
+(() => {
+// Uzbek front end for the browser and Node: text -> phoneme ids with a stress feature.
+//
+// A port of ovoz_tts/uz_text.py (canonical, spoken) and ovoz_tts/text.py
+// (normalize_text, pieces, tokenize, phonemize), front end "uz-1". It must change
+// with those two files; `PYTHONPATH=. .venv/bin/python web/check_frontend.py`
+// checks that both give the same ids and stress. No dependencies.
+//
+// Python vs JS, handled below:
+// * Python's \w, \d, \s and \b are Unicode-aware; JS's are ASCII. `py()` turns a
+//   Python pattern into a JS one with the same classes (\w = letters, numbers, _;
+//   \d = Nd; \s = str.isspace(); \b from lookarounds on \w).
+// * Python iterates code points; JS strings are UTF-16, so per-character loops use
+//   Array.from / for..of.
+// * int() reads any Nd digits and has no size limit: BigInt here.
+// * str.strip() and unicodedata.combining() have no JS twin: PY_SPACE and the
+//   combining-class table (from Python 3.10's Unicode 13.0) stand in.
+// Characters added after Unicode 13.0 may still differ (JS uses its own Unicode
+// tables for \p{...}, normalize() and toLowerCase()).
+
+// ---------------------------------------------------------------- Python helpers
+
+const PY_WORD = "\\p{L}\\p{N}_";
+const PY_DIGIT = "\\p{Nd}";
+const PY_SPACE = "\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const PY_BOUNDARY = `(?:(?<=[${PY_WORD}])(?![${PY_WORD}])|(?<![${PY_WORD}])(?=[${PY_WORD}]))`;
+
+/** A Python `re` pattern as a JS RegExp (only \w \d \s \b differ for our patterns). */
+function py(source, flags = "gu") {
+  const classes = { w: PY_WORD, d: PY_DIGIT, s: PY_SPACE };
+  let out = "";
+  let inClass = false;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === "\\") {
+      const next = source[++i];
+      if (classes[next]) out += inClass ? classes[next] : `[${classes[next]}]`;
+      else if (next === "b" && !inClass) out += PY_BOUNDARY;
+      else out += c + next;
+      continue;
+    }
+    if (c === "[" && !inClass) inClass = true;
+    else if (c === "]" && inClass) inClass = false;
+    out += c;
+  }
+  return new RegExp(out, flags);
+}
+
+const SPACES = py(String.raw`\s+`);
+const STRIP = new RegExp(`^[${PY_SPACE}]+|[${PY_SPACE}]+$`, "gu");
+const pyStrip = (s) => s.replace(STRIP, "");
+const collapse = (s) => pyStrip(s.replace(SPACES, " "));
+
+const IS_ALPHA = /^\p{L}+$/u; // str.isalpha()
+const IS_UPPER = /^\p{Uppercase}$/u; // str.isupper() of one character
+const IS_DIGIT = /^\p{Nd}$/u;
+
+function pyError(name, message) {
+  const error = new Error(message);
+  error.name = name; // ValueError / IndexError, as Python raises them
+  return error;
+}
+
+/** int() of a string of Nd digits (any script), as a BigInt. */
+function pyInt(digits) {
+  if (/^[0-9]+$/.test(digits)) return BigInt(digits);
+  let n = 0n;
+  for (const char of digits) {
+    // Nd digits come in runs of ten, 0 to 9 (a Unicode stability rule).
+    const cp = char.codePointAt(0);
+    let start = cp;
+    while (IS_DIGIT.test(String.fromCodePoint(start - 1))) start--;
+    n = n * 10n + BigInt((cp - start) % 10);
+  }
+  return n;
+}
+
+// unicodedata.combining(c) != 0, Unicode 13.0 (Python 3.10), hex ranges.
+const COMBINING_RANGES = `300-34e 350-36f 483-487 591-5bd 5bf 5c1-5c2 5c4-5c5 5c7 610-61a 64b-65f 670 6d6-6dc
+6df-6e4 6e7-6e8 6ea-6ed 711 730-74a 7eb-7f3 7fd 816-819 81b-823 825-827 829-82d 859-85b 8d3-8e1 8e3-8ff 93c 94d
+951-954 9bc 9cd 9fe a3c a4d abc acd b3c b4d bcd c4d c55-c56 cbc ccd d3b-d3c d4d dca e38-e3a e48-e4b eb8-eba ec8-ecb
+f18-f19 f35 f37 f39 f71-f72 f74 f7a-f7d f80 f82-f84 f86-f87 fc6 1037 1039-103a 108d 135d-135f 1714 1734 17d2 17dd
+18a9 1939-193b 1a17-1a18 1a60 1a75-1a7c 1a7f 1ab0-1abd 1abf-1ac0 1b34 1b44 1b6b-1b73 1baa-1bab 1be6 1bf2-1bf3 1c37
+1cd0-1cd2 1cd4-1ce0 1ce2-1ce8 1ced 1cf4 1cf8-1cf9 1dc0-1df9 1dfb-1dff 20d0-20dc 20e1 20e5-20f0 2cef-2cf1 2d7f
+2de0-2dff 302a-302f 3099-309a a66f a674-a67d a69e-a69f a6f0-a6f1 a806 a82c a8c4 a8e0-a8f1 a92b-a92d a953 a9b3 a9c0
+aab0 aab2-aab4 aab7-aab8 aabe-aabf aac1 aaf6 abed fb1e fe20-fe2f 101fd 102e0 10376-1037a 10a0d 10a0f 10a38-10a3a
+10a3f 10ae5-10ae6 10d24-10d27 10eab-10eac 10f46-10f50 11046 1107f 110b9-110ba 11100-11102 11133-11134 11173 111c0
+111ca 11235-11236 112e9-112ea 1133b-1133c 1134d 11366-1136c 11370-11374 11442 11446 1145e 114c2-114c3 115bf-115c0
+1163f 116b6-116b7 1172b 11839-1183a 1193d-1193e 11943 119e0 11a34 11a47 11a99 11c3f 11d42 11d44-11d45 11d97
+16af0-16af4 16b30-16b36 16ff0-16ff1 1bc9e 1d165-1d169 1d16d-1d172 1d17b-1d182 1d185-1d18b 1d1aa-1d1ad 1d242-1d244
+1e000-1e006 1e008-1e018 1e01b-1e021 1e023-1e024 1e026-1e02a 1e130-1e136 1e2ec-1e2ef 1e8d0-1e8d6 1e944-1e94a`;
+const COMBINING = new RegExp(
+  "[" + COMBINING_RANGES.split(/\s+/).map((r) => r.split("-").map((h) => `\\u{${h}}`).join("-")).join("") + "]",
+  "gu",
+);
+
+// ---------------------------------------------------------------- uz_text.py
+
+const UNITS = ["nol", "bir", "ikki", "uch", "toʻrt", "besh", "olti", "yetti", "sakkiz", "toʻqqiz"];
+const TENS = { 1: "oʻn", 2: "yigirma", 3: "oʻttiz", 4: "qirq", 5: "ellik", 6: "oltmish", 7: "yetmish", 8: "sakson", 9: "toʻqson" };
+const SCALES = [[10n ** 9n, "milliard"], [10n ** 6n, "million"], [1000n, "ming"]];
+const NUMBER_VOWELS = new Set("aeiouoʻ");
+
+// oʻ and gʻ take U+02BB; the glottal stop (tutuq belgisi) takes U+02BC.
+const TURNED = "‘’`'ʻʼ´";
+
+function canonical(text) {
+  text = text.replace(py(`([oOgG])[${TURNED}]`), (m, letter) => letter + "ʻ");
+  // Any other apostrophe inside a word (not after o/g, which are letters).
+  text = text.replace(py(String.raw`(?<=\w)(?<![oOgG])[${TURNED}](?=\w)`), "ʼ");
+  return collapse(text);
+}
+
+function under1000(n) {
+  const words = [];
+  const hundreds = n / 100n;
+  const rest = n % 100n;
+  if (hundreds) {
+    // Python: UNITS[hundreds] raises IndexError past 9 (numbers from 10**12).
+    if (hundreds > 1n && hundreds >= BigInt(UNITS.length)) throw pyError("IndexError", "list index out of range");
+    words.push(...(hundreds > 1n ? [UNITS[hundreds]] : []), "yuz");
+  }
+  const tens = rest / 10n;
+  const units = rest % 10n;
+  if (tens) words.push(TENS[tens]);
+  if (units) words.push(UNITS[units]);
+  return words;
+}
+
+function cardinal(n) {
+  if (n === 0n) return "nol";
+  const words = [];
+  for (const [value, name] of SCALES) {
+    const count = n / value;
+    n %= value;
+    if (count) {
+      // "ming", not "bir ming"; "bir million", "bir milliard".
+      words.push(...(count === 1n && name === "ming" ? [] : under1000(count)), name);
+    }
+  }
+  words.push(...under1000(n));
+  return words.join(" ");
+}
+
+function ordinal(n) {
+  const words = cardinal(n);
+  return words + (NUMBER_VOWELS.has(words.at(-1)) ? "nchi" : "inchi");
+}
+
+/** A case suffix on a number word: -ga/-gacha become -ka/-qa after k/q. */
+function attach(word, suffix) {
+  if (!suffix) return word;
+  if (suffix.startsWith("g") && "kq".includes(word.at(-1))) suffix = word.at(-1) + suffix.slice(1);
+  return word + suffix;
+}
+
+const SUFFIX = String.raw`(?:\s?-?(ga|gacha|da|dan|ni|ning|ta|tasi|lik|lar))?\b`;
+
+function decimal(whole, frac) {
+  const length = Array.from(frac).length;
+  let denominator = length > 1 ? cardinal(10n ** BigInt(length)).split(" ").at(-1) : "oʻn";
+  if (length === 2) denominator = "yuz";
+  else if (length === 3) denominator = "ming";
+  return `${cardinal(pyInt(whole))} butun ${denominator}dan ${cardinal(pyInt(frac))}`;
+}
+
+const TIME = py(String.raw`\b(\d{1,2}):(\d{2})` + SUFFIX);
+const ORDINAL = py(String.raw`\b(\d+)-(?=[a-zA-Zʻ])`);
+const GROUPED = py(String.raw`\b\d{1,3}(?: \d{3})+\b`);
+const DECIMAL_PERCENT = py(String.raw`\b(\d+),(\d{1,3})\s?%(?:\s?-?(ga|gacha|da|dan|ni|ning|ta|tasi|lik|lar)\b)?`);
+const PERCENT = py(String.raw`\b(\d+)\s?%(?:\s?-?(ga|gacha|da|dan|ni|ning|ta|tasi|lik|lar)\b)?`);
+const DECIMAL = py(String.raw`\b(\d+),(\d{1,3})` + SUFFIX);
+const NUMBER = py(String.raw`\b(\d+)` + SUFFIX);
+
+function spoken(text) {
+  text = canonical(text);
+  // Times: 14:30, 9:00 (an hour alone when the minutes are 00).
+  text = text.replace(TIME, (m, h, mm, suf) => {
+    const hour = pyInt(h);
+    const minutes = pyInt(mm);
+    return attach(minutes === 0n ? cardinal(hour) : `${cardinal(hour)} ${cardinal(minutes)}`, suf || "");
+  });
+  // Ordinals: 15-noyabr, 2026-yil, 3-qavatida, 1-oʻrinni.
+  text = text.replace(ORDINAL, (m, n) => ordinal(pyInt(n)) + " ");
+  // Thousands grouped with spaces: 6 500 000.
+  text = text.replace(GROUPED, (m) => m.replaceAll(" ", ""));
+  // Percentages: 15%, 12% ga.
+  text = text.replace(DECIMAL_PERCENT, (m, whole, frac, suf) => attach(decimal(whole, frac) + " foiz", suf || ""));
+  // (SUFFIX ends in \b, which never matches between "%" and a space: the suffix carries its own.)
+  text = text.replace(PERCENT, (m, n, suf) => attach(cardinal(pyInt(n)) + " foiz", suf || ""));
+  // Decimals with a comma: 4,5.
+  text = text.replace(DECIMAL, (m, whole, frac, suf) => attach(decimal(whole, frac), suf || ""));
+  // Plain numbers, with a suffix or without.
+  text = text.replace(NUMBER, (m, n, suf) => attach(cardinal(pyInt(n)), suf || ""));
+  return collapse(text);
+}
+
+// ---------------------------------------------------------------- text.py
+
+const FRONTEND_VERSION = "uz-1";
+const MAX_TOKENS = 512; // Config.max_tokens: longer text must be split (splitSentences)
+
+const PAD = "<pad>", BOS = "<bos>", EOS = "<eos>", SP = "<sp>", UNK = "<unk>";
+const SPECIALS = [PAD, BOS, EOS, SP, UNK];
+const PUNCTUATION = [",", ".", "?", "!", ";", ":", '"', "(", ")", "—", "…"];
+const VOWELS = ["a", "ɒ", "o", "u", "i", "e"];
+const CONSONANTS = ["b", "d", "f", "g", "ʁ", "h", "dʒ", "k", "l", "m", "n", "ŋ", "p", "q", "r", "s", "ʃ", "t", "tʃ",
+  "v", "χ", "j", "z", "ʔ"];
+const PHONES = [...CONSONANTS, ...VOWELS];
+// Append-only: changing the order or removing a symbol invalidates checkpoints.
+const SYMBOLS = Object.freeze([...SPECIALS, ...PUNCTUATION, ...PHONES]);
+const SYMBOL_TO_ID = new Map(SYMBOLS.map((symbol, index) => [symbol, index]));
+const PHONE_SET = new Set(PHONES);
+const VOWEL_SET = new Set(VOWELS);
+
+// Longest match first.
+const LETTERS = [
+  ["oʻ", "o"], ["gʻ", "ʁ"], ["sh", "ʃ"], ["ch", "tʃ"], ["ng", "ŋ"],
+  ["a", "a"], ["o", "ɒ"], ["u", "u"], ["i", "i"], ["e", "e"],
+  ["b", "b"], ["d", "d"], ["f", "f"], ["g", "g"], ["h", "h"], ["j", "dʒ"], ["k", "k"], ["l", "l"], ["m", "m"],
+  ["n", "n"], ["p", "p"], ["q", "q"], ["r", "r"], ["s", "s"], ["t", "t"], ["v", "v"], ["x", "χ"], ["y", "j"],
+  ["z", "z"], ["ʼ", "ʔ"], ["w", "v"],
+];
+// Unstressed clitics after a hyphen: keldi-yu, boʻlsa-da, bilmayman-ku, kim-chi.
+const CLITICS = new Set(["da", "ta", "ku", "yu", "u", "chi", "mi", "a", "ya", "e", "oq", "yoq", "ey"]);
+
+// Uzbek Cyrillic -> Latin. е is "ye" at the start of a word and after a vowel
+// or ъ/ь, "e" elsewhere; ц is "ts" between vowels and "s" elsewhere.
+const CYRILLIC = new Map(Object.entries({
+  "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ё": "yo", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k",
+  "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x",
+  "ч": "ch", "ш": "sh", "щ": "sh", "ъ": "ʼ", "ы": "i", "ь": "", "э": "e", "ю": "yu", "я": "ya", "ў": "oʻ",
+  "қ": "q", "ғ": "gʻ", "ҳ": "h",
+}));
+const CYRILLIC_VOWELS = new Set("аеёиоуэюяўы");
+
+const QUOTES = { "“": '"', "”": '"', "„": '"', "‟": '"', "«": '"', "»": '"', "–": "—", "―": "—",
+  "[": "(", "{": "(", "]": ")", "}": ")" };
+const QUOTE_CHARS = /[“”„‟«»–―[{\]}]/gu;
+const PUNCTUATION_CHARS = new Set(PUNCTUATION);
+const WORD = /[a-zʻʼ]+(?:-[a-zʻʼ]+)*/gu;
+
+function cyrillicToLatin(text) {
+  if (!/[Ѐ-ӿ]/u.test(text)) return text;
+  const chars = Array.from(text); // code points, as Python indexes them
+  const out = [];
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
+    const lower = char.toLowerCase();
+    const previous = i ? chars[i - 1].toLowerCase() : " ";
+    const following = i + 1 < chars.length ? chars[i + 1] : " ";
+    let latin;
+    if (lower === "е") {
+      latin = !IS_ALPHA.test(previous) || CYRILLIC_VOWELS.has(previous) || "ъь".includes(previous) ? "ye" : "e";
+    } else if (lower === "ц") {
+      latin = CYRILLIC_VOWELS.has(previous) && CYRILLIC_VOWELS.has(following.toLowerCase()) ? "ts" : "s";
+    } else if (CYRILLIC.has(lower)) {
+      latin = CYRILLIC.get(lower);
+    } else {
+      out.push(char);
+      continue;
+    }
+    if (char !== lower && latin) {
+      // Ш -> Sh, but ШАҲАР -> SHAHAR.
+      latin = IS_UPPER.test(following) ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
+    }
+    out.push(latin);
+  }
+  return out.join("");
+}
+
+function normalizeText(text) {
+  text = text.normalize("NFC");
+  text = cyrillicToLatin(text);
+  text = spoken(canonical(text));
+  text = text.replaceAll("%", " foiz ").replace(QUOTE_CHARS, (c) => QUOTES[c]);
+  // Stray turned commas that are not part of oʻ/gʻ (broken spellings such as "bo ‘Isa").
+  text = text.replace(/(?<![oOgG])ʻ/gu, "");
+  text = text.replace(/\.{3,}/gu, "…");
+  text = text.replace(py(String.raw`-{2,}|\s-\s|^-\s|\s-$`), " — ");
+  // Letters with accents lose them (é -> e); oʻ/gʻ/ʼ are not combining marks.
+  text = text.normalize("NFD").replace(COMBINING, "");
+  return collapse(text).toLowerCase();
+}
+
+/** One word (no hyphen) -> [phones, unknown characters]. */
+function wordPhones(word) {
+  const phones = [], unknown = [];
+  let i = 0;
+  while (i < word.length) { // word is [a-zʻʼ] only: UTF-16 indexes are code points
+    if (word[i] === "c" && !word.startsWith("ch", i)) {
+      const next = word.slice(i + 1, i + 2);
+      phones.push(["e", "i", "y"].includes(next) ? "s" : "k");
+      i += 1 + (next === "k" ? 1 : 0); // "ck" is one k
+      continue;
+    }
+    if (word.startsWith("ngʻ", i)) { // Mangʻit: n + gʻ, not ng + ʻ
+      phones.push("n");
+      i += 1;
+      continue;
+    }
+    const letter = LETTERS.find(([letters]) => word.startsWith(letters, i));
+    if (letter) {
+      phones.push(letter[1]);
+      i += letter[0].length;
+    } else {
+      if (word[i] !== "ʻ") unknown.push(word[i]);
+      i += 1;
+    }
+  }
+  return [phones, unknown];
+}
+
+/** Yields [isPunctuation, value]: punctuation marks, and words as
+ * [[[phone, stress]], unknown characters]. */
+function* pieces(text) {
+  text = normalizeText(text);
+  let position = 0;
+  for (const match of text.matchAll(WORD)) {
+    for (const char of text.slice(position, match.index)) {
+      if (PUNCTUATION_CHARS.has(char)) yield [true, char];
+      else if (char === "'") yield [true, '"'];
+    }
+    position = match.index + match[0].length;
+    const parts = match[0].split("-");
+    for (let index = 0; index < parts.length; index++) {
+      const part = parts[index];
+      const [phones, unknown] = wordPhones(part);
+      const clitic = index > 0 && CLITICS.has(part);
+      const vowels = phones.flatMap((p, k) => (VOWEL_SET.has(p) ? [k] : []));
+      const stressed = clitic || !vowels.length ? null : vowels.at(-1);
+      yield [false, [phones.map((p, k) => [p, k === stressed ? 1 : 0]), unknown]];
+    }
+  }
+  for (const char of text.slice(position)) {
+    if (PUNCTUATION_CHARS.has(char)) yield [true, char];
+  }
+}
+
+function tokenize(items) {
+  const symbols = [BOS], stress = [0], unknown = [];
+  for (const [punctuation, value] of items) {
+    if (punctuation) {
+      if (symbols.at(-1) !== value) { // collapse repeats such as "!!"
+        symbols.push(value);
+        stress.push(0);
+      }
+      continue;
+    }
+    let [phones, missing] = value;
+    unknown.push(...missing);
+    if (!phones.length && missing.length) phones = [[UNK, 0]];
+    if (!phones.length) continue;
+    if (PHONE_SET.has(symbols.at(-1)) || symbols.at(-1) === UNK) {
+      symbols.push(SP);
+      stress.push(0);
+    }
+    for (const [phone, level] of phones) {
+      symbols.push(phone);
+      stress.push(level);
+    }
+  }
+  symbols.push(EOS);
+  stress.push(0);
+  if (!symbols.some((s) => PHONE_SET.has(s) || s === UNK)) throw pyError("ValueError", "the text has nothing to pronounce");
+  return { symbols, ids: symbols.map((s) => SYMBOL_TO_ID.get(s)), stress, unknown };
+}
+
+/** Text -> { symbols, ids, stress, unknown }, the same as Python's phonemize(). */
+function phonemize(text) {
+  if (typeof text !== "string" || !pyStrip(text)) throw pyError("ValueError", "text must not be empty");
+  return tokenize(pieces(text));
+}
+
+// ---------------------------------------------------------------- not in Python
+
+const LINES = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/u; // str.splitlines() boundaries
+const SENTENCE_END = py(String.raw`(?<=[.!?…])\s+`, "u");
+
+/** Sentences to phonemize one at a time (each must stay within MAX_TOKENS):
+ * splits after . ! ? … followed by whitespace, and at line breaks. */
+function splitSentences(text) {
+  return text.split(LINES).flatMap((line) => line.split(SENTENCE_END)).map(pyStrip).filter(Boolean);
+}
+(() => {
+'use strict';
+const BASE = new URL('.', document.currentScript.src);
+const node = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(?:nbsp|amp|quot);/g,' ').replace(/\s+/g,' ').trim();
+const norm = s => String(s).toLowerCase().replace(/[’‘ʻʼ`´']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const stop = new Set('nima nimani nimaga qanday qanaqa qayerda qayer qayerning qachon qaysi qancha kim necha nechta qiling bering ber tushuntirib tushuntir tushuntiring batafsil haqida degani deganda iltimos ayting aytib boladi bolgan edi ekan uning ular uchun va bu menga misol bormi sozi manosi deyiladi deb ning ni da fanidan menga oladi hisoblanadi'.split(' '));
+const words = s => norm(s).split(' ').filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/(larining|laridan|larida|larning|larning|ning|larini|lari|lardan|larning|idagi|dagi|lari|larni|ning|dan|lar|ni)$/,'')).filter(w=>w.length>1);
+const bank = new Map();
+const titles = {'geo':'Geografiya','bio':'Biologiya','tar':'Tarix'};
+const extras = [
+ ['azimut nima','Azimut shimol yo‘nalishidan kerakli obyekt yo‘nalishigacha soat mili bo‘yicha o‘lchanadigan burchakdir. Shimol 0 daraja, sharq 90 daraja, janub 180 daraja, g‘arb esa 270 daraja.','Geografiya · yo‘nalishlar','geo'],
+ ['fotosintez nima','Fotosintezda o‘simlik yorug‘lik energiyasi yordamida suv va karbonat angidriddan organik modda hosil qiladi. Jarayonda kislorod ajraladi.','Biologiya · o‘simliklar','bio'],
+ ['hujayra nima','Hujayra tirik organizmlarning tuzilish va faoliyat birligidir. Ayrim organizmlar bir hujayradan, boshqalari ko‘plab hujayralardan tashkil topadi.','Biologiya · hujayra','bio'],
+ ['amir temur qachon tug‘ilgan','Amir Temur 1336-yil 9-aprelda Kesh yaqinida tug‘ilgan.','Tarix · Amir Temur','tar'],
+ ['foiz qanday hisoblanadi','Sonning foizini topish uchun sonni foizga ko‘paytirib, 100 ga bo‘ling. Masalan, 80 ning 25 foizi: 80 karra 25 taqsim 100, natija 20.','Matematika · foiz','mat'],
+ ['kvadratning yuzi qanday topiladi','Kvadratning yuzini topish uchun tomon uzunligini o‘ziga ko‘paytiring. Masalan, tomoni 4 santimetr bo‘lsa, yuzi 16 kvadrat santimetr.','Matematika · geometriya','mat']
+];
+const add = (a,q,t,src,sub) => {q=plain(q);t=plain(t); if(q.length>3&&t.length>2&&!/^(?:barchasi|hammasi|[a-z0-9][).])$/i.test(t))a.push({q,t:t.slice(0,800),src,sub,w:[...new Set(words(q))]});};
+function subject(k) {
+ if(bank.has(k)) return bank.get(k);
+ const job = async () => { const a=[];
+  const read=async file=>{try{const r=await fetch(new URL(file,BASE),{signal:AbortSignal.timeout(7500)});return r.ok?await r.json():null}catch(_){return null}};
+  if (k==='geo') await Promise.all([5,6,7,8,9,10].map(async n=>{
+    const j=await read('savol-javob-'+n+'.txt'); for(const m of j?.m||[]) for(const [q,t] of m.q||[]) add(a,q,t,n+'-sinf geografiya · '+plain(m.n),k);
+  })); else {
+    const j=await read(k==='bio'?'fan-biologiya.txt':'fan-tarix.txt');
+    for(const [g,q,v,i] of j?.q||[]) if(!/[\n]|quyidagi|rasm|jadval|yuqoridagi|muvofiq/i.test(q)) add(a,q,v?.[i],titles[k]+' · '+(j.g?.[g]?.[0]||'TestUz'),k);
+  }
+  if(!a.length) bank.delete(k); return a;
+ };
+ const p=job(); bank.set(k,p); return p;
+}
+function pick(q,a,sub) {
+ const u=[...new Set(words(q))]; if(!u.length)return null;
+ const freq=new Map(u.map(x=>[x,0]));
+ for(const d of a) for(const x of d.w) if(freq.has(x)) freq.set(x,freq.get(x)+1);
+ const weight=x=>1+Math.log((a.length+1)/(1+(freq.get(x)||0)));
+ let best=null, high=0;
+ for(const d of a){
+   if(norm(q)===norm(d.q)) return d;
+   const both=u.filter(x=>d.w.includes(x));
+   if((u.length===1 && (d.w.length!==1 || d.w[0]!==u[0])) || (u.length>1 && both.length<2)) continue;
+   const sum=both.reduce((n,x)=>n+weight(x),0);
+   const cover=sum/u.reduce((n,x)=>n+weight(x),0);
+   const ratio=sum/Math.max(1,d.w.reduce((n,x)=>n+weight(x),0));
+   if(cover<.68||ratio<.39)continue;
+   const val=.61*cover+.39*ratio+(d.sub===sub?.03:0);
+   if(val>high){high=val;best=d;}
+ }
+ return best;
+}
+const C = ['geo','bio','tar'];
+let openPanel=null, voiceEngine=null;
+const config = (k,v) => { try{if(v===undefined)return localStorage.getItem('tz.lesson.'+k);localStorage.setItem('tz.lesson.'+k,v)}catch(_){} };
+const icons={
+ mic:'<path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+ send:'<path d="M12 20V4m-7 7 7-7 7 7"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3zm13-1a5 5 0 0 1 0 8m2-11a9 9 0 0 1 0 14"/>'
+};
+const glyph=x=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[x]+'</svg>';
+const setupVoice = () => {
+ if(voiceEngine) return voiceEngine;
+ const ORT=BASE.href;
+ const MODEL=new URL('ovoz-tts-v1.onnx',BASE).href;
+ voiceEngine=(async ()=>{
+   const ort=await import(ORT+'ort.wasm.min.mjs'); ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=ORT;
+   const cache=await globalThis.caches?.open('testuz-lesson-voice-v1').catch(()=>null);
+   let res=await cache?.match(MODEL);
+   if(!res){res=await fetch(MODEL,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});if(!res.ok)throw Error('model'); if(cache)cache.put(MODEL,res.clone()).catch(()=>{});}
+   const s=await ort.InferenceSession.create(await res.arrayBuffer(),{executionProviders:['wasm']});
+   const iv=(a)=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),[1,a.length]);
+   const fl=x=>new ort.Tensor('float32',Float32Array.of(x),[1]);
+   let queue=Promise.resolve();
+   return text=>{
+     const job=queue.catch(()=>{}).then(async()=>{
+       const {ids,stress}=phonemize(text);
+       if(ids.length>512)throw Error('length');
+       const {audio}=await s.run({tokens:iv(ids),stress:iv(stress),voice:new ort.Tensor('int64',BigInt64Array.of(0n),[1]),speed:fl(1),pitch_shift:fl(0),pitch_range:fl(1)});
+       const data=Float32Array.from(audio.data); audio.dispose?.(); return data;
+     });
+     queue=job; return job;
+   };
+ })().catch(e=>{voiceEngine=null;throw e;});
+ return voiceEngine;
+};
+function open() {
+ if(openPanel?.open)return;
+ const p=node('dialog','tzdars'); p.setAttribute('aria-labelledby','tzdars-title');
+ p.innerHTML=`<div class="td-shell">
+  <header class="td-head"><div><small>TESTUZ · O‘RGANISH MARKAZI</small><h1 id="tzdars-title">Dars yordamchisi</h1></div><button type="button" class="td-icon" data-close aria-label="Yopish">${glyph('close')}</button></header>
+  <div class="td-settings"><label>Fan <select data-sub><option value="geo">Geografiya</option><option value="bio">Biologiya</option><option value="tar">Tarix</option><option value="mat">Matematika</option></select></label><button type="button" data-voice aria-pressed="false">🔈 Ovoz: o‘chiq</button><button type="button" data-lesson aria-pressed="false">⏱ Darsni boshlash</button></div>
+  <div class="td-hero"><button type="button" class="td-orb" data-orb aria-label="Mikrofon: savol berish"><i></i><span>${glyph('mic')}</span></button><div class="td-status" data-status role="status">Savol yozing yoki aylanani bosing</div><div class="td-clock" data-clock hidden></div></div>
+  <main class="td-log" aria-label="Suhbat" role="log" aria-live="polite"></main>
+  <div class="td-actions"><button type="button" data-quiz>Meni sinang</button><button type="button" data-example>Namunaviy savol</button></div>
+  <form class="td-form"><input type="text" maxlength="420" required aria-label="Savolingiz" placeholder="Savolingizni yozing…"><button type="button" class="td-icon" data-mic aria-label="Mikrofon">${glyph('mic')}</button><button type="submit" class="td-icon td-send" aria-label="Yuborish">${glyph('send')}</button></form>
+  <details class="td-info"><summary>Ovoz va dars haqida</summary>Matnli savollar TestUz materiallaridan qurilmangizda izlanadi. Mikrofon faqat tugma bosilganda yoqiladi; brauzer nutqni tanish uchun internetdan foydalanishi mumkin. Ovozli javob OvozAI modeli bilan qurilmada yaratiladi (birinchi safar ovoz fayllari yuklanadi). Dars taymeri faqat shu oyna ochiq va ko‘rinib turganda ishlaydi.</details>
+ </div>`;
+ document.body.append(p); openPanel=p; p.showModal();
+ const $=sel=>p.querySelector(sel), status=$('[data-status]'), log=$('.td-log'), input=$('input'), submit=$('[type=submit]'), mic=$('[data-mic]'), orb=$('[data-orb]'), sp=$('[data-voice]'), clock=$('[data-clock]'), study=$('[data-lesson]'), select=$('select');
+ let voice=config('voice')==='1', ac=null, src=null, turn=0, stt=null, micUntil=null, pending=false, closed=false, used=null, quiz=null, checked=0, hits=0, lesson=0, elapsed=0, last=0, idle=0, checkTime=0;
+ const active=()=>!closed&&p.open&&!document.hidden;
+ const update=(state,t)=>{p.dataset.state=state;status.textContent=t;};
+ const sayUser=()=>update('', 'Savol yozing yoki aylanani bosing');
+ const unlock=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac ||= new A();if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(_){}};
+ const stopSound=()=>{turn++; if(src){try{src.stop()}catch(_){}src=null;}};
+ const warm=()=>{if(voice)setupVoice().catch(()=>{})};
+ const stateVoice=()=>{sp.setAttribute('aria-pressed',String(voice)); sp.textContent=voice?'🔊 Ovoz: yoniq':'🔈 Ovoz: o‘chiq';};
+ async function speak(t, force=false){
+  if(!active()||(!force&&!voice))return;
+  stopSound(); unlock(); const token=turn;
+  const valid=()=>active()&&token===turn;
+  const A=()=>{if(valid())sayUser()};
+  try{
+   if(!ac)throw Error('audio');
+   update('thinking','Ovoz tayyorlanmoqda…');
+   const render=await setupVoice(); if(!valid())return;
+   const clean=t.replace(/TestUz/gi,'Test uz').replace(/\bAI\b/g,'sun’iy intellekt');
+   const text=splitSentences(clean).flatMap(s=>s.length>175?(s.match(/.{1,155}(?:\s+|$)|\S+/g)||[]):[s]).filter(s=>s.trim());
+   let queued=0;
+   for(let i=0;i<text.length;i++){
+     if(!valid())return;
+     const data=await render(text[i]); if(!valid())return;
+     if(ac.state!=='running'){update('','Ovozni eshitish uchun 🔊 tugmasini bosing');return;}
+     if(!data.length)continue;
+     const b=ac.createBuffer(1,data.length,24000);b.copyToChannel(data,0);
+     const item=ac.createBufferSource();item.buffer=b;item.connect(ac.destination);src=item;update('speaking','Yordamchi gapiryapti…');
+     await new Promise(r=>{item.onended=r; item.start();}); queued++;
+   }
+   if(queued)A();else if(valid())update('','Bu javob uchun ovoz tayyorlanmadi.');
+  }catch(_){if(valid())update('','Ovoz yuklanmadi. Matn tayyor; 🔊 bilan qayta urinib ko‘ring.');}
+ }
+ function bubble(t,who='ai',ref=''){
+  const item=node('article','td-msg '+who);item.append(node('p','',t));
+  if(ref)item.append(node('small','',ref));
+  if(who==='ai'){const b=node('button','td-play');b.type='button';b.title='Ovozni eshitish';b.setAttribute('aria-label','Javobni ovozli eshitish'); b.innerHTML=glyph('sound');b.onclick=()=>{if(!pending&&!stt)speak(t,true)};item.append(b)}
+  log.append(item);if(log.children.length>38)log.firstElementChild.remove(); log.scrollTop=log.scrollHeight;
+ }
+ async function request(q,heard=false){
+  if(!active()||pending)return;
+  q=q.trim().slice(0,420); if(!q)return;
+  stopSound(); unlock(); idle=elapsed; input.value=''; bubble(q,'you'); const n=norm(q);
+  let r='', ref='';
+  if(quiz){
+    const a=quiz; quiz=null; checked++;
+    const x=words(q), y=words(a.t); const nums=norm(a.t).match(/\b\d+\b/g)||[]; const yn=norm(a.t);
+    const ok=n===yn || (x.length>0 && x.length<=y.length+2 && x.every(v=>y.includes(v)) && y.filter(v=>x.includes(v)).length>=Math.max(1,Math.ceil(y.length*.7))&&nums.every(v=>norm(q).split(' ').includes(v)));
+    if(ok)hits++; r=(ok?'To‘g‘ri! ':'Keling, namuna javob bilan solishtiramiz: ')+a.t; ref=a.src;
+  } else if (/^(salom|assalomu alaykum)( hammaga)?$/.test(n)) {
+    r='Va alaykum assalom! Bugun qaysi mavzuni birga o‘rganamiz? Savolingizni yozing yoki ovozda ayting.';
+  } else if(/^(rahmat|katta rahmat|zor|tushundim)$/.test(n)) {
+    r='Marhamat! Yana savolingiz bo‘lsa, so‘rashingiz yoki «Meni sinang»ni bosishingiz mumkin.';
+  } else if(used&&/^(manba|manbasi|qayerdan oldingiz|bu qaysi mavzu|qaysi sinf)[ ?]*$/.test(n)){
+    r='Bu javob uchun ishlatilgan TestUz materiali: '+used.src+'.';
+  } else {
+    const calc=n.match(/^(\d{1,6})(?: ning)? (\d{1,3}) foizi(?: necha| qancha| nechaga teng)?$/);
+    if(calc){const ans=+(Number(calc[1])*Number(calc[2])/100).toFixed(4);r=calc[1]+' ning '+calc[2]+' foizi '+ans+'. Buni topish uchun '+calc[1]+' ni '+calc[2]+' ga ko‘paytirib, yuzga bo‘ling.';}
+    else {
+      pending=true; submit.disabled=true; update('thinking','Dars materiallaridan izlayapman…');
+      try {
+       const group=select.value; const first=C.includes(group)?await subject(group):[];
+       const alt=[]; extras.forEach(v=>add(alt,...v));
+       let a=pick(q,[...alt,...first],group);
+       if(!a) a=pick(q,[...alt,...first,...(await Promise.all(C.filter(k=>k!==group).map(subject))).flat()],group);
+       if(a){used=a;r=a.t;ref=a.src;}
+       else r='Bu savolga TestUz materiallaridan aniq javob topolmadim. Mavzu, atama yoki sinfni qo‘shib yana so‘rang.';
+      } finally {pending=false;submit.disabled=false;}
+    }
+  }
+  if(!active())return;
+  bubble(r,'ai',ref); sayUser(); if(heard||voice)speak(r,heard);
+ }
+ function micUi(on){for(const b of [orb,mic]){b.setAttribute('aria-pressed',String(on));}mic.innerHTML=glyph(on?'stop':'mic');}
+ function endMic(abort=true){const obj=stt;stt=null;clearTimeout(micUntil);if(obj&&abort)try{obj.abort()}catch(_){}micUi(false);}
+ async function startMic(){
+  if(stt){try{stt.stop()}catch(_){endMic()}return;}
+  if(pending||!active())return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){update('','Bu brauzer mikrofon orqali matn kiritishni qo‘llamaydi. Savolni yozing.');input.focus();return;}
+  stopSound();unlock();warm();
+  const sr=new SR(); stt=sr;sr.lang='uz-UZ';sr.interimResults=false;sr.continuous=false;sr.maxAlternatives=1;
+  sr.onstart=()=>stt===sr&&update('listening','Tinglayapman… O‘zbekcha gapiring');
+  sr.onresult=e=>{if(stt!==sr||!active())return;const q=String(e.results?.[0]?.[0]?.transcript||'').trim();endMic(false);if(q)request(q,true);else update('','Gapni ajratib bo‘lmadi. Qayta urinib ko‘ring.');};
+  sr.onerror=e=>{if(stt!==sr)return;endMic(false);const er=e.error;
+   update('', er==='not-allowed'?'Mikrofonga ruxsat berilmadi. Savolni yozishingiz mumkin.':er==='language-not-supported'?'Bu brauzer o‘zbekcha ovoz kiritishni qo‘llamaydi. Savolni yozing.':'Ovoz aniqlanmadi. Qayta bosing yoki savolni yozing.');};
+  sr.onend=()=>{if(stt===sr){endMic(false);update('','Mikrofon to‘xtadi. Yana bosishingiz yoki savol yozishingiz mumkin.');}};
+  try{micUi(true);update('listening','Mikrofon ochilmoqda…');sr.start();micUntil=setTimeout(()=>{if(stt===sr)try{sr.stop()}catch(_){endMic()}},16000);}catch(_){endMic();update('','Mikrofon ochilmadi. Savolni yozing.');}
+ }
+ function tick(){
+   if(!lesson||!active()){last=0;return;}
+   const now=Date.now(); if(last)elapsed+=Math.min(2200,now-last); last=now;
+   const sec=Math.floor(elapsed/1000);
+   clock.textContent='Dars '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+' · '+checked+' mashq';
+   if(elapsed-idle>=180000 && elapsed-checkTime>=180000 && !pending&&!stt&&!src){
+     checkTime=elapsed; const t='Fikringizni bir joyga jamlaymiz: mavzudan bitta savol bering yoki «Meni sinang»ni bosing.';
+     bubble(t);if(voice)speak(t);
+   }
+   if(sec>=1200){
+     lesson=0; study.setAttribute('aria-pressed','false'); study.textContent='⏱ Darsni boshlash';
+     const t='Yigirma daqiqalik dars tugadi. Biroz dam oling, keyin mavzuni takrorlang.';bubble(t);if(voice&&!stt)speak(t);
+   }
+ }
+ const timer=setInterval(tick,1000);
+ function hide(){if(document.hidden){endMic();stopSound();last=0;sayUser();}}
+ document.addEventListener('visibilitychange',hide);
+ const dismiss=()=>{if(closed)return;closed=true;clearInterval(timer);endMic();stopSound();document.removeEventListener('visibilitychange',hide);removeEventListener('pagehide',dismiss);ac?.close().catch(()=>{});p.remove();openPanel=null;};
+ addEventListener('pagehide',dismiss);p.addEventListener('close',dismiss);
+ $('[data-close]').onclick=()=>{p.close();dismiss()};
+ sp.onclick=()=>{voice=!voice;config('voice',voice?'1':'0');stateVoice();if(voice){unlock();warm();}else{stopSound();sayUser();}};
+ study.onclick=()=>{if(lesson){tick();lesson=0;last=0;study.setAttribute('aria-pressed','false');study.textContent='⏱ Darsni boshlash';bubble('Dars yakunlandi. Mashqlar: '+checked+' ta, to‘g‘ri: '+hits+' ta.');return;}
+   lesson=1;elapsed=idle=checkTime=checked=hits=0;last=Date.now();clock.hidden=false;study.setAttribute('aria-pressed','true');study.textContent='⏹ Darsni yakunlash';tick();bubble('20 daqiqalik dars boshlandi. Savol bering yoki «Meni sinang»ni bosing.');};
+ $('form').onsubmit=e=>{e.preventDefault();endMic();request(input.value)};
+ const examples={geo:'Azimut nima?',bio:'Fotosintez nima?',tar:'Amir Temur qachon tug‘ilgan?',mat:'80 ning 25 foizi qancha?'};
+ $('[data-example]').onclick=()=>{input.value=examples[select.value];input.focus()};
+ $('[data-quiz]').onclick=async ()=>{
+  if(!active()||pending||stt)return;
+  stopSound();unlock();pending=true;submit.disabled=true;idle=elapsed;update('thinking','Mashq tanlayapman…');
+  const sub=select.value;
+  const a=[];extras.forEach(v=>{if(v[3]===sub)add(a,...v)});
+  if(C.includes(sub)) a.push(...(await subject(sub)).filter(x=>x.t.length<68 && words(x.t).length<=7 && !/[;\n]|to‘g‘ri|variant/i.test(x.t) && /[?]$/.test(x.q)));
+  const v=a.filter(x=>x.q!==quiz?.q);quiz=v[Math.floor(Math.random()*v.length)]||a[0]||null;
+  pending=false;submit.disabled=false;if(!active())return;sayUser();
+  const t=quiz?'Mashq: '+quiz.q:'Bu fandan hozircha mashq topilmadi.';bubble(t);if(voice)speak(t);
+ };
+ orb.onclick=()=>stt?startMic():src?(stopSound(),sayUser()):startMic();mic.onclick=startMic;
+ stateVoice(); subject('geo'); warm(); bubble('Salom! TestUz darslariga yordam beraman. Savolingizni yozing yoki dumaloq mikrofonni bosing.');
+}
+const styling=node('style');styling.id='testuz-dars-css';
+styling.textContent=`
+#testuz-dars-link{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:12px;padding:10px 14px;color:white;background:linear-gradient(120deg,#28116a,#6423a6 68%,#44258a);border:1px solid #d2b3ff75;border-radius:18px;text-align:left;font:inherit;box-shadow:0 7px 20px #2b096037;cursor:pointer}
+#testuz-dars-link i{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 66%,white,#b0edff 30%,#3e9ffd 64%,#7156ef 83%);box-shadow:0 0 12px #90adff64;color:#161044}
+#testuz-dars-link i svg{width:19px}#testuz-dars-link small{display:block;color:#f0eaff;margin-top:3px;font-size:11px}#testuz-dars-link strong{font-size:15px}
+dialog.tzdars{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100%,600px);height:100%;height:100dvh;max-width:100vw;max-height:none;padding:0;border:0;background:#110925;color:#f9f5ff;overscroll-behavior:contain;font:inherit;overflow:hidden;box-shadow:0 0 60px #0009}
+dialog.tzdars::backdrop{background:#100520bb}
+.tzdars *{box-sizing:border-box}
+.td-shell{height:100%;padding:max(10px,env(safe-area-inset-top)) 14px max(9px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 22%,#351867 0%,#1e103c 36%,#100923 80%);overflow:hidden}
+.tzdars .td-head{display:flex;align-items:center;justify-content:space-between;flex:none;gap:12px}
+.tzdars .td-head h1{font-size:21px;line-height:1.12;margin:3px 0 0;color:#fff}.td-head small{font-size:9px;letter-spacing:.12em;color:#c6b2f2;font-weight:800}
+.tzdars button,.tzdars select{margin:0;min-height:40px;border:1px solid #af90dc52;border-radius:15px;background:#200f3d;color:#f9f5ff;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.tzdars button:focus-visible,.tzdars input:focus-visible,.tzdars select:focus-visible{outline:2px solid #84e4f5;outline-offset:1px}
+.tzdars button[aria-pressed=true]{background:#4e2885;border-color:#ae76f5}
+.tzdars .td-icon{display:grid;place-items:center;width:43px;height:43px;flex:none;padding:0}.tzdars svg,#testuz-dars-link svg{width:20px;height:20px;fill:none!important;stroke:currentColor!important;background:none!important;border-radius:0!important;padding:0!important}.tzdars svg *,#testuz-dars-link svg *{fill:none!important;stroke:currentColor!important}
+.tzdars .td-settings{display:flex;align-items:center;gap:5px;overflow-x:auto;flex:none;padding:1px 1px 3px}
+.td-settings label{display:flex;align-items:center;gap:4px;color:#ddcdf3;font-size:11px}.td-settings select{padding:0 5px;max-width:112px}.td-settings button{padding:0 7px;white-space:nowrap}
+.tzdars .td-hero{text-align:center;flex:none;position:relative;padding:2px 0 0}
+.tzdars .td-orb{position:relative;display:inline-grid;place-items:center;isolation:isolate;width:clamp(75px,23dvh,152px);height:clamp(75px,23dvh,152px);border:1px solid #cbf0ff87;border-radius:50%;padding:0;overflow:hidden;background:#2464e6;box-shadow:0 0 33px #649dff66,inset 0 0 18px #ffffff65}
+.tzdars .td-orb i{position:absolute;width:210%;height:210%;top:-54%;left:-54%;z-index:-2;border-radius:44%;background:conic-gradient(from 39deg,#16b6eb,#017fde,#d2fdff,#f3eaff,#75a7ff,#16b6eb);filter:blur(9px);transform:rotate(-16deg)}
+.tzdars .td-orb span{display:grid;place-items:center;width:40px;height:40px;border-radius:100%;background:#1d1048a8;color:white}
+.tzdars[data-state=listening] .td-orb,.tzdars[data-state=speaking] .td-orb{box-shadow:0 0 46px #8ad5ffb0,inset 0 0 14px white}
+.tzdars[data-state=listening] .td-orb i,.tzdars[data-state=speaking] .td-orb i,.tzdars[data-state=thinking] .td-orb i{animation:td-spin 3.2s linear infinite}
+.tzdars[data-state=speaking] .td-orb i{animation-duration:1.9s}.tzdars[data-state=thinking] .td-orb i{animation-duration:5s}
+@keyframes td-spin{from{transform:rotate(0) scale(1.04)}50%{transform:rotate(180deg) scale(.9)}to{transform:rotate(360deg) scale(1.04)}}
+.tzdars .td-status{margin-top:5px;min-height:16px;font-size:11px;color:#dbcbf1}
+.tzdars .td-clock{margin-top:4px;color:#9ef0f6;font-size:11px;font-variant-numeric:tabular-nums}
+.tzdars .td-log{overflow:auto;overscroll-behavior:contain;flex:1 1 0;min-height:42px;display:flex;flex-direction:column;gap:6px;padding:2px 3px 5px;margin:0;background:transparent}
+.tzdars .td-msg{max-width:92%;align-self:flex-start;background:#291748;color:#f9f5ff;border:1px solid #a784d54a;border-radius:5px 16px 16px 16px;margin:0;padding:8px 10px}
+.tzdars .td-msg.you{align-self:flex-end;background:#502d89;border-radius:16px 5px 16px 16px}.td-msg p{margin:0;font-size:14px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}.td-msg small{display:block;color:#e0c7ff;font-size:10px;margin-top:4px;line-height:1.3}
+.tzdars .td-play{display:grid;place-items:center;margin:4px -2px -3px;width:43px;min-height:34px;padding:0;border:0;background:transparent;color:#d8eaff}.tzdars .td-play svg{width:17px}
+.tzdars .td-actions{display:flex;gap:6px;flex:none}.td-actions button{padding:0 10px;min-height:33px}
+.tzdars .td-form{display:grid;grid-template-columns:minmax(0,1fr) 43px 43px;gap:5px;align-items:center;margin:0;flex:none}
+.tzdars input{min-width:0;width:100%;height:44px;padding:0 11px;border-radius:15px;border:1px solid #b298e779;background:#261440;color:white;font:inherit;font-size:16px}
+.tzdars input::placeholder{color:#decef0}.tzdars .td-send{background:#b6e9ff;color:#201155;border-color:#d4f6ff}.tzdars .td-send:disabled{opacity:.45}
+.tzdars .td-info{color:#d8c8ec;font-size:11px;line-height:1.35;max-height:94px;overflow:auto;flex:none}.td-info summary{cursor:pointer}
+@media(max-height:540px){.tzdars .td-orb{width:70px;height:70px}.td-shell{gap:4px}}
+@media(prefers-reduced-motion:reduce){.tzdars .td-orb i{animation:none!important}}
+`;
+document.head.append(styling);
+function mount() {
+ const container=document.querySelector('#orgImg .og-w');
+ if(!container||container.parentNode.querySelector('#testuz-dars-link'))return false;
+ const b=node('button');b.id='testuz-dars-link';b.type='button';
+ b.innerHTML='<i>'+glyph('mic')+'</i><span><strong>Dars yordamchisi</strong><small>O‘zbekcha ovoz va matn · dars eslatmalari</small></span>';b.onclick=open;
+ // Keep the existing artwork and its absolute picture buttons unmodified.
+ container.before(b);return true;
+}
+if(!mount()){const obs=new MutationObserver(()=>{if(mount())obs.disconnect()});obs.observe(document.body,{childList:true,subtree:true});}
+})();
+
+})();
