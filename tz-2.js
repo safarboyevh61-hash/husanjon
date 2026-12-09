@@ -77,7 +77,7 @@ function toFanlar(){goSec('fanlar');paintBar()}
 
 /* ===== 1) profil doim saqlanadi; qaytib kirganda qayta yozish shart emas ===== */
 function regProfile(){const p=prof();if(!p||!API||isDev()||!paid())return;
-  call('reg',{uid:UID,old:OLD,ln:p.ln,fn:p.fn,pt:p.pt||'',vl:p.vl||'',ds:p.ds||'',pay:paid()?'1':'0'}).then(r=>{if(r&&r.ok)LS.set('tz_regd',UID+'|'+fullName(p))})}
+  call('reg',{uid:UID,init:INIT||'',old:OLD,ln:p.ln,fn:p.fn,pt:p.pt||'',vl:p.vl||'',ds:p.ds||'',pay:paid()?'1':'0'}).then(r=>{if(r&&r.ok)LS.set('tz_regd',UID+'|'+fullName(p))})}
 $('ok').addEventListener('click',()=>{setTimeout(()=>{if(!$('intro').classList.contains('hid'))return;cur='fanlar';paintBar();regProfile();if(PEND){const v=PEND;PEND=null;v()}},30)});
 $('intro').insertAdjacentHTML('afterbegin','<button class="tzbtn p" id="tzIntroAud" style="margin:0 0 12px">🏛 AUDITORIYA — jonli Milliy sertifikat va Attestatsiya testlari<br><small style="font-weight:700">Har bir test uchun alohida to‘lov · oldindan ro‘yxatdan o‘tish</small></button>');
 $('tzIntroAud').onclick=()=>openAud();
@@ -237,7 +237,7 @@ function bindAud(B){
   B.querySelectorAll('[data-reg]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='⏳ Ro‘yxatga olinmoqda…';
     if(!LS.get('tz_regd'))await new Promise(r=>{regProfile();setTimeout(r,1800)});
     let r=await call('audreg',{sid:b.dataset.reg,uid:UID,key:isDev()?(LS.get('tz_key')||''):''});
-    if(!r.ok&&/ism-familiya/i.test(r.err||'')){const p=prof();if(p){await call('reg',{uid:UID,old:OLD,ln:p.ln,fn:p.fn,pt:p.pt||'',vl:p.vl||'',ds:p.ds||'',pay:paid()?'1':'0'});r=await call('audreg',{sid:b.dataset.reg,uid:UID})}}
+    if(!r.ok&&/ism-familiya/i.test(r.err||'')){const p=prof();if(p){await call('reg',{uid:UID,init:INIT||'',old:OLD,ln:p.ln,fn:p.fn,pt:p.pt||'',vl:p.vl||'',ds:p.ds||'',pay:paid()?'1':'0'});r=await call('audreg',{sid:b.dataset.reg,uid:UID})}}
     if(r.ok){alertBox(`✅ Ro‘yxatdan o‘tdingiz!\nHozirgi joyingiz: ${r.xona}-xona, ${r.joy}-o‘rin (yakuniy taqsimot test boshlanganda).\nTest boshlanishidan oldin shu yerga qayting.`);VIEW={sid:b.dataset.reg,mode:'room',tab:r.xona-1};ROOM=null;await loadList();render()}
     else if(r.tolov){VIEW={sid:b.dataset.reg,mode:'pay',tab:0};await loadList();render()}
     else{b.disabled=false;b.textContent='✍️ Ro‘yxatdan o‘tish';alertBox(r.err==='net'?'Internet yo‘q. Qayta urinib ko‘ring.':(r.err||'Xatolik'))}});
@@ -258,7 +258,7 @@ function renderProf(){const B=$('tzAudBody'),vls=$('vl')?$('vl').innerHTML:'<opt
   $('tzPok').onclick=async()=>{const p={ln:$('tzPln').value.trim(),fn:$('tzPfn').value.trim(),pt:'',vl:$('tzPvl').value,ds:$('tzPds').value.trim()};
     if(p.ln.length<2||p.fn.length<2){$('tzPmsg').textContent='Familiya va ismni to‘liq yozing.';return}
     const b=$('tzPok');b.disabled=true;b.textContent='⏳ Saqlanmoqda…';
-    const r=API?await call('reg',{uid:UID,old:OLD,ln:p.ln,fn:p.fn,pt:'',vl:p.vl,ds:p.ds,pay:paid()?'1':'0'}):{ok:false,err:'noapi'};
+    const r=API?await call('reg',{uid:UID,init:INIT||'',old:OLD,ln:p.ln,fn:p.fn,pt:'',vl:p.vl,ds:p.ds,pay:paid()?'1':'0'}):{ok:false,err:'noapi'};
     if(r.ok){LS.set('geo5_prof',JSON.stringify(p));LS.set('tz_regd',UID+'|'+fullName(p));VIEW.mode=VIEW.next||'list';if(VIEW.mode==='room')VIEW.tab=-1;await loadList();render()}
     else{b.disabled=false;b.textContent='💾 Saqlash va davom etish';$('tzPmsg').textContent=r.err==='net'?'Internet yo‘q.':r.err==='noapi'?'Saytni @TestUz_Sertifikat_Bot orqali oching.':r.err}}}
 // to'lov: karta raqami, chekni yuborish (sayt yoki bot orqali)
@@ -3727,7 +3727,44 @@ function kxKirdi(r){LS.set('tz_acc',JSON.stringify({uid:r.uid,usul:r.usul,ism:r.
   else if(r.ism)kxSSs('kx_ism',r.ism);
   LS.set('tz_onb','1');kxSSs('kx_xush',r.ism||'1');kxQayta()}
 function kxQayta(){try{const u=new URL(location.href);u.searchParams.delete('kir');if(u.href!==location.href){location.replace(u.href);return}}catch(e){}location.reload()}
-function kxTgDavom(){window.__tzEntryVoiceQuiet?.();const a={uid:TG,usul:'tg',ism:kxTgNom(),t:Date.now()};LS.set('tz_acc',JSON.stringify(a));const chiq=kxSS('kx_chiq');kxSSs('kx_chiq',null);LS.set('tz_onb','1');
+// The bot verifies the user's own Telegram contact; the browser never accepts typed numbers as proof.
+let kxPhoneState93='',kxPhoneWait93=null,kxPhonePanel93=null;
+function kxPhoneCheck93(force){
+  if(!/^tg\d{3,15}$/.test(UID)||!(INIT||SS))return Promise.resolve('other');
+  if(kxPhoneWait93)return kxPhoneWait93;
+  if(kxPhoneState93==='yes'&&!force)return Promise.resolve('yes');
+  return kxPhoneWait93=call('phone93',{uid:UID,init:INIT||''},8500).then(r=>{
+    kxPhoneState93=r?.ok&&typeof r.required==='boolean'?(r.required?'need':'yes'):'unknown';
+    return kxPhoneState93;
+  }).catch(()=>{kxPhoneState93='unknown';return 'unknown'}).finally(()=>{kxPhoneWait93=null});
+}
+function kxPhoneOpen93(continueAfter){
+  if(kxPhonePanel93?.o.isConnected)return;
+  const sh=kxSh(`<h3>📱 Telefon raqamingizni tasdiqlang</h3><p class="kx-mut">Yangi akkaunt ochish uchun TestUz botida o‘zingizning Telegram raqamingizni tasdiqlang. Parol yoki tasdiqlash kodini hech kimga yubormang.</p><button class="kx-btn kxt" id="kxPhoneBot93">📱 Telegram botini ochish</button><button class="kx-btn kxg" id="kxPhoneCheck93">✅ Tasdiqladim</button><small class="kx-mut" id="kxPhoneMsg93"></small><button class="kx-lnk" data-kx-x>Yopish</button>`);
+  kxPhonePanel93=sh;const btn=sh.o.querySelector('#kxPhoneCheck93'),msg=sh.o.querySelector('#kxPhoneMsg93');
+  let done=false;const check=async(quiet)=>{if(done||!sh.o.isConnected||btn.disabled)return;btn.disabled=true;
+    const r=await kxPhoneCheck93(true);btn.disabled=false;if(done||!sh.o.isConnected)return;
+    if(r==='yes'){done=true;sh.close();kxPhonePanel93=null;if(continueAfter)continueAfter();return}
+    if(!quiet)msg.textContent=r==='need'?'Raqam hali tasdiqlanmadi. Botdagi tugmani bosing.':'Ulanib bo‘lmadi. Internetni tekshirib, yana urinib ko‘ring.';
+  };
+  sh.o.querySelector('#kxPhoneBot93').onclick=()=>kxTgOch('https://t.me/'+KXB+'?start=phone93');
+  btn.onclick=()=>check(false);
+  const onShow=()=>{if(!document.hidden)check(true);};
+  const close=sh.close.bind(sh);
+  sh.close=()=>{done=true;document.removeEventListener('visibilitychange',onShow);removeEventListener('focus',onShow);kxPhonePanel93=null;close();};
+  document.addEventListener('visibilitychange',onShow);addEventListener('focus',onShow);
+}
+function kxPhoneStopSubmit93(ev){
+  if(!/^tg\d{3,15}$/.test(UID)||!(INIT||SS)||kxPhoneState93==='yes')return;
+  // Existing local profiles continue; the server independently gates brand-new registration.
+  if(prof()&&!LS.get('tz_del')&&kxPhoneState93!=='need')return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  kxPhoneCheck93().then(r=>{if(r==='yes')$('ok').click();else kxPhoneOpen93(()=>$('ok').click())});
+}
+$('ok').addEventListener('click',kxPhoneStopSubmit93,true);
+async function kxTgDavom(){window.__tzEntryVoiceQuiet?.();
+  const vr=await kxPhoneCheck93();if(vr!=='yes'&&vr!=='other'&&(!prof()||LS.get('tz_del')||vr==='need')){kxPhoneOpen93(kxTgDavom);return}
+  const a={uid:TG,usul:'tg',ism:kxTgNom(),t:Date.now()};LS.set('tz_acc',JSON.stringify(a));const chiq=kxSS('kx_chiq');kxSSs('kx_chiq',null);LS.set('tz_onb','1');
   if(chiq||LS.get('tz_bak_'+TG)){kxTikla(TG);kxQayta()}else kxOnbYop()}
 // 🚪 chiqish: shu akkauntning ma'lumotlari telefonda zaxiraga olinadi (qayta kirsa tiklanadi), ilova mehmon holatiga qaytadi
 const KX_QOL=/^(tz_api|tz_til|tz_tema|tz_rejim|tz_onb|tz_vseen|tz_vchk|tz_vtry|tz_key|tz_narx|tz_bak_.+|geo5_used|geo5_used2)$/;
@@ -3771,6 +3808,9 @@ function kxOnbYop(){window.__tzEntryVoiceQuiet?.();if(KXL!==KXL0){kxQayta();retu
   kxOnb(on==='kir'?3:0)})();
 setTimeout(()=>{try{if(LS.get('tz_onb')==='1'&&!LS.get('tz_tilb')&&!document.getElementById('kxOnb')&&!(navigator.webdriver&&!Q.get('onb'))&&!Q.get('view')&&!Q.get('aud')&&!Q.get('sert')&&!Q.get('duel'))kxTilSahifa(false)}catch(e){}},2600);
 // kirgandan keyin: xush kelibsiz; yangi akkaunt bo'lsa — ism maydonlari to'ldiriladi
+if((INIT||SS)&&/^tg\d{3,15}$/.test(UID)&&(!prof()||LS.get('tz_del'))){
+  setTimeout(()=>{kxPhoneCheck93().then(r=>{if(r==='need'&&!$('kxOnb'))kxPhoneOpen93()});},900);
+}
 setTimeout(()=>{const x=kxSS('kx_xush');if(x){kxSSs('kx_xush',null);kxToast('👋 '+kt('xush')+(x!=='1'?', '+x:'')+'!')}
   const i=kxSS('kx_ism');if(i&&!prof()){kxSSs('kx_ism',null);let p=i.split(/\s+/).filter(Boolean);const fam=w=>/(ov|ev|yev|ova|eva|yeva|iy|ovich|yevich|zoda|zod|bek[ao]v)$/i.test(w||'');if(p.length>1&&fam(p[0])&&!fam(p[p.length-1]))p=p.slice(1).concat(p[0]);try{if($('fn')&&!$('fn').value)$('fn').value=p[0]||'';if($('ln')&&!$('ln').value&&p[1])$('ln').value=p.slice(1).join(' ')}catch(e){}}},1200);
 
