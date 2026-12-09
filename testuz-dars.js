@@ -639,6 +639,14 @@ function pick(q,a,sub) {
  }
  return best;
 }
+const studyInvites = [
+ 'Darsga kiring! Birga boshlaymiz.',
+ 'Bugun bitta mashqdan boshlaymizmi?',
+ 'Shoshilmang. Bitta savol ham oldinga qadam.',
+ 'Tushunmagan joyingizni birga ko‘rib chiqamiz.'
+];
+const cloudFace = `<span class="td-cloud" aria-hidden="true"><span class="td-cloud-spark">✦</span><svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg"><path class="td-cloud-shape" d="M63 31c6.1 5.3 7.5 13.2 3 18.1-2 2.4-4.9 4.2-8.8 4.8-2.3 8.4-10.5 13-18.4 10.3-3.5-1.1-5.6-2.9-7.4-4.7-8 3.3-17.1.1-20.1-6.4-1.3-2.8-1.6-5.9-1.1-8.8C3.8 39 2 32.2 5.5 26.2c2.6-4.5 6.5-6.3 11.1-7.4C19.5 9.8 26.5 5.2 35 6.5c3.8.5 6.7 2 8.8 4.4 7.3-2.6 14.4-.4 18 5.4 2.9 4.6 3.4 10.3 1.2 14.7Z"/><path class="td-cloud-light" d="M10 28c3.2-4.4 7.3-5.6 10.4-6.1C23 12 30.3 9 35.1 10.3M46.7 14.6c5.3-1.3 9.7.5 12.3 4.8"/><g class="td-cloud-face"><ellipse class="td-cloud-blush" cx="25.7" cy="41.3" rx="3.4" ry="1.8"/><ellipse class="td-cloud-blush" cx="49" cy="41.3" rx="3.4" ry="1.8"/><g class="td-cloud-eyes"><ellipse cx="32" cy="35.4" rx="3.05" ry="4.45"/><ellipse cx="42.8" cy="35.4" rx="3.05" ry="4.45"/><circle class="td-cloud-glint" cx="32.8" cy="34.1" r=".65"/><circle class="td-cloud-glint" cx="43.6" cy="34.1" r=".65"/></g></g></svg></span>`;
+
 const C = ['geo','bio','tar'];
 let openPanel=null, voiceEngine=null;
 const config = (k,v) => { try{if(v===undefined)return localStorage.getItem('tz.lesson.'+k);localStorage.setItem('tz.lesson.'+k,v)}catch(_){} };
@@ -679,7 +687,7 @@ function open() {
  if(openPanel?.open)return;
  const p=node('dialog','tzdars'); p.setAttribute('aria-labelledby','tzdars-title');
  p.innerHTML=`<div class="td-shell">
-  <header class="td-head"><div><small>TESTUZ · O‘RGANISH MARKAZI</small><h1 id="tzdars-title">Dars yordamchisi</h1></div><button type="button" class="td-icon" data-close aria-label="Yopish">${glyph('close')}</button></header>
+  <header class="td-head"><div class="td-head-title"><button type="button" class="td-mascot-button" aria-label="Darsga taklifni eshitish">${cloudFace}</button><div><small>TESTUZ · O‘RGANISH MARKAZI</small><h1 id="tzdars-title">Dars yordamchisi</h1></div></div><button type="button" class="td-icon" data-close aria-label="Yopish">${glyph('close')}</button></header>
   <div class="td-settings"><label>Fan <select data-sub><option value="geo">Geografiya</option><option value="bio">Biologiya</option><option value="tar">Tarix</option><option value="mat">Matematika</option></select></label><button type="button" data-voice aria-pressed="false">🔈 Ovoz: o‘chiq</button><button type="button" data-lesson aria-pressed="false">⏱ Darsni boshlash</button></div>
   <div class="td-hero"><button type="button" class="td-orb" data-orb aria-label="Mikrofon: savol berish"><i></i><span>${glyph('mic')}</span></button><div class="td-status" data-status role="status">Savol yozing yoki aylanani bosing</div><div class="td-clock" data-clock hidden></div></div>
   <main class="td-log" aria-label="Suhbat" role="log" aria-live="polite"></main>
@@ -796,10 +804,11 @@ function open() {
  document.addEventListener('visibilitychange',hide);
  const dismiss=()=>{if(closed)return;closed=true;clearInterval(timer);endMic();stopSound();document.removeEventListener('visibilitychange',hide);removeEventListener('pagehide',dismiss);ac?.close().catch(()=>{});p.remove();openPanel=null;};
  addEventListener('pagehide',dismiss);p.addEventListener('close',dismiss);
+ $('.td-mascot-button').onclick=()=>{if(active()&&!pending&&!stt){const t=studyInvites[0]+' Savolingizni yozing yoki aylanani bosing.';speak(t,true);}};
  $('[data-close]').onclick=()=>{p.close();dismiss()};
  sp.onclick=()=>{voice=!voice;config('voice',voice?'1':'0');stateVoice();if(voice){unlock();warm();}else{stopSound();sayUser();}};
  study.onclick=()=>{if(lesson){tick();lesson=0;last=0;study.setAttribute('aria-pressed','false');study.textContent='⏱ Darsni boshlash';bubble('Dars yakunlandi. Mashqlar: '+checked+' ta, to‘g‘ri: '+hits+' ta.');return;}
-   lesson=1;elapsed=idle=checkTime=checked=hits=0;last=Date.now();clock.hidden=false;study.setAttribute('aria-pressed','true');study.textContent='⏹ Darsni yakunlash';tick();bubble('20 daqiqalik dars boshlandi. Savol bering yoki «Meni sinang»ni bosing.');};
+   lesson=1;elapsed=idle=checkTime=checked=hits=0;last=Date.now();clock.hidden=false;study.setAttribute('aria-pressed','true');study.textContent='⏹ Darsni yakunlash';tick();const t='Dars boshlandi. Birga o‘rganamiz! Savol bering yoki «Meni sinang»ni bosing.';bubble(t);if(voice&&!pending&&!stt)speak(t);};
  $('form').onsubmit=e=>{e.preventDefault();endMic();request(input.value)};
  const examples={geo:'Azimut nima?',bio:'Fotosintez nima?',tar:'Amir Temur qachon tug‘ilgan?',mat:'80 ning 25 foizi qancha?'};
  $('[data-example]').onclick=()=>{input.value=examples[select.value];input.focus()};
@@ -855,12 +864,48 @@ dialog.tzdars::backdrop{background:#100520bb}
 @media(max-height:540px){.tzdars .td-orb{width:70px;height:70px}.td-shell{gap:4px}}
 @media(prefers-reduced-motion:reduce){.tzdars .td-orb i{animation:none!important}}
 `;
+styling.textContent+=`
+#testuz-dars-link.td-mascot-link{min-height:76px;gap:11px;position:relative;background:radial-gradient(ellipse at 16% 0%,#8961c5 0,transparent 48%),linear-gradient(111deg,#39226d,#4d2588 64%,#2b1659);border-color:#ebd8ff86}
+#testuz-dars-link.td-mascot-link strong{display:block;font-size:16px;line-height:1.15;letter-spacing:.005em}
+#testuz-dars-link .td-invite-line{min-height:2.75em;line-height:1.35;font-size:11px;color:#f9ecff}
+#testuz-dars-link .td-invite-line.td-invite-changed{animation:td-invite-in .42s ease-out}
+#testuz-dars-link .td-mascot-go{margin-left:auto;color:#f5d2ff;font-size:23px;font-weight:650;padding-left:4px}
+.tzdars .td-head-title{display:flex;align-items:center;min-width:0;gap:8px}
+.tzdars .td-mascot-button{display:grid;place-items:center;width:45px;height:47px;min-height:0;border:0;flex:none;padding:0;background:none}
+:is(.tzdars,#testuz-dars-link) .td-cloud{position:relative;isolation:isolate;width:57px;height:57px;display:inline-grid;place-items:center;flex:none;filter:drop-shadow(0 3px 8px #916aff84)}
+.tzdars .td-mascot-button .td-cloud{width:43px!important;height:43px!important}
+:is(.tzdars,#testuz-dars-link) .td-cloud svg{width:100%!important;height:100%!important;overflow:visible}
+:is(.tzdars,#testuz-dars-link) .td-cloud .td-cloud-shape{fill:#f2f0ff!important;stroke:#ddd0fa!important;stroke-width:1.2}
+:is(.tzdars,#testuz-dars-link) .td-cloud .td-cloud-light{fill:none!important;stroke:#fff!important;stroke-width:1.9;stroke-linecap:round;opacity:.87}
+:is(.tzdars,#testuz-dars-link) .td-cloud .td-cloud-eyes ellipse{fill:#18172b!important;stroke:none!important}
+:is(.tzdars,#testuz-dars-link) .td-cloud .td-cloud-blush{fill:#eeaac8!important;stroke:none!important;opacity:.6}
+:is(.tzdars,#testuz-dars-link) .td-cloud .td-cloud-glint{fill:#fff!important;stroke:none!important;opacity:.65}
+.td-cloud-spark{position:absolute;top:1px;right:0;font-size:10px;line-height:1;color:#ffd894;z-index:1;animation:td-cloud-spark 4s ease-in-out infinite}
+.td-cloud svg{transform-origin:center;animation:td-cloud-bob 4.5s ease-in-out infinite}
+.td-cloud-face{animation:td-cloud-look 8s ease-in-out infinite}
+.td-cloud-eyes{transform-box:fill-box;transform-origin:center;animation:td-cloud-blink 5.7s ease-in-out infinite}
+.tzdars[data-state=speaking] .td-cloud svg{animation-duration:1.3s}
+@keyframes td-cloud-bob{0%,100%{transform:translateY(.5px) rotate(-2deg)}50%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes td-cloud-look{0%,18%,45%,70%,100%{transform:translate(0)}26%,36%{transform:translate(-3px,-1px)}83%,92%{transform:translate(3px,0)}}
+@keyframes td-cloud-blink{0%,28%,34%,69%,76%,100%{transform:scaleY(1)}31%,72%{transform:scaleY(.11)}}
+@keyframes td-cloud-spark{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}55%{opacity:1;transform:scale(1) rotate(14deg)}}
+@keyframes td-invite-in{from{opacity:.28;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.td-cloud *,#testuz-dars-link .td-invite-line{animation:none!important}}
+
+`;
 document.head.append(styling);
 function mount() {
  const container=document.querySelector('#orgImg .og-w');
  if(!container||container.parentNode.querySelector('#testuz-dars-link'))return false;
- const b=node('button');b.id='testuz-dars-link';b.type='button';
- b.innerHTML='<i>'+glyph('mic')+'</i><span><strong>Dars yordamchisi</strong><small>O‘zbekcha ovoz va matn · dars eslatmalari</small></span>';b.onclick=open;
+ const b=node('button','td-mascot-link');b.id='testuz-dars-link';b.type='button';
+ b.setAttribute('aria-label','Dars yordamchisini ochish');
+ b.innerHTML=cloudFace+'<span><strong>Dars yordamchisi</strong><small class="td-invite-line" aria-hidden="true">'+studyInvites[0]+'</small></span><span class="td-mascot-go" aria-hidden="true">›</span>';b.onclick=open;
+ const invitation=b.querySelector('.td-invite-line'); let step=0, t=0;
+ const reset=()=>{step=0;invitation.textContent=studyInvites[0];invitation.classList.remove('td-invite-changed');};
+ const sync=()=>{clearInterval(t);if(!container.parentNode.classList.contains('on')||document.hidden){reset();return;}
+   t=setInterval(()=>{step=(step+1)%studyInvites.length;invitation.classList.remove('td-invite-changed');invitation.textContent=studyInvites[step];requestAnimationFrame(()=>{if(b.isConnected)invitation.classList.add('td-invite-changed')});},7600);};
+ const watch=new MutationObserver(sync);watch.observe(container.parentNode,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',sync);sync();
  // Keep the existing artwork and its absolute picture buttons unmodified.
  container.before(b);return true;
 }
