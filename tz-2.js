@@ -3692,20 +3692,21 @@ function kxTelOyna(){if(!kxOnlaynmi())return;
     <div class="kx-two"><button class="kx-btn kxt" id="kxTT">${kxI('send')} ${kt('tel_tg')}</button><button class="kx-btn kxg" id="kxTS">${kxI('sms')} ${kt('tel_sms')}</button></div><p class="kx-mut kx-msm">${kt('tel_tg_s')}</p>`);
   sh.o.querySelector('#kxTT').onclick=()=>{const k=kxRnd(24);kxKut(sh,k,'tel');kxTgOch(`https://t.me/${KXB}?start=tel_${k}`)};
   sh.o.querySelector('#kxTS').onclick=()=>kxKirit(sh,'sms')}
-function kxEmOyna(){if(!kxOnlaynmi())return;const sh=kxSh('');kxKirit(sh,'em')}
+function kxEmOyna(){if(!kxOnlaynmi())return;const sh=kxSh('','kx-gmail-sheet96');kxKirit(sh,'em')}
 const kxTelF=d=>{d=d.slice(0,9);return[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).reduce((s,x,i)=>s+(i===0?x:i===1?' '+x:'-'+x),'')};
 function kxKirit(sh,tur){const sms=tur==='sms';
   sh.set(`${sms?`<button class="kx-bk" id="kxBk" aria-label="back">${kxI('back')}</button>`:''}<div class="kx-hd2"><span class="kx-ic ${sms?'kxi-gr':'kxi-rd'} kxi-big">${kxI(sms?'phone':'mail')}</span></div><h3>${kt(sms?'tel_t':'em_t')}</h3><p class="kx-mut">${kt(sms?'tel_kod_s':'em_s')}</p>
     <label class="kx-inp">${sms?kxI('phone')+'<b>+998</b><input id="kxV" inputmode="tel" autocomplete="tel-national" placeholder="90 123-45-67" maxlength="13">':kxI('mail')+'<input id="kxV" type="email" inputmode="email" autocomplete="email" placeholder="ism@gmail.com" maxlength="80">'}</label>
-    <div class="kx-err" id="kxE"></div><button class="kx-btn kxh" id="kxSend" disabled>${kt('kod_yub')}</button>`);
+    <div class="kx-err" id="kxE" role="status"></div><button class="kx-btn kxh" id="kxSend" disabled>${kt('kod_yub')}</button>${sms?'':`<button type="button" class="kx-lnk" id="kxEmBack96">${kt('orqaga')}</button>`}`);
   const o=sh.o,V=o.querySelector('#kxV'),B=o.querySelector('#kxSend'),E=o.querySelector('#kxE');
-  if(sms)o.querySelector('#kxBk').onclick=()=>{sh.close();setTimeout(kxTelOyna,250)};
+  if(sms)o.querySelector('#kxBk').onclick=()=>{sh.close();setTimeout(kxTelOyna,250)};else o.querySelector('#kxEmBack96').onclick=()=>sh.close();
   const qiy=()=>{if(sms){let d=V.value.replace(/\D/g,'');if(d.length>9&&/^998/.test(d))d=d.slice(3);return d.slice(0,9)}return V.value.trim().toLowerCase()};
-  const tek=()=>{const v=qiy();const ok=sms?v.length===9:/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(v);B.disabled=!ok;B.classList.toggle('kxb',ok);B.classList.toggle('kxh',!ok);return ok};
+  const tek=()=>{const v=qiy();const ok=sms?v.length===9:/^[a-z0-9._%+-]+@(?:gmail|googlemail)\.com$/.test(v);B.disabled=!ok;B.classList.toggle('kxb',ok);B.classList.toggle('kxh',!ok);return ok};
   V.oninput=()=>{if(sms){const p=V.selectionStart===V.value.length;V.value=kxTelF(qiy());if(p)V.setSelectionRange(V.value.length,V.value.length)}E.textContent='';tek()};
   V.onkeydown=e=>{if(e.key==='Enter'&&tek())B.click()};setTimeout(()=>{try{V.focus()}catch(e){}},350);
   B.onclick=async()=>{if(!tek())return;const v=sms?'998'+qiy():qiy();B.disabled=true;B.innerHTML='<span class="kx-dot"></span>';
     const r=await call('kirish',{d:sms?'sms':'em',v},25000);
+    if(!sms&&(!o.classList.contains('kx-vis')||o.querySelector('#kxSend')!==B))return;
     if(r&&r.ok){kxKod(sh,tur,v);return}
     B.innerHTML=kt('kod_yub');tek();E.textContent=(r&&r.err&&r.err!=='net')?r.err:'⚠️ Internet aloqasini tekshiring';
     if(r&&r.smsYoq){E.insertAdjacentHTML('beforeend',`<button class="kx-btn kxt kxs" id="kxAlt">${kxI('send')} ${kt('tel_tg')}</button>`);o.querySelector('#kxAlt').onclick=()=>{const k=kxRnd(24);kxTgOch(`https://t.me/${KXB}?start=tel_${k}`);kxKut(sh,k,'tel')}}}}
@@ -3716,14 +3717,15 @@ function kxKod(sh,tur,v){const sms=tur==='sms',ko=sms?'+'+v.slice(0,3)+' '+v.sli
   const o=sh.o,I=[...o.querySelectorAll('.kx-otp input')],B=o.querySelector('#kxOk'),E=o.querySelector('#kxE'),R=o.querySelector('#kxRe');
   o.querySelector('#kxBk').onclick=()=>kxKirit(sh,tur);
   const kod=()=>I.map(x=>x.value).join(''),tek=()=>{const ok=/^\d{4}$/.test(kod());B.disabled=!ok;B.classList.toggle('kxg',ok);B.classList.toggle('kxh',!ok);I.forEach(x=>x.classList.toggle('kx-sel',!!x.value));return ok};
-  const qoy=s=>{s=s.replace(/\D/g,'').slice(0,4);I.forEach((x,i)=>x.value=s[i]||'');(I[Math.min(s.length,3)]).focus();if(tek())B.click()};
-  I.forEach((x,i)=>{x.oninput=()=>{const d=x.value.replace(/\D/g,'');if(d.length>1){qoy(d);return}x.value=d;E.textContent='';if(d&&i<3)I[i+1].focus();if(tek()&&i===3)B.click()};
-    x.onkeydown=e=>{if(e.key==='Backspace'&&!x.value&&i>0){I[i-1].value='';I[i-1].focus();tek();e.preventDefault()}};x.onpaste=e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();qoy(t)}}});
+  const qoy=s=>{s=s.replace(/\D/g,'').slice(0,4);I.forEach((x,i)=>x.value=s[i]||'');(I[Math.min(s.length,3)]).focus();if(tek()&&sms)B.click()};
+  I.forEach((x,i)=>{x.oninput=()=>{const d=x.value.replace(/\D/g,'');if(d.length>1){qoy(d);return}x.value=d;E.textContent='';if(d&&i<3)I[i+1].focus();if(tek()&&i===3&&sms)B.click()};
+    x.onkeydown=e=>{if(!sms&&e.key==='Enter'&&tek()){B.click();return}if(e.key==='Backspace'&&!x.value&&i>0){I[i-1].value='';I[i-1].focus();tek();e.preventDefault()}};x.onpaste=e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();qoy(t)}}});
   setTimeout(()=>{try{I[0].focus()}catch(e){}},300);
   let n=60;const tk=()=>{if(!document.body.contains(o)){clearInterval(ti);return}n--;R.disabled=n>0;R.textContent=n>0?kt('qayta_n',{n}):kt('qayta_yub');if(n<=0)clearInterval(ti)};R.textContent=kt('qayta_n',{n});const ti=setInterval(tk,1000);
   R.onclick=async()=>{R.disabled=true;const r=await call('kirish',{d:sms?'sms':'em',v},25000);if(r&&r.ok){n=60;clearInterval(ti);R.textContent=kt('qayta_n',{n});kxKod(sh,tur,v)}else{R.disabled=false;E.textContent=r&&r.err&&r.err!=='net'?r.err:'⚠️ Internet aloqasini tekshiring'}};
   let bz=false;B.onclick=async()=>{if(bz||!tek())return;bz=true;B.disabled=true;B.innerHTML='<span class="kx-dot"></span>';
     const r=await call('kirish',{d:sms?'sms2':'em2',v,c:kod(),old:/^w/.test(UID)?UID:''},55000);bz=false;
+    if(!sms&&(!o.classList.contains('kx-vis')||o.querySelector('#kxOk')!==B)){clearInterval(ti);return}
     if(r&&r.ok&&r.uid){clearInterval(ti);kxTayyor(sh,r);return}
     B.innerHTML=kt('tasdiq');E.textContent=r&&r.err&&r.err!=='net'?r.err:'⚠️ Server javob bermadi. Bir oz kutib, «Tasdiqlash»ni yana bosing';o.querySelector('.kx-otp').classList.add('kx-xato');setTimeout(()=>{const q=o.querySelector('.kx-otp');if(q)q.classList.remove('kx-xato')},500);
     if(r&&r.eski){I.forEach(x=>x.value='')}tek()}}
@@ -3801,7 +3803,7 @@ function kxOnb(bosh){if($('kxOnb'))return;const o=document.createElement('div');
   const foot=()=>st===0?`<button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button>`
     :st<3?`<div class="kx-two"><button class="kx-btn kxh" data-go="-1">${kt('orqaga')}</button><button class="kx-btn kxg" data-go="1">${kt('keyingi')}</button></div>`
     :tgIn?`<button class="kx-btn kxt" id="kxOTg">${kxI('send')} ${kt('k_tgdav')}</button>`
-    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button><button class="kx-lnk kx-rev" data-u="rev" style="font-size:13px;opacity:.75;margin-top:2px">🔑 Login va parol bilan kirish</button>`;
+    :`<button class="kx-btn kxt" data-u="tg">${kxI('send')} ${kt('k_tg')}</button><button type="button" class="kx-btn kxh kx-gmail96" data-u="em">${kxI('mail')} ${kt('em_t')}</button><button class="kx-lnk" id="kxSkip">${kt('k_keyin')}</button><button class="kx-lnk kx-rev" data-u="rev" style="font-size:13px;opacity:.75;margin-top:2px">🔑 Login va parol bilan kirish</button>`;
   const draw=()=>{o.innerHTML=`<div class="kx-ob-top"><div class="kx-prg" hidden>${[0,1,2,3].map(i=>`<i class="${i<=st?'kx-sel':''}"></i>`).join('')}</div><a class="kx-help" href="https://t.me/${KXA}" target="_blank" rel="noopener">${kxI('help')} ${kt('yordam')}</a></div><div class="kx-ob-b" data-st="${st}">${body()}</div><div class="kx-ob-f">${foot()}</div>`;
     o.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{KXL=b.dataset.l;KXI=KX_TL.indexOf(KXL);LS.set('tz_til',KXL==='uz'?null:KXL);LS.set('tz_tilb','1');draw()});
     o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{LS.set('tz_tilb','1');st=st===0?3:0;LS.set('tz_onb',st===3?'kir':null);draw()});
@@ -6237,8 +6239,9 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
       if(pickKey){quietSection();pickKey='';}
       return false;
     }
+    if(step==='3'&&document.querySelector('.kx-gmail-sheet96'))return false;
     const lang=panel.querySelector('[data-l].kx-sel')?.dataset.l||KXL||'uz';
-    if(step==='0')showHelper(panel,lang);else{activeHelper?.remove();activeHelper=null;}
+    showHelper(panel,lang);
     const slot=step==='0'?0:1,key=lang+'-'+slot,next=window.TZ_ENTRY_GUIDES?.[key]||window.TZ_ENTRY_GUIDES?.['uz-'+slot];
     if(!next||typeof Audio!=='function')return false;
     if(pickKey===key&&sectionVoice){if(!sectionVoice.paused&&!sectionVoice.done90)activeHelper?.classList.add('is-speaking');trySection();return true;}
