@@ -1,15 +1,82 @@
-/* TESTUZ — oflayn rejim (Profil → Rejim → Oflayn). Avval internetdan, bo'lmasa telefondagi nusxadan ochiladi. */
-const C = 'testuz-v34';
-const ASOS = ['./', 'index.html', 'savollar.js', 'config.js'];
-const yukla = u => caches.open(C).then(c => Promise.all(u.map(x => fetch(x, { cache: 'no-cache' }).then(r => { if (r.ok) return c.put(x, r); }).catch(() => {}))));
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(yukla(ASOS)); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x.indexOf('testuz-') === 0).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
-self.addEventListener('message', e => { if (e.data && e.data.t === 'yukla' && Array.isArray(e.data.u)) e.waitUntil(yukla(e.data.u.filter(x => typeof x === 'string').slice(0, 60))); });
+/* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
+const RELEASE = 368;
+const CACHE = 'testuz-build-' + RELEASE;
+const BASE = new URL(self.registration.scope);
+const SHELL = new URL('index.html', BASE);
+const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'tz-3.js', 'tz-4.js',
+  'tz-d1.js', 'tz-d2.js', 'tz-d3.js', 'tz-d4.js'];
+const CORE = [SHELL.href, new URL('testuz-salom-20261209.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + RELEASE, BASE).href)];
+const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
+const isShell = u => u.pathname === BASE.pathname || u.pathname === SHELL.pathname;
+const isFresh = u => isShell(u) || /\.(?:html?|js|json)$/i.test(u.pathname);
+function keyFor(u) {
+  if (!isLocal(u)) return null;
+  if (isShell(u)) return SHELL.href;
+  // Do not mix cache keys across releases or persist arbitrary query strings.
+  return !u.search || /^\?v=\d+$/.test(u.search) ? u.href : null;
+}
+function cacheable(res) {
+  return res.status === 200 && res.type === 'basic' && !res.redirected;
+}
+async function preload(values) {
+  const c = await caches.open(CACHE);
+  await Promise.all(values.map(async value => {
+    try {
+      const u = new URL(value, BASE);
+      const key = keyFor(u);
+      if (!key || (u.search && (isShell(u) || !/^\?v=\d+$/.test(u.search)))) return;
+      const response = await fetch(u.href, {cache: 'no-store'});
+      if (cacheable(response)) await c.put(key, response);
+    } catch (_) { /* Individual offline resources are optional. */ }
+  }));
+}
+self.addEventListener('install', e => {
+  e.waitUntil(preload(CORE).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', e => {
+  if (e.data && e.data.t === 'yukla' && Array.isArray(e.data.u)) {
+    e.waitUntil(preload(e.data.u.filter(x => typeof x === 'string').slice(0, 60)));
+  }
+});
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (u.origin !== location.origin || (r.method !== 'GET' && r.method !== 'HEAD')) return;
-  const kesh = () => caches.match(r.url, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? caches.match('index.html') : null));
-  if (r.method === 'HEAD') { e.respondWith(fetch(r).catch(() => kesh().then(m => m ? new Response(null, { status: 200 }) : Response.error()))); return; }
-  e.respondWith(fetch(r).then(x => { if (x.ok && x.type === 'basic') { const y = x.clone(); caches.open(C).then(c => c.put(u.origin + u.pathname, y)); } return x; })
-    .catch(() => kesh().then(m => m || Response.error())));
+  if (!isLocal(u) || (r.method !== 'GET' && r.method !== 'HEAD') || r.headers.has('Range')) return;
+  const key = keyFor(u);
+  const network = isFresh(u) ? fetch(r, {cache: 'no-store'}) : fetch(r);
+  if (r.method === 'GET' && key && (!isShell(u) || !u.search)) {
+    e.waitUntil(network.then(res => {
+      if (!cacheable(res)) return;
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put(key, copy));
+    }).catch(() => {}));
+  }
+  const cached = async () => {
+    if (!key) return null;
+    try {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(key);
+      // Offline downloads save these learning content files without a query
+      // while the app opens them with ?v=. Never relax the JS release keys.
+      if (!hit && /^\?v=\d+$/.test(u.search) &&
+          /(?:\.txt|\/(?:xaritadan-topish|tabiat-zonalari)\.html)$/i.test(u.pathname)) {
+        return await c.match(u.origin + u.pathname);
+      }
+      return hit;
+    } catch (_) { return null; }
+  };
+  e.respondWith(network.then(async res => {
+    if (res.status < 500) return res;
+    const hit = await cached();
+    return hit ? (r.method === 'HEAD' ? new Response(null, {status: 200, headers: hit.headers}) : hit) : res;
+  }).catch(async () => {
+    const hit = await cached();
+    return hit ? (r.method === 'HEAD' ? new Response(null, {status: 200, headers: hit.headers}) : hit) : Response.error();
+  }));
 });

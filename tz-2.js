@@ -13,12 +13,12 @@ let API=(window.TZ_API&&API_RE.test(window.TZ_API))?window.TZ_API:'';
 {const a=Q.get('api')||'';if(API_RE.test(a)){LS.set('tz_api',a);API=a}}
 if(!API){const a=LS.get('tz_api')||'';if(API_RE.test(a))API=a}
 /* --- foydalanuvchi ID: Telegram orqali kirsa — Telegram ID (istalgan qurilmada bir xil) --- */
-let TG='';try{const h=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(h){const u=JSON.parse(new URLSearchParams(h).get('user')||'{}');if(u&&u.id)TG='tg'+u.id}}catch(e){}
-const ACC=(()=>{try{const a=JSON.parse(LS.get('tz_acc')||'null');return a&&/^(tg\d{3,15}|w[a-z0-9]{8,16})$/.test(a.uid)?a:null}catch(e){return null}})();
-if(TG)LS.set('tz_tg',TG);else if(ACC)TG=/^tg\d/.test(ACC.uid)?ACC.uid:'';else TG=LS.get('tz_tg')||'';
 let INIT='';try{INIT=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||''}catch(e){}
 try{if(!INIT&&window.Telegram&&Telegram.WebApp)INIT=Telegram.WebApp.initData||''}catch(e){}
 try{if(INIT)sessionStorage.setItem('tz_init',INIT);else INIT=sessionStorage.getItem('tz_init')||''}catch(e){}
+let TG='';try{if(INIT){const u=JSON.parse(new URLSearchParams(INIT).get('user')||'{}');if(/^\d{3,15}$/.test(String(u.id||'')))TG='tg'+u.id}}catch(e){}
+const ACC=(()=>{try{const a=JSON.parse(LS.get('tz_acc')||'null');return a&&/^(tg\d{3,15}|w[a-z0-9]{8,16})$/.test(a.uid)?a:null}catch(e){return null}})();
+if(TG)LS.set('tz_tg',TG);else if(ACC)TG=/^tg\d/.test(ACC.uid)?ACC.uid:'';else TG=LS.get('tz_tg')||'';
 try{const v=new URLSearchParams(location.hash.slice(1)).get('tgWebAppVersion');if(v)sessionStorage.setItem('tz_tgv',v)}catch(e){}
 let UID=LS.get('tz_uid')||'';const OLD=(TG&&UID&&UID!==TG&&/^w/.test(UID))?UID:'';
 if(TG)UID=TG;else if(ACC)UID=ACC.uid;else if(!/^w[a-z0-9]{8,16}$/.test(UID))UID='w'+(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,10);
@@ -3629,7 +3629,7 @@ window.kxOflaynXabar=function(){if(Date.now()-KX_CLK>2500||Date.now()-KX_OFS<600
   const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-gy kxi-big">${kxI('off')}</span></div><h3>${kt('rj_blok')}</h3><button class="kx-btn kxg" id="kxGoOn">${kxI('wifi')} ${kt('rj_otish')}</button><button class="kx-lnk" data-kx-x>${kt('yopish')}</button>`,'kx-of');
   sh.o.querySelector('#kxGoOn').onclick=()=>{sh.close();kxRejQoy('on')}};
 async function kxSw(on){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return false;
-  try{if(on){const reg=await navigator.serviceWorker.register('sw.js');const w=reg.installing||reg.waiting||reg.active;
+  try{if(on){const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});const w=reg.installing||reg.waiting||reg.active;
       const urls=[location.pathname,'./','index.html','savollar.js','config.js','mavzu-testlar.txt','zonalar.txt','stikerlar.txt','mashinalar.txt','profil.txt'].concat([5,6,7,8,9,10].map(n=>'savol-javob-'+n+'.txt'),Object.values(typeof GEO_O==='object'?GEO_O:{}).map(g=>g.f));
       const yub=x=>{try{x.postMessage({t:'yukla',u:urls})}catch(e){}};if(reg.active)yub(reg.active);else if(w)w.addEventListener('statechange',()=>{if(w.state==='activated')yub(w)});return true}
     const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>/^testuz-/.test(k)).map(k=>caches.delete(k)))}return true}catch(e){return false}}
@@ -3674,8 +3674,8 @@ function kxKut(sh,k,usul){const lnk=`https://t.me/${KXB}?start=${usul==='tel'?'t
   const stop=()=>{dead=true;clearInterval(iv);document.removeEventListener('visibilitychange',vis);removeEventListener('focus',vis)};
   const tik=async()=>{if(dead)return;if(!document.body.contains(sh.o)||Date.now()-t0>15*60000){stop();return}if(bz||document.hidden)return;bz=true;
     const r=await call('kirish',{d:'tg',k,old:/^w/.test(UID)?UID:''},15000);bz=false;if(dead)return;
-    if(r&&r.ok&&r.uid){stop();kxTayyor(sh,r)}else if(r&&r.ok===false&&r.err&&r.err!=='net'){const e=sh.o.querySelector('#kxE');if(e)e.textContent=r.err}};
-  const iv=setInterval(tik,2500),vis=()=>{if(!document.hidden)tik()};document.addEventListener('visibilitychange',vis);addEventListener('focus',vis)}
+    if(r&&r.ok&&r.uid){stop();if(usul==='tg')kxKirdi(r);else kxTayyor(sh,r)}else if(r&&r.ok===false&&r.err&&r.err!=='net'){const e=sh.o.querySelector('#kxE');if(e)e.textContent=r.err}};
+  const iv=setInterval(tik,1800),vis=()=>{if(!document.hidden)tik()};document.addEventListener('visibilitychange',vis);addEventListener('focus',vis);vis()}
 function kxTelOyna(){if(!kxOnlaynmi())return;
   const sh=kxSh(`<div class="kx-hd2"><span class="kx-ic kxi-gr kxi-big">${kxI('phone')}</span></div><h3>${kt('tel_t')}</h3><p class="kx-mut">${kt('tel_s')}</p>
     <div class="kx-two"><button class="kx-btn kxt" id="kxTT">${kxI('send')} ${kt('tel_tg')}</button><button class="kx-btn kxg" id="kxTS">${kxI('sms')} ${kt('tel_sms')}</button></div><p class="kx-mut kx-msm">${kt('tel_tg_s')}</p>`);
@@ -6126,41 +6126,79 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
 @keyframes qvMic{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){#tzQulf.qlv *{animation:none!important}}
 </style>`);
-/* v270: «BOSHLASH» sahifasi — tepada AI robot (harakatlanadi) salom beradi: ovoz + yozuv; BOSHLASH salom tugagach ilovani ochadi */
-(function(){let bor=false;try{bor=sessionStorage.getItem('tz_bsh')==='1'||sessionStorage.getItem('tz_sp')==='test'}catch(_){}if(bor||/[?&](nosplash|t)=/.test(location.search))return;
-  const MATN='Assalomu alaykum, hurmatli foydalanuvchi! Safarboyev Husanjonning TestUz ilovasiga xush kelibsiz. Men TestUz ilovasining sun’iy intellekt yordamchisiman. TestUz — barcha fanlardan Milliy sertifikat va Attestatsiya testlariga tayyorlanadigan ilova: test ishlaysiz, darajangizni bilasiz va sertifikat olasiz. Boshlash uchun pastdagi tugmani bosing.';
-  /* ro'yxatdan o'tgan foydalanuvchi — robotsiz, ovozsiz oddiy sahifa */
-  let REG=false;try{const L=localStorage,a=JSON.parse(L.getItem('tz_acc')||'null');REG=!!((a&&a.uid)||L.getItem('geo5_prof')||L.getItem('geo5_owner')||L.getItem('tzq_pin')||L.getItem('tz_onb'))}catch(_){}
+/* TestUz: static, local Uzbek greeting; OvozAI Ovoz TTS v1 (https://ovozai.uz/en/tts-v1). */
+(function(){
+  const voiceKey='tz_open_voice_20261209';
+  let heard=false, skip=false, registered=false;
+  try{heard=sessionStorage.getItem(voiceKey)==='1';
+    skip=sessionStorage.getItem('tz_bsh')==='1'||sessionStorage.getItem('tz_sp')==='test';
+    const l=localStorage,a=JSON.parse(l.getItem('tz_acc')||'null');
+    registered=!!((a&&a.uid)||l.getItem('geo5_prof')||l.getItem('geo5_owner')||l.getItem('tzq_pin')||l.getItem('tz_onb'));
+  }catch(_){}
+  function salute(splash,animate){
+    if(heard||typeof Audio!=='function')return;
+    const player=new Audio();
+    player.preload='auto';
+    let ended=false, started=false, guideObserver=null;
+    const gesture=e=>{if(e.isTrusted)play()};
+    const stop=(pause=false)=>{
+      if(ended)return;
+      ended=true;
+      if(pause)player.pause();
+      document.removeEventListener('click',gesture,true);
+      removeEventListener('pagehide',onHide);
+      if(guideObserver)guideObserver.disconnect();
+      if(splash)splash.classList.remove('gap');
+    };
+    const onHide=()=>stop(true);
+    function play(){
+      if(ended||started)return;
+      try{const p=player.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+    }
+    player.addEventListener('playing',()=>{
+      if(ended||started)return;
+      started=true;
+      try{sessionStorage.setItem(voiceKey,'1')}catch(_){}
+      document.removeEventListener('click',gesture,true);
+      if(splash&&splash.isConnected){splash.classList.add('gap');requestAnimationFrame(animate);}
+      if(typeof MutationObserver==='function'){
+        guideObserver=new MutationObserver(()=>{
+          if(document.getElementById('tzTur'))stop(true);
+        });
+        guideObserver.observe(document.body,{childList:true});
+      }
+    });
+    player.addEventListener('ended',()=>stop());
+    player.addEventListener('error',()=>stop());
+    document.addEventListener('click',gesture,true);
+    addEventListener('pagehide',onHide,{once:true});
+    player.src=new URL('testuz-salom-20261209.mp3',document.baseURI).href;
+    play(); // Telegram/Chrome may require the real first click above.
+  }
+  if(registered||skip||typeof INIT!=='undefined'&&INIT||/[?&](nosplash|t)=/.test(location.search)){salute(null);return;}
   const d=document.createElement('div');d.id='tzBsh';
-  d.innerHTML='<div class="bs-w"><img alt="TestUz — Bilim kelajak taliti" src="data:image/webp;base64,'+MS_TIL.bosh+'"><i class="bs-nur"></i>'+(REG?'':
-    '<div class="bs-ai"><div class="bs-rb"><i class="bs-gl"></i><img alt="AI" src="data:image/webp;base64,'+MS_PIN.robot+'"><i class="bs-k l"></i><i class="bs-k r"></i><svg class="bs-ms" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="bsMg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".55" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bsMp"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="52" cy="37.6" rx="8.6" ry="3.9" fill="#000830" filter="url(#bsMp)"/><path id="bsMo" d="" fill="#020617" stroke="#5ff2ff" stroke-width=".95" stroke-linejoin="round" filter="url(#bsMg)"/><path id="bsMt" d="" fill="#ff6fae" opacity=".0"/></svg></div></div>')+
+  d.innerHTML='<div class="bs-w"><img alt="TestUz — Bilim kelajak taliti" src="data:image/webp;base64,'+MS_TIL.bosh+'"><i class="bs-nur"></i>'+
+    '<div class="bs-ai"><div class="bs-rb"><i class="bs-gl"></i><img alt="AI" src="data:image/webp;base64,'+MS_PIN.robot+'"><i class="bs-k l"></i><i class="bs-k r"></i><svg class="bs-ms" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="bsMg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".55" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bsMp"><feGaussianBlur stdDeviation=".7"/></filter></defs><ellipse cx="52" cy="37.6" rx="8.6" ry="3.9" fill="#000830" filter="url(#bsMp)"/><path id="bsMo" d="" fill="#020617" stroke="#5ff2ff" stroke-width=".95" stroke-linejoin="round" filter="url(#bsMg)"/><path id="bsMt" d="" fill="#ff6fae" opacity=".0"/></svg></div></div>'+
     '<button type="button" class="bs-go" aria-label="Boshlash"></button></div>';
   (document.body||document.documentElement).appendChild(d);
-  /* uzun matn AI ovozida kesilib qolmasligi uchun gaplarga bo'linadi va ketma-ket aytiladi */
-  const BOL=(()=>{const S=MATN.match(/[^.!?]+[.!?]+/g)||[MATN],R=[];let c='';S.forEach(x=>{x=x.trim();if((c+' '+x).length>170&&c){R.push(c);c=x}else c=c?c+' '+x:x});if(c)R.push(c);return R})();
-  const OV={};const ol=i=>{try{if(!OV[i]&&window.tzIch&&tzIch.ovOl)OV[i]=Promise.resolve(tzIch.ovOl(BOL[i],'uz')).catch(()=>null)}catch(_){}return OV[i]||Promise.resolve(null)};if(!REG)setTimeout(()=>BOL.forEach((_,i)=>ol(i)),200);
-  let holat=0,tugT=0,SRC=null,AN=null;const BUF=new Uint8Array(256);let lv=0;
-  const FQ=new Uint8Array(256);let jT=0;
-  const MO=d.querySelector('#bsMo'),MT=d.querySelector('#bsMt'),MS=d.querySelector('.bs-ms');let enS=.5;
-  const lab=now=>{if(!document.body.contains(d))return;let a=0,en=.5;if(d.classList.contains('gap')){if(AN&&SRC){AN.getByteTimeDomainData(BUF);let q=0;for(let i=0;i<BUF.length;i++){const v=(BUF[i]-128)/128;q+=v*v}a=Math.min(1,Math.sqrt(q/BUF.length)*6.5);AN.getByteFrequencyData(FQ);let lo=0,hi=0;for(let i=2;i<18;i++)lo+=FQ[i];for(let i=24;i<80;i++)hi+=FQ[i];en=Math.min(1,hi/(lo+1)*1.6)}else if(!AN||!SRC){const t=now/1000;a=Math.max(0,(.55+.45*Math.sin(t*15))*(.5+.5*Math.sin(t*5.3+1)))}}
-    lv+=(a-lv)*(a>lv?.6:.3);enS+=(en-enS)*.25;const ochiq=lv>.07;if(ochiq)jT=now;const kor=ochiq||now-jT<110;MS.style.opacity=kor?1:0;
-    if(kor){const L=Math.min(1,lv),k=(1-enS)*1.6*L,x1=46.6+k,x2=57.4-k,yc=36.9,top=yc+1.3-L*.5,bot=yc+1.4+L*5.4;
-      const hw=(x2-x1)/2;MO.setAttribute('d',`M${x1} ${yc} Q52 ${top} ${x2} ${yc} C${x2} ${yc+L*4.2} ${52+hw*.55} ${bot} 52 ${bot} C${52-hw*.55} ${bot} ${x1} ${yc+L*4.2} ${x1} ${yc}Z`);
-      MT.setAttribute('d',`M${52-2.2*L} ${bot-.9} Q52 ${bot-2.2*L} ${52+2.2*L} ${bot-.9} Q52 ${bot-.3} ${52-2.2*L} ${bot-.9}Z`);MT.setAttribute('opacity',(L>.4?.45:0))}
-    requestAnimationFrame(lab)};if(!REG)requestAnimationFrame(lab);
-  const tugadi=()=>{holat=2;d.classList.remove('gap');if(d.dataset.ket)yop()};
-  const brauzer=()=>{try{const u=new SpeechSynthesisUtterance(MATN);u.lang='uz-UZ';u.rate=.95;const v=speechSynthesis.getVoices().find(x=>/^(uz|tr)/i.test(x.lang));if(v)u.voice=v;u.onend=tugadi;u.onerror=tugadi;speechSynthesis.speak(u);return true}catch(_){return false}};
-  const ayt=()=>{if(holat||d.classList.contains('chiq')||!document.body.contains(d))return;holat=1;d.classList.add('gap');clearTimeout(tugT);tugT=setTimeout(tugadi,60000);
-    let ac=null;try{ac=tzIch.ac();if(ac&&ac.state!=='running')ac.resume()}catch(_){}
-    try{if(ac){AN=ac.createAnalyser();AN.fftSize=512;AN.smoothingTimeConstant=.35;AN.connect(ac.destination)}}catch(_){AN=null}
-    const chal=(i)=>new Promise(res=>{Promise.race([ol(i),new Promise(r=>setTimeout(()=>r(null),9000))]).then(a=>{if(d.classList.contains('chiq'))return res('x');
-      if(!a||!ac)return res(false);try{const bf=tzIch.dek(a);if(!bf)return res(false);const s=ac.createBufferSource();s.buffer=bf;s.connect(AN||ac.destination);SRC=s;s.onended=()=>res(true);s.start();setTimeout(()=>res(true),bf.duration*1000+1500)}catch(_){res(false)}})});
-    (async()=>{for(let i=0;i<BOL.length;i++){const r=await chal(i);if(r==='x')return;if(r===false){if(i===0){if(!brauzer())tugadi();return}break}}clearTimeout(tugT);tugadi()})()};
-  /* telefon ruxsat bersa — darhol, aks holda ekranga birinchi tegishda aytadi */
-  if(!REG)setTimeout(()=>{try{const ac=tzIch.ac();if(ac&&ac.state==='running')ayt();else if(ac)ac.resume().then(()=>{if(ac.state==='running')ayt()}).catch(()=>{})}catch(_){}},900);
-  if(!REG)d.addEventListener('pointerdown',ayt,{once:true});
-  const yop=()=>{if(d.classList.contains('chiq'))return;/* salom faqat shu sahifada — sahifa yopilsa ovoz ham to'xtaydi */try{if(SRC){SRC.onended=null;SRC.stop()}}catch(_){}try{speechSynthesis.cancel()}catch(_){}clearTimeout(tugT);try{sessionStorage.setItem('tz_bsh','1')}catch(_){}d.classList.add('chiq');setTimeout(()=>d.remove(),520)};
-  d.querySelector('.bs-go').addEventListener('click',()=>{if(REG)return yop();if(d.dataset.ket||holat===2)return yop();d.dataset.ket='1';ayt();d.classList.add('kut')})})();
+
+  const mouth=d.querySelector('#bsMo'),tongue=d.querySelector('#bsMt'),face=d.querySelector('.bs-ms');
+  const animate=now=>{
+    if(!d.isConnected||!d.classList.contains('gap'))return;
+    const l=(.55+.45*Math.sin(now*.013))*(.62+.38*Math.sin(now*.005+1)),yb=38+5.7*l;
+    face.style.opacity=l>.12?1:0;
+    mouth.setAttribute('d',`M46.6 36.9 Q52 38 57.4 36.9 Q57 ${yb} 52 ${yb} Q47 ${yb} 46.6 36.9Z`);
+    tongue.setAttribute('d',`M50 ${yb-.8} Q52 ${yb-2.4} 54 ${yb-.8}Z`);
+    tongue.setAttribute('opacity',l>.45?.45:0);
+    requestAnimationFrame(animate);
+  };
+  salute(d,animate);
+  d.querySelector('.bs-go').addEventListener('click',()=>{
+    try{sessionStorage.setItem('tz_bsh','1')}catch(_){}
+    d.classList.add('chiq');
+    setTimeout(()=>d.remove(),520);
+  },{once:true});
+})();
 /* til tanlash sahifasi — maket ko'rinishida (ro'yxat va tugma haqiqiy, tanlov o'zgaradi) */
 (function(){const TN={uz:'O‘zbekcha',kaa:'Qaraqalpaqsha',ru:'Русский',en:'English'};
   const tek=()=>{['kxTilP','kxOnb'].forEach(id=>{const o=document.getElementById(id);if(!o)return;const tl=o.querySelector('.kx-ob-b .kx-tl');if(!tl){const w0=o.querySelector('.tv-w');if(w0)w0.remove();o.classList.remove('tv-on');return}if(o.querySelector('.tv-w'))return;const ok=o.querySelector('#kxTlOk')||o.querySelector('.kx-ob-f [data-go="1"]'),hp=o.querySelector('.kx-help'),x=o.querySelector('#kxTlX');if(!ok)return;
@@ -7750,7 +7788,7 @@ function tzTgOn(t,f){const E=window.__tzTgE||(window.__tzTgE={});(E[t]=E[t]||[])
   if(W&&typeof W.receiveEvent==='function'){const o=W.receiveEvent;W.receiveEvent=function(t,d){try{rcv(t,d)}catch(e){}return o.apply(this,arguments)}}else window.Telegram.WebView=Object.assign(W||{},{receiveEvent:rcv});
   if(!window.TelegramGameProxy)window.TelegramGameProxy={receiveEvent:rcv};
   window.addEventListener('message',e=>{try{const m=typeof e.data==='string'?JSON.parse(e.data):e.data;if(m&&m.eventType)rcv(m.eventType,m.eventData)}catch(_){}})}catch(e){}})();
-if(INIT){tzTgEv('web_app_ready');tzTgEv('web_app_expand');tzTgEv('web_app_setup_swipe_behavior',{allow_vertical_swipe:false});setTimeout(()=>tzTgEv('web_app_expand'),1500)}
+if(INIT){if(!window.__tzEarlyTelegramReady)tzTgEv('web_app_ready');tzTgEv('web_app_expand');tzTgEv('web_app_setup_swipe_behavior',{allow_vertical_swipe:false});setTimeout(()=>tzTgEv('web_app_expand'),1500)}
 // ---------- 🖼 galereyadan qo'yilgan profil rasmlari (kod: f + 12 belgi) — butun ilovada (reyting, Oktagon, suhbat) ----------
 function tzRsK(){if(!window.__tzRsk){let o={};try{o=JSON.parse(localStorage.getItem('tz_rsk')||'{}')||{}}catch(e){}window.__tzRsk=o;window.__tzRsQ={};window.__tzRsY={};
   try{const r=JSON.parse(localStorage.getItem('tz_rasm')||'null');if(r&&r.id&&r.k)o[r.id]=r.k}catch(e){}}return window.__tzRsk}
