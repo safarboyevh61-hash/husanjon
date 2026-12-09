@@ -1,5 +1,5 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 382;
+const RELEASE = 383;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
@@ -79,4 +79,17 @@ self.addEventListener('fetch', e => {
     const hit = await cached();
     return hit ? (r.method === 'HEAD' ? new Response(null, {status: 200, headers: hit.headers}) : hit) : Response.error();
   }));
+});
+
+self.addEventListener('notificationclick', e => {
+  if (e.notification.tag !== 'testuz-lesson-cloud') return;
+  e.notification.close();
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    const client = list.find(c => {const u=new URL(c.url);return isLocal(u)&&isShell(u);});
+    if (client && client.focus) {
+      try {await client.focus();client.postMessage({t:'testuz-lesson-notification'});return;}catch(_){}
+    }
+    await self.clients.openWindow(new URL('?dars=1',BASE).href);
+  })());
 });
