@@ -1250,7 +1250,7 @@ function sirli(){const g=OYIN.find(x=>x.id==='sirli'),W=gmWin(g),S=aral(sozHovuz
 /* ===================== 🔥 olovni yoqish · 🗓 seriyalar · ❄ muzlatish · 🎮 yangi o'yinlar ===================== */
 // ---------- 🔊 qisqa ovozlar (WebAudio, faylsiz) ----------
 let SAC=null;
-function sfxAC(){try{if(!SAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SAC=new C()}if(SAC.state==='suspended')SAC.resume();return SAC}catch(e){return null}}
+function sfxAC(){try{if(document.hidden||window.__tzAudioInactive92)return null;if(!SAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SAC=new C()}if(SAC.state==='suspended')SAC.resume();return SAC}catch(e){return null}}
 function ton(ac,hz,t,d,v,tp){const o=ac.createOscillator(),g=ac.createGain();o.type=tp||'sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 function sfx(t){const ac=sfxAC();if(!ac)return;try{const n=ac.currentTime;
   if(t==='olov'){const len=Math.floor(ac.sampleRate*1.1),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
@@ -4259,7 +4259,7 @@ function tzOvOl(t,l){const k=l+'|'+t;if(TZ_OVK[k])return TZ_OVK[k];if(!API||(typ
 function tzOvTil(){return (typeof KXL==='string'&&TZ_TR[KXL])?KXL:'uz'}
 function tzOvMatn(S,l){const LT=TZ_TR[l]||null,kod=S===TZ_BOSH?'b':S===TZ_TIL?'t':S===TZ_KIR?'k':S===TZ_REG?'r':'u';return S.map((x,k)=>(LT&&LT[kod]&&LT[kod][k])||x[1])}
 function tzOvOldin(L){const l=tzOvTil();L.forEach(S=>tzOvMatn(S,l).forEach(t=>{TZ_OVN=TZ_OVN.then(()=>tzOvTil()===l?tzOvOl(t,l):null).catch(()=>null)}))}
-function tzTour(S,erkin,kalit,shart){S=S||TZ_TUR;try{if(S===TZ_REG)tzOvOldin([TZ_TUR])}catch(_){}kalit=kalit||(erkin?'tz_tour_r':'tz_tour');if(document.getElementById('tzTur'))return;const til0=(typeof KXL==='string'&&TZ_TR[KXL])?KXL:'uz',LT=TZ_TR[til0]||null,kod=S===TZ_BOSH?'b':S===TZ_TIL?'t':S===TZ_KIR?'k':S===TZ_REG?'r':'u';
+function tzTour(S,erkin,kalit,shart){if(document.hidden||window.__tzAudioInactive92)return;S=S||TZ_TUR;try{if(S===TZ_REG)tzOvOldin([TZ_TUR])}catch(_){}kalit=kalit||(erkin?'tz_tour_r':'tz_tour');if(document.getElementById('tzTur'))return;const til0=(typeof KXL==='string'&&TZ_TR[KXL])?KXL:'uz',LT=TZ_TR[til0]||null,kod=S===TZ_BOSH?'b':S===TZ_TIL?'t':S===TZ_KIR?'k':S===TZ_REG?'r':'u';
   const TZ_TUR_=S.map((x,k)=>[x[0],(LT&&LT[kod]&&LT[kod][k])||x[1]]);const o=document.createElement('div');o.id='tzTur';if(erkin)o.className='erkin';
   o.innerHTML='<div class="tu-ring" hidden></div><div class="tu-p"><canvas class="tu-orb" width="360" height="360"></canvas><div class="tu-nm">AI yordamchi</div><div class="tu-tx"></div><div class="tu-ov" hidden>🔊 Ovoz chiqishi uchun ekranga bosing</div><div class="tu-dt"></div><div class="tu-bt"><button class="tu-sk">O‘tkazib yuborish</button><button class="tu-nx">Keyingi ›</button></div><button class="tu-x" aria-label="Yopish">✕</button></div>';
   document.body.appendChild(o);const $q=s=>o.querySelector(s),cv=$q('.tu-orb'),cx=cv.getContext('2d'),ring=$q('.tu-ring'),tx=$q('.tu-tx'),pn=$q('.tu-p'),ovh=$q('.tu-ov');
@@ -4322,6 +4322,7 @@ function tzTour(S,erkin,kalit,shart){S=S||TZ_TUR;try{if(S===TZ_REG)tzOvOldin([TZ
     if(erkin&&sc===1){const t0=Math.min(...E.map(x=>x.getBoundingClientRect().top)),b0=Math.max(...E.map(x=>x.getBoundingClientRect().bottom));if(t0<pn.getBoundingClientRect().bottom+8||b0>innerHeight-8){try{E[Math.floor((E.length-1)/2)].scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}setTimeout(()=>{if(tirik)joy()},450)}}
     const R=E.map(x=>x.getBoundingClientRect()),r={left:Math.min(...R.map(x=>x.left)),top:Math.min(...R.map(x=>x.top))};r.width=Math.max(...R.map(x=>x.right))-r.left;r.height=Math.max(...R.map(x=>x.bottom))-r.top;const m=6;ring.hidden=false;o.classList.remove('qora');ring.style.cssText='left:'+(r.left-m)+'px;top:'+(r.top-m)+'px;width:'+(r.width+2*m)+'px;height:'+(r.height+2*m)+'px';const ph=pn.offsetHeight+22,pas=innerHeight-(r.top+r.height),tep=r.top;pn.classList.toggle('tepa',erkin||(pas<ph&&tep>pas))};
   const yop=()=>{if(!tirik)return;tirik=false;ses++;jim();LS.set(kalit,'1');removeEventListener('resize',joy);removeEventListener('scroll',joy,true);clearInterval(kz);o.classList.add('ket');setTimeout(()=>o.remove(),300)};
+  o.__tzCloseAudio92=yop;
   const bor=n=>{if(!tirik)return;if(n>=TZ_TUR_.length)return yop();i=n;joy(1);tx.textContent=TZ_TUR_[i][1];$q('.tu-dt').innerHTML=TZ_TUR_.map((x,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('');
     $q('.tu-nx').textContent=i===TZ_TUR_.length-1?(LT?LT.bs:'Boshlash ▶'):(LT?LT.nx:'Keyingi ›');$q('.tu-sk').hidden=i===TZ_TUR_.length-1;if(TZ_TUR_[i+1])ol(TZ_TUR_[i+1][1]);ayt(TZ_TUR_[i][1],()=>{if(i<TZ_TUR_.length-1)bor(i+1);else if(erkin){ring.hidden=true;setTimeout(yop,2500)}})};
   $q('.tu-nx').onclick=()=>bor(i+1);$q('.tu-sk').onclick=yop;$q('.tu-x').onclick=yop;addEventListener('resize',joy);let kz=0;if(erkin){addEventListener('scroll',joy,true);kz=setInterval(()=>{try{const tn=(typeof KXL==='string'&&TZ_TR[KXL])?KXL:'uz';if(tn!==til0){yop();LS.set(kalit,null);try{tzOvOldin([TZ_TIL,TZ_KIR,TZ_REG])}catch(_){}return}if(shart?!shart():(prof()||!document.getElementById('ln').getClientRects().length))yop()}catch(_){}},500)}
@@ -6140,7 +6141,7 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
       const img=document.createElement('img');img.alt='';img.src='data:image/webp;base64,'+MS_PIN.robot;
       const label=document.createElement('span');button.append(img,label);
       button.addEventListener('click',()=>{
-        if(!sectionVoice)return;
+        if(!sectionVoice){syncStage();return;}
         sectionVoice.pause();try{sectionVoice.currentTime=0}catch(_){}
         sectionVoice.done90=false;sectionVoice.started90=false;trySection();
       });
@@ -6159,15 +6160,21 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
     @keyframes tzEntryPulse91{to{filter:drop-shadow(0 0 6px #77eaff);transform:scale(1.12)}}
     @media(prefers-reduced-motion:reduce){.tz-entry-helper91.is-speaking img{animation:none}}
   </style>`);
+  function releaseAudio92(a){
+    if(!a)return;
+    try{a.pause();}catch(_){}
+    try{a.removeAttribute('src');a.load();}catch(_){}
+  }
   function quietSection(){
     const a=sectionVoice;sectionVoice=null;
-    if(a){a.pause();window.__tzIntroVoiceActive=false;}activeHelper?.classList.remove('is-speaking');
+    if(a){releaseAudio92(a);window.__tzIntroVoiceActive=false;}activeHelper?.classList.remove('is-speaking');
   }
   function trySection(){
-    const a=sectionVoice;if(!a||a.done90||a.started90)return;
+    const a=sectionVoice;if(!a||a.done90||a.started90||document.hidden||window.__tzAudioInactive92)return;
     try{const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}
   }
   function syncStage(){
+    if(document.hidden||window.__tzAudioInactive92)return false;
     if(splashGate&&splashGate.isConnected&&!splashGate.classList.contains('chiq'))return false;
     const p=document.getElementById('kxTilP'),ob=document.getElementById('kxOnb');
     const panel=p&&!p.classList.contains('kx-out')?p:ob&&!ob.classList.contains('kx-out')?ob:null;
@@ -6192,7 +6199,29 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
   document.addEventListener('click',e=>{
     if(e.isTrusted&&sectionVoice&&!e.target?.closest?.('[data-l],[data-tl],[data-go],[data-u],#kxTlOk,#kxTlX,.tv-ok,.tv-x,#kxOTg,#kxSkip,.tz-entry-helper91'))trySection();
   },true);
-  addEventListener('pagehide',quietSection,{once:true});
+  function leaveAudio92(){
+    window.__tzAudioInactive92=true;
+    stopIntro(true);quietSection();pickKey='';
+    try{document.getElementById('tzTur')?.__tzCloseAudio92?.()}catch(_){}
+    try{orOvS.toxta()}catch(_){}
+    try{msOv.jim()}catch(_){}
+    try{window.speechSynthesis?.cancel()}catch(_){}
+    try{if(SAC){const ctx=SAC;SAC=null;const task=ctx.close();if(task&&task.catch)task.catch(()=>{});}}catch(_){}
+    try{if(navigator.mediaSession){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null;}}catch(_){}
+  }
+  function enterAudio92(){if(!document.hidden)window.__tzAudioInactive92=false;}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveAudio92();else enterAudio92()});
+  document.addEventListener('freeze',leaveAudio92);
+  document.addEventListener('resume',enterAudio92);
+  addEventListener('pagehide',leaveAudio92);
+  addEventListener('pageshow',enterAudio92);
+  addEventListener('blur',leaveAudio92);
+  addEventListener('focus',enterAudio92);
+  try{tzTgOn('visibility_changed',d=>{if(d?.is_visible===false)leaveAudio92();else if(d?.is_visible===true)enterAudio92()});
+    tzTgOn('deactivated',leaveAudio92);tzTgOn('activated',enterAudio92);
+    const api=window.Telegram?.WebApp;
+    api?.onEvent?.('deactivated',leaveAudio92);api?.onEvent?.('activated',enterAudio92);
+  }catch(_){}
   let heard=false, skip=false, registered=false;
   try{heard=sessionStorage.getItem(voiceKey)==='1';
     skip=sessionStorage.getItem('tz_bsh')==='1'||sessionStorage.getItem('tz_sp')==='test';
@@ -6209,15 +6238,13 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
       if(ended)return;
       ended=true;
       window.__tzIntroVoiceActive=false;
-      if(pause)player.pause();
+      if(pause)releaseAudio92(player);
       document.removeEventListener('click',gesture,true);
-      removeEventListener('pagehide',onHide);
       if(guideObserver)guideObserver.disconnect();
       if(splash)splash.classList.remove('gap');
     };
-    const onHide=()=>stop(true);
     function play(){
-      if(ended||started)return;
+      if(ended||started||document.hidden||window.__tzAudioInactive92)return;
       try{const p=player.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}
     }
     player.addEventListener('playing',()=>{
@@ -6237,7 +6264,6 @@ html body #tzQulf.qlv{overflow-y:auto!important;justify-content:flex-start!impor
     player.addEventListener('ended',()=>stop());
     player.addEventListener('error',()=>stop());
     document.addEventListener('click',gesture,true);
-    addEventListener('pagehide',onHide,{once:true});
     player.src=new URL('testuz-salom-89.mp3',document.baseURI).href;
     if(!heard)play(); // Telegram/Chrome may require the real first click above.
     return stop;
