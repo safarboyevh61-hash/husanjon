@@ -1,9 +1,9 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 369;
+const RELEASE = 370;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
-const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'tz-3.js', 'tz-4.js',
+const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'testuz-entry-guides.js', 'tz-3.js', 'tz-4.js',
   'tz-d1.js', 'tz-d2.js', 'tz-d3.js', 'tz-d4.js'];
 const CORE = [SHELL.href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + RELEASE, BASE).href)];
 const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
