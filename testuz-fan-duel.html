@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz" data-duel-build="401"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1937"><title>Fan dueli · TestUz</title>
+<!doctype html><html lang="uz" data-duel-build="402"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1937"><title>Fan dueli · TestUz</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#06132b;color:#f3f8ff;--gold:#ffd34f}
@@ -115,7 +115,7 @@ main:has(#lobby:not([hidden])) #caption{
 #lobby .fan-icon{font-size:clamp(1.15rem,6.6vw,2.1rem);width:1.26em;text-align:center;flex:none;line-height:1;filter:drop-shadow(0 2px 2px #000a)}
 </style></head>
 <body><main>
-<header><a href="./?tzDuelReturn=1">‹ Fanlar</a><span class="lockup">Test<i>Uz</i> · FAN DUELI</span><button id="voice" aria-pressed="true">🔊 Ovoz</button></header>
+<header><a id="duelBack" href="./?tzDuelReturn=1">‹ Fanlar</a><span class="lockup">Test<i>Uz</i> · FAN DUELI</span><button id="voice" aria-pressed="true">🔊 Ovoz</button></header>
 <h1>JAVOB BERA OLASIZMI?</h1><p id="caption"></p>
 <section id="lobby" class="view lobby"><div class="duel-reference" aria-hidden="true"><img src="./testuz-fan-duel-art-401.webp" alt="" width="844" height="1863" decoding="async"></div><div class="showcase"><div id="heroIcon"></div><h2 id="fanName"></h2><p>Bilimingizni raqib bilan sinang</p><div class="badges"><span>👥 2 o‘yinchi</span><span>📝 10 savol</span><span>⏱ Har biriga 10 soniya</span></div></div>
 <button id="match" class="cta">⚡ Raqib topish</button><p id="status" role="status"></p><div id="fans" aria-label="Boshqa fanlar"></div></section>
@@ -130,13 +130,15 @@ main:has(#lobby:not([hidden])) #caption{
 <section id="result" class="view" hidden><h2 id="resultTitle"></h2><p id="resultScore"></p><p id="resultNote"></p><ol id="summary"></ol><button id="again" class="cta">Yana raqib topish</button></section>
 </main><script src="./config.js?v=375"></script><script>(()=>{'use strict';
 const $=i=>document.getElementById(i), names={geo:['Geografiya','🌍'],bio:['Biologiya','🧬'],kim:['Kimyo','⚗️'],fiz:['Fizika','⚡'],mat:['Matematika','📐'],tar:['Tarix','🏛️'],ing:['Ingliz tili','🔤'],ona:['Ona tili','✍️'],adb:['Adabiyot','📚'],rus:['Rus tili','📘']};
-let sub=new URLSearchParams(location.search).get('fan');if(!Object.hasOwn(names,sub))sub='geo';
+const query=new URLSearchParams(location.search),fromGames=query.get('from')==='games';
+if(fromGames){$('duelBack').href='./?tzRaceReturn=1';$('duelBack').textContent='‹ O‘yinlar'}
+let sub=query.get('fan');if(!Object.hasOwn(names,sub))sub='geo';
 const [name,icon]=names[sub];
 $('caption').textContent=name+' · 1 × 1 onlayn';$('fanName').textContent=name;$('heroIcon').textContent=icon;
 $('fans').replaceChildren(...Object.entries(names).map(([key,[label,em]])=>{
  const a=document.createElement('a'),art=document.createElement('span'),caption=document.createElement('span');
  const fanArt={geo:'🌍',bio:'🌿',kim:'⚗️',fiz:'⚛️',mat:'📐',tar:'🏛️',ing:'🇬🇧',ona:'📖',adb:'📚',rus:'🇷🇺'};
- art.className='fan-icon';art.setAttribute('aria-hidden','true');art.textContent=fanArt[key]||em;caption.textContent=label;a.append(art,caption);a.href='?fan='+key;
+ art.className='fan-icon';art.setAttribute('aria-hidden','true');art.textContent=fanArt[key]||em;caption.textContent=label;a.append(art,caption);a.href='?fan='+key+(fromGames?'&from=games':'');
  if(key===sub)a.setAttribute('aria-current','page');return a;
 }));
 const dots=Array.from({length:10},(_,i)=>{const e=document.createElement('span');e.textContent=i+1;return e});$('dots').replaceChildren(...dots);

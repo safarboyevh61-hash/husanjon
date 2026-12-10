@@ -7904,6 +7904,16 @@ html body #tzGames #tzRaceBtn.tz-race-has-art{display:block;min-height:0;aspect-
 html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;width:100%;height:auto;max-width:none;margin:0;object-fit:contain;aspect-ratio:2/1}
 
 </style>
+<style id="tzGamesFanDuel402">
+#tzGames #tzGamesDuel{box-sizing:border-box;display:grid;overflow:hidden;width:100%;margin:12px 0 18px;border:1px solid #58b7ffa8;border-radius:21px;color:#f8fbff;background:linear-gradient(155deg,#064d9f,#081f54 60%,#0a122c);box-shadow:0 9px 22px #0b255e4d,inset 0 0 14px #2480e399;text-decoration:none;position:relative;font-family:system-ui,sans-serif}
+#tzGames #tzGamesDuel:focus-visible{outline:3px solid #ffc64e;outline-offset:3px}
+#tzGames #tzGamesDuel .tz-gd-art{display:block;overflow:hidden;position:relative;aspect-ratio:844/400;border-bottom:1px solid #80c9ff99;background:radial-gradient(circle at 30% 45%,#287ab5,#041f55 66%)}
+#tzGames #tzGamesDuel .tz-gd-art img{position:absolute;display:block;top:0;left:0;width:100%;height:auto;transform:translateY(-22.17%);pointer-events:none}
+#tzGames #tzGamesDuel .tz-gd-details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:11px 13px}
+#tzGames #tzGamesDuel .tz-gd-title{display:block;font-weight:950;font-size:clamp(1.05rem,4.6vw,1.55rem);line-height:1.1;text-shadow:0 2px 4px #0009}
+#tzGames #tzGamesDuel .tz-gd-meta{display:block;color:#c5e1ff;font:650 clamp(.68rem,3vw,.89rem)/1.25 system-ui,sans-serif;margin-top:4px}
+#tzGames #tzGamesDuel .tz-gd-go{border-radius:999px;background:linear-gradient(#ffe988,#f4a209);border:1px solid #fff4b1;padding:7px 10px;color:#321701;font-weight:900;font-size:clamp(.67rem,3vw,.86rem);white-space:nowrap;box-shadow:0 0 8px #ffc44f91}
+</style>
 <script id="tzRaceEntry">
 (function(){
   var back=new URLSearchParams(location.search).get('tzRaceReturn')==='1';
@@ -7918,6 +7928,12 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
       art.addEventListener('load',function(){if(art.naturalWidth){fallback.hidden=true;art.hidden=false;b.classList.add('tz-race-has-art');}},{once:true});
       b.append(fallback,art);b.addEventListener('click',function(){location.assign('https://testuz-qorli-dovon.onrender.com/');});G.insertBefore(b,anchor);
       art.src='./testuz-race-banner-393.webp';
+    }
+    if(anchor&&!G.querySelector('#tzGamesDuel')){
+      var duel=document.createElement('a');duel.id='tzGamesDuel';duel.href='./testuz-fan-duel.html?fan=geo&from=games';
+      duel.setAttribute('aria-label','Fan dueli: ikki kishilik onlayn o‘yin');
+      duel.innerHTML='<span class="tz-gd-art" aria-hidden="true"><img src="./testuz-fan-duel-art-401.webp" alt="" width="844" height="1863" loading="lazy" decoding="async"></span><span class="tz-gd-details"><span><b class="tz-gd-title">Fan dueli</b><small class="tz-gd-meta">1 × 1 onlayn · 10 ta fan</small></span><span class="tz-gd-go" aria-hidden="true">O‘ynash ›</span></span>';
+      G.insertBefore(duel,anchor);
     }
     if(back){
       var nav=document.querySelector('#tzNav [data-nv="game"]');
