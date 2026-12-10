@@ -4703,7 +4703,7 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
 (function(){
   var A=window.TZ_ART||{};
   // [rasm kaliti, ilovadagi fan, nomi]
-  var FANS=[['kim','kim','Kimyo'],['bio','bio','Biologiya'],['geo','geo','Geografiya'],['ing','ing','Ingliz tili'],['mat','mat','Matematika'],['tar','tar','Tarix'],['fiz','fiz','Fizika'],['ona','ona','Ona tili'],['adb','ona','Adabiyot']];
+  var FANS=[['kim','kim','Kimyo'],['bio','bio','Biologiya'],['geo','geo','Geografiya'],['ing','ing','Ingliz tili'],['mat','mat','Matematika'],['tar','tar','Tarix'],['fiz','fiz','Fizika'],['ona','ona','Ona tili'],['adb','ona','Adabiyot'],['rus','rus','Rus tili']];
   // savollar soni va vaqt — ilovadagi imtihon sozlamalaridan
   var INFO={geo:{ms:{n:45,min:150,x:'darslik masalalari va yozma topshiriqlar'},at:{n:50,min:120,x:'fan va pedagogik mahorat savollari'}},
     tar:{ms:{n:45,min:150,x:'35 ta test + 10 ta yozma topshiriq'},at:{n:50,min:120,x:'40 ta tarix + 10 ta pedagogik mahorat'}},
@@ -4742,13 +4742,14 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
       '<div class="l9-hero"><img alt="" src="'+(V.hero||'')+'"><h2>Imtihonga <i>tayyorlaning!</i></h2><p>Milliy sertifikat va Attestatsiya formatidagi testlar</p></div>'+
       '<button class="l9-big" data-a="tur" data-t="ms"><img alt="" src="'+(V.hero||'')+'"><div><b>Milliy sertifikat testlari</b><small>Imtihonga tayyorgarlik uchun mashq formati</small></div><i class="l9-ar">›</i></button>'+
       '<button class="l9-big pu" data-a="tur" data-t="at"><img alt="" src="'+(V.clip||'')+'"><div><b>Attestatsiya testlari</b><small>O‘qituvchilar uchun: fan + pedagogik mahorat</small></div><i class="l9-ar">›</i></button>'+
-      '<button class="l9-row" data-a="fanlar"><img alt="" src="'+(V.book||'')+'"><b>Barcha 9 ta fan bo‘yicha testlar</b><i class="l9-ar">›</i></button></div>';return h}
+      '<button class="l9-row" data-a="fanlar"><img alt="" src="'+(V.book||'')+'"><b>Fanlar bo‘yicha testlar va duellar</b><i class="l9-ar">›</i></button></div>';return h}
     if(st.v==='b'){h=l9hd('Ta’lim yo‘nalishlari','back')+'<div class="l9-bd"><div class="l9-sh"><b>Fanni tanlang</b></div><div class="l9-g3">'+
-      FANS.map(function(F){var ok=tayyor(F[1]);return '<button class="l9-f'+(ok?'':' tz')+'" data-a="fan" data-k="'+F[0]+'" aria-label="'+esc(F[2])+'">'+l9ic(F[0])+'<b>'+esc(F[2])+'</b>'+(ok?'':'<em>Tez orada</em>')+'</button>'}).join('')+'</div></div>';return h}
+      FANS.map(function(F){var ok=tayyor(F[1]);return '<button class="l9-f'+(ok?'':' tz')+'" data-a="fan" data-k="'+F[0]+'" aria-label="'+esc(F[2])+'">'+l9ic(F[0])+'<b>'+esc(F[2])+'</b>'+(ok||!st.tur?'':'<em>Imtihon tez orada</em>')+'</button>'}).join('')+'</div></div>';return h}
     if(st.v==='c'){var F=fan(st.k),I=INFO[F[1]];h=l9hd(esc(F[2]),'back')+'<div class="l9-bd"><div class="l9-fh">'+l9ic(F[0])+'<div><b>'+esc(F[2])+'</b><small>O‘z bilimingizni sinab ko‘ring!</small></div></div>'+
-      '<button class="l9-big" data-a="tur2" data-t="ms"><img alt="" src="'+(V.hero||'')+'"><div><b>Milliy sertifikat testi</b><small>'+I.ms.n+' ta savol • '+I.ms.min+' daqiqa</small></div><i class="l9-ar">›</i></button>'+
+      '<a class="l9-row tz-duel-link" href="./testuz-fan-duel.html?fan='+F[0]+'"><span aria-hidden="true">⚡</span><b>Onlayn fan dueli<small>1 × 1 · 10 ta savol · Har biriga 10 soniya</small></b><i class="l9-ar">›</i></a>'+
+      (I?'<button class="l9-big" data-a="tur2" data-t="ms"><img alt="" src="'+(V.hero||'')+'"><div><b>Milliy sertifikat testi</b><small>'+I.ms.n+' ta savol • '+I.ms.min+' daqiqa</small></div><i class="l9-ar">›</i></button>'+
       '<button class="l9-big pu" data-a="tur2" data-t="at"><img alt="" src="'+(V.clip||'')+'"><div><b>Attestatsiya testi</b><small>'+I.at.n+' ta savol • '+I.at.min+' daqiqa</small></div><i class="l9-ar">›</i></button>'+
-      '<button class="l9-row" data-a="baza"><img alt="" src="'+(V.book||'')+'"><b>'+esc(F[2])+' test bazasi<small>To‘plamlar, mavzular va natijalar</small></b><i class="l9-ar">›</i></button></div>';return h}
+      '<button class="l9-row" data-a="baza"><img alt="" src="'+(V.book||'')+'"><b>'+esc(F[2])+' test bazasi<small>To‘plamlar, mavzular va natijalar</small></b><i class="l9-ar">›</i></button>':'')+'</div>';return h}
     if(st.v==='e')return null;
     var F2=fan(st.k),I2=INFO[F2[1]][st.tur],n=narx(st.tur);
     h=l9hd(TUR[st.tur][0],'back')+'<div class="l9-bd"><div class="l9-st">'+l9ic(F2[0])+'<span class="l9-chip">'+TUR[st.tur][1]+' '+TUR[st.tur][0]+'</span><h2>'+esc(F2[2])+'</h2><p class="l9-ct"><b>'+I2.n+'</b> ta savol &nbsp;•&nbsp; <b>'+I2.min+'</b> daqiqa</p><button class="l9-go" data-a="go">Testni boshlash</button></div>'+
@@ -4802,7 +4803,7 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
   H.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
     if(a==='tur'){st.tur=b.dataset.t;st.v='b';draw()}
     else if(a==='fanlar'){st.tur=null;st.v='b';draw()}
-    else if(a==='tz9'){toast('Rus tili testlari tez orada yuklanadi');return}if(a==='fan'){var FF=fan(b.dataset.k);if(!tayyor(FF[1])){toast(FF[2]+' testlari tez orada yuklanadi');return}st.k=b.dataset.k;st.v=st.tur?'d':'c';st.tf=!!st.tur;draw()}
+    else if(a==='tz9'){toast('Rus tili testlari tez orada yuklanadi');return}if(a==='fan'){var FF=fan(b.dataset.k);if(!FF)return;st.k=b.dataset.k;if(st.tur&&!tayyor(FF[1])){toast(FF[2]+' imtihon testlari tez orada. Onlayn duel hozir ochiq.');st.tur=null}st.v=st.tur?'d':'c';st.tf=!!st.tur;draw()}
     else if(a==='tur2'){st.tur=b.dataset.t;st.v='d';draw()}
     else if(a==='baza')baza();
     else if(a==='bell'){if(window.tzBildir)window.tzBildir()}
@@ -4857,8 +4858,10 @@ html.hb-hlock #fanlar[data-v="main"] #tzHm{position:fixed;left:8px;right:8px;top
       else if(a==='chat')bos('#kxHome .ch-go')||ko('#kxHome .ch-c');
       else if(a==='bil')bos('#kxHome .ig-go2')||ko('#kxHome .ig-hc')})})();
   window.tzHub={och:och,yop:yop};
+  if(new URLSearchParams(location.search).get('tzDuelReturn')==='1'){setTimeout(function(){try{history.replaceState(null,'',location.pathname)}catch(_){}och('b')},550)}
 })();
 </script>
+<style> #tzHub .tz-duel-link{box-sizing:border-box;text-decoration:none;color:#fff!important;background:linear-gradient(132deg,#163d89,#252164)!important;border:1px solid #476fd4!important;margin:10px 0 12px;min-height:64px} #tzHub .tz-duel-link b{color:#fff!important;flex:1} #tzHub .tz-duel-link small{display:block;color:#dce8ff!important;font-size:.73rem} #tzHub .tz-duel-link>span{display:grid;place-items:center;font-size:23px;min-width:34px} #tzHub .tz-duel-link .l9-ar{color:#ffd663!important}</style>
 <style id="tzMtCss">
 /* ===== 📚 MAVZULASHGAN TESTLAR (v127): fan → sinf → rejim → ilon izi / erkin → 15 ta savol → natija ===== */
 #tzMt{position:fixed;inset:0;z-index:8992;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
