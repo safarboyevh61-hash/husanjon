@@ -947,6 +947,40 @@ function krQo(b,d){const j=KRJ();j[b]=Math.max(0,Math.floor(+j[b]||0)+d);LS.set(
 if(!LS.get('tz_kr_mig')){if(!LS.get('tz_bl_mig')&&ownr()){LS.set('tz_pay_ms',ownr());LS.set('tz_pay_at',ownr())}
   ['ms','at'].forEach(b=>{if((ownr()&&LS.get('tz_pay_'+b)===ownr())||LS.get('tz_pay_pend_'+b))krQo(b,1);LS.set('tz_pay_'+b,null);LS.set('tz_pay_pend_'+b,null)});LS.set('tz_bl_mig','1');LS.set('tz_kr_mig','1')}
 const blBepul=()=>isDev()||proOn();
+// The 14-day offer is a separate exam entry, never an entitlement or payment.
+const PROMO410_START=Date.parse('2026-12-10T16:56:00+05:00');
+const PROMO410_END=PROMO410_START+14*86400000;
+const promo410Date=new Intl.DateTimeFormat('uz-Latn-UZ',{timeZone:'Asia/Tashkent',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(PROMO410_END);
+const promo410Active=b=>{if(b!=='ms'&&b!=='at')return false;const t=now();return t>=PROMO410_START&&t<PROMO410_END;};
+const promo410Text=()=>promo410Date+' gacha · To‘lov talab qilinmaydi';
+const promo410Mark=(extra='')=>'<div class="tz-promo410" data-promo410><button type="button" class="tz-promo410-go" '+extra+'>Siz uchun bepul</button><small>'+esc(promo410Text())+'</small></div>';
+let promo410GeoPass='';
+function promo410Geo(b){
+ if(!promo410Active(b))return false;
+ const button=$(b==='ms'?'b1':'b2');if(!button)return false;
+ promo410GeoPass=b;
+ try{button.click()}finally{promo410GeoPass=''}
+ return true;
+}
+window.tzExamPromo410=Object.freeze({active:promo410Active,label:promo410Text,start(b,f){
+ if(!promo410Active(b))return false;
+ if(f==='geo')return promo410Geo(b);
+ if(f===FZF&&FZD[f]&&$('fzMs')&&$('fzAt')&&!$('tzFan').classList.contains('hid')){fzBosh(b,true);return true;}
+ return false;
+}});
+function promo410Prune(){
+ if(promo410Active('ms'))return;
+ document.querySelectorAll('[data-promo410]').forEach(e=>e.remove());
+}
+const promo410Schedule=()=>{
+ const delay=PROMO410_END-now();
+ if(delay<=0){promo410Prune();return}
+ setTimeout(promo410Prune,Math.min(delay+250,2147480000));
+};
+promo410Schedule();
+addEventListener('pageshow',promo410Prune);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)promo410Prune()});
+
 // 👨‍💻 dasturchi kodi — botda tekshiriladi (parol sahifa kodida saqlanmaydi)
 async function devTek(kod,yangi){kod=String(kod||'').trim();if(kod.length<4)return{ok:false,err:'✍️ Dasturchi kodini yozing'};
   if(!API)return{ok:false,err:'🤖 Avval ilovani bot orqali oching: @TestUz_Sertifikat_Bot → /start → «🚀 Testni boshlash»'};
@@ -985,11 +1019,12 @@ async function blSync(){if(!API)return;const r=await call('bolim',INIT?{init:INI
 // Telegram orqali to'langan testni ishlatish (bot kodni «ishlatildi» deb belgilaydi) → shu qurilmada 1 ta test
 async function blTg(b){if(!(INIT||SS)||!API)return false;const r=await call('qatnash',{init:INIT,b,uid:UID},15000);if(r&&r.ok){KRS[b]=Math.max(0,+r.qoldi||0);krQo(b,1);return true}return false}
 // 💳 to'lov oynasi: har bir testda qatnashish — alohida to'lov
-function blOyna(b,davom){const B=BL[b],nx=narx(b);
+function blOyna(b,davom,free){const B=BL[b],nx=narx(b),offer=!!free&&promo410Active(b);
   const A3=window.TZ_BLART||{},a3=k=>A3[b+k]?`<img class="b3-a b3-${k}" alt="" src="${A3[b+k]}">`:'';
   const sh=pfSheet(`<div class="b3-top"><button type="button" class="b3-bk" data-x aria-label="Orqaga">←</button><i class="b3-lg"></i><b>Test<i>Uz</i></b><em>⋮</em></div><div class="b3-pan"><div class="bl-hd b3-h${b}" style="--a:${B.c[0]};--b:${B.c[1]}">${a3('l')||`<span>${B.e}</span>`}<div><small>💳 Testda qatnashish</small><b>${b==='ms'?'Milliy sertifikat':B.n} testi</b></div>${a3('r')}</div>${b==='at'&&A3.fan?`<img class="b3-fan" alt="" src="${A3.fan}">`:''}
    <ul class="bl-ich">${B.ich.map(x=>'<li>'+x+'</li>').join('')}</ul>
    ${b==='ms'&&window.TZ_BLNAT?`<img class="b3-nat" alt="Namuna sertifikat" src="${window.TZ_BLNAT}">`:sonN(nx)===10000&&document.querySelector('img.bill')?`<img class="bl-bill" alt="10 000 so‘m" src="${document.querySelector('img.bill').src}">`:''}<div class="bl-pr"><small>Har bir testda qatnashish</small>${esc(nx)}</div><small class="bl-prs">1 ta to‘lov = 1 ta test · kod faqat 1 marta ishlaydi</small>
+   ${offer?promo410Mark('id="blFree410"'):''}
    <button type="button" class="bl-pro" id="blPro"><span>👑</span><div><b>PRO bilan — hammasi bepul</b><small>Cheksiz test va o‘yinlar · 1 oy — ${esc(narx('p1'))}</small></div><em>›</em></button>
    <div class="bl-card"><small>AloqaBank · UZCARD</small><b>5614 6887 0951 6164</b><span>KHUSAN SAFARBOYEV</span><button type="button" id="blCp">📋 Nusxa</button></div>
    <ol class="bl-st"><li>Kartaga <b>${esc(nx)}</b> o‘tkazing (Payme, Click, Uzum yoki bank ilovasi).</li><li><b>«🤖 Chekni botga yuborish»</b>ni bosing va chek skrinshotini yuboring.</li><li>To‘lov tasdiqlangach, bot <b>kirish kodi</b>ni yuboradi — kod <b>1 ta test</b>ni ochadi va faqat <b>1 marta</b> ishlaydi.${(INIT||SS)?' Telegram orqali kirgansiz — kod shart emas: «To‘lov qildim — tekshirish»ni bosing.':''}</li></ol>
@@ -1000,6 +1035,11 @@ function blOyna(b,davom){const B=BL[b],nx=narx(b);
   const M=(t,ok)=>{const e=sh.o.querySelector('#blMsg');e.className='bl-msg '+(ok?'ok':'no');e.innerHTML=t};let bitdi=false;
   const tayyor=(t)=>{if(bitdi)return;bitdi=true;M(t||'✅ To‘lov tasdiqlandi — test boshlanmoqda!',true);setTimeout(()=>{sh.close();if(davom)setTimeout(davom,250)},1100)};
   sh.o.querySelector('#blCp').onclick=()=>{try{copyCard()}catch(e){}M('📋 Karta raqami nusxalandi: 5614 6887 0951 6164',true)};
+  const promoButton=sh.o.querySelector('#blFree410');if(promoButton)promoButton.onclick=()=>{
+    if(bitdi)return;
+    if(!promo410Active(b)){promo410Prune();M('Bepul aksiya yakunlandi. Odatdagi to‘lov tartibi amal qiladi.',false);return;}
+    bitdi=true;sh.close();free();
+  };
   sh.o.querySelector('#blBot').onclick=()=>blBot(b);
   sh.o.querySelector('#blPro').onclick=()=>{sh.close();setTimeout(proPage,250)};
   const inp=sh.o.querySelector('#blIn'),gb=sh.o.querySelector('#blGo'),go=async()=>{if(gb.disabled)return;gb.disabled=true;M('⏳ Kod tekshirilmoqda…',true);const r=await blQolla(inp.value);gb.disabled=false;if(r.err){M(r.err);return}
@@ -1015,7 +1055,7 @@ function blOyna(b,davom){const B=BL[b],nx=narx(b);
     if((KRS[b]||0)>0&&await blTg(b)){tayyor();return}ch.disabled=false;ch.textContent='🔄 To‘lov qildim — tekshirish';
     M(x?'⏳ To‘lov hali tasdiqlanmagan. Admin tekshirgach, bot xabar yuboradi — keyin shu tugmani yana bosing.':'⚠️ Bot bilan aloqa bo‘lmadi. Internetni tekshiring.')};
   if(API)blSync().then(async()=>{if(!sh.o.isConnected||bitdi)return;if(blBepul()){tayyor('⭐ TESTUZ PRO faol — hammasi bepul!');return}
-    if((INIT||SS)&&(KRS[b]||0)>0){M('✅ To‘langan testingiz topildi…',true);if(await blTg(b))tayyor()}});
+    if(!offer&&(INIT||SS)&&(KRS[b]||0)>0){M('✅ To‘langan testingiz topildi…',true);if(await blTg(b))tayyor()}});
   return sh}
 // yangi test boshlanishidan oldin: 🎟 to'langan test bormi?
 function blTasdiq(b,n,fn){const B=BL[b];const sh=pfSheet(`<div class="bl-hd" style="--a:${B.c[0]};--b:${B.c[1]}"><span>${B.e}</span><div><small>🎟 To‘langan testlar: ${n} ta</small><b>${B.n} testi</b></div></div>
@@ -1028,16 +1068,22 @@ const blYangi=b=>{try{return b==='ms'?!exStarted:!atStarted&&!window.atDone}catc
 function blStart(b){const id=b==='ms'?'b1':'b2';if(!blBepul()){if(krN(b)<1){blOyna(b,()=>blStart(b));return}krQo(b,-1)}BLPASS=b;$(id).click()}
 Object.keys(GATE).forEach(id=>{const e=$(id);if(!e)return;e.addEventListener('click',ev=>{const b=GATE[id];
   if(BLPASS===b){BLPASS='';return}
+  if(promo410GeoPass===b&&promo410Active(b))return;
   if(AUD||AUDA||window.__atRnd||blBepul()||!blYangi(b))return;
   ev.preventDefault();ev.stopImmediatePropagation();
   const n=krN(b);if(n>0){blTasdiq(b,n,()=>blStart(b));return}
   if((INIT||SS)&&API&&(KRS[b]||0)>0){blTasdiq(b,KRS[b],async()=>{const w=pfSheet('<h3 class="pf-sht">⏳ To‘lov tekshirilmoqda…</h3>','dark');const ok=await blTg(b);w.close();if(ok)setTimeout(()=>blStart(b),250);else blOyna(b,()=>blStart(b))});return}
-  blOyna(b,()=>blStart(b))},true)});
+  blOyna(b,()=>blStart(b),()=>promo410Geo(b))},true)});
 // bo'lim tugmalari ostida: narx doim ko'rinadi
 function blPaint(){[['b1','ms'],['b2','at']].forEach(([id,b])=>{const e=$(id);if(!e)return;let t=$('blt_'+id);
-  if(!t){t=document.createElement('div');t.id='blt_'+id;e.insertAdjacentElement('afterend',t);t.onclick=()=>{if(!blOch(b))blOyna(b,()=>blStart(b))}}
+  if(!t){t=document.createElement('div');t.id='blt_'+id;e.insertAdjacentElement('afterend',t);t.onclick=()=>{if(!blOch(b))blOyna(b,()=>blStart(b),()=>promo410Geo(b))}}
   const n=krN(b),bp=blBepul();t.className='bl-tag '+(bp||n?'on':'off');
-  t.innerHTML=bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`})}
+  t.innerHTML=bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`;
+  const idFree='promo410_'+id;let offer=$(idFree);
+  if(promo410Active(b)&&!offer){t.insertAdjacentHTML('afterend',promo410Mark());offer=t.nextElementSibling;offer.id=idFree;
+    offer.querySelector('button').onclick=()=>{if(!promo410Geo(b))promo410Prune()};}
+  else if(!promo410Active(b)&&offer)offer.remove();
+})}
 blPaint();
 // profil: testlarim
 window.tzBlHtml=()=>`<div class="pf-card a5 bl-pf"><div class="pf-h"><h3>Testlarim</h3></div>${['ms','at'].map(b=>{const n=krN(b),bp=blBepul();return `<button class="bl-row ${bp||n?'on':''}" data-bl="${b}"><span>${BL[b].e}</span><b>${BL[b].n}</b><em>${bp?'⭐ Bepul':n?'🎟 '+n+' ta test':'💳 '+esc(narx(b))}</em></button>`}).join('')}<small class="bl-pfn">Har bir testda qatnashish — ${esc(narx('ms'))} · ⭐ PRO bilan hammasi bepul</small></div>`;
@@ -8482,7 +8528,7 @@ function fzOch(f){FZF=f;FZK=null;goSec('tzFan');try{navPaint()}catch(e){}const B
     $('fzBk').onclick=fzChiq;$('fzQy').onclick=()=>fzOch(f)})}
 function fzChiq(){FZF=null;FZK=null;toFanlar()}
 function fzIkon(f){const c=document.querySelector(`#fanlar .fc[data-f="${f}"] .fi`);return c?c.innerHTML.replace(/id="(fz_\w+)"/g,'id="$1x"').replace(/url\(#(fz_\w+)\)/g,'url(#$1x)'):''}
-function fzTeg(b){const n=krN(b),bp=blBepul();return `<div class="bl-tag ${bp||n?'on':'off'}" data-blt="${b}">${bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`}</div>`}
+function fzTeg(b){const n=krN(b),bp=blBepul();return `<div class="bl-tag ${bp||n?'on':'off'}" data-blt="${b}">${bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`}</div>${promo410Active(b)?promo410Mark('data-fz-promo410="'+b+'"'):''}`}
 function fzChiz(){const f=FZF,F=FZ[f],d=FZD[f],B=$('tzFan');if(!d)return;
   const nq=d.q.length,nw=d.w.length,kur=fzJ('tz_fz_cur',null),nat=fzJ('tz_fz_nat',[]).filter(x=>x.f===f).slice(-5).reverse();
   const kat=d.kat.map(k=>{const gs=d.g.map((g,i)=>[g,i]).filter(([g])=>g[1]===k[0]),n=gs.reduce((a,[g])=>a+g[3]+g[4],0);return n?`<button class="wv5 fz-kb" data-kat="${k[0]}"><b>${k[2]} ${esc(k[1])}</b><small>${gs.length} ta to‘plam · ${fzNum(n)} ta test</small></button>`:''}).join('');
@@ -8501,20 +8547,21 @@ function fzChiz(){const f=FZF,F=FZ[f],d=FZD[f],B=$('tzFan');if(!d)return;
    ${nat.length?`<div class="fz-nat"><h4>📊 Oxirgi natijalaringiz</h4>${nat.map(x=>`<div><span>${x.m==='ms'?'🎓':'👩‍🏫'}</span><b>${x.m==='ms'?'Milliy sertifikat':'Attestatsiya'}</b><em>${x.m==='ms'?esc(x.ball+' ball'+(x.dr?' · '+x.dr:'')):esc(x.pct+'% · '+x.dr)}</em><small>${new Date(x.t).toLocaleDateString('uz')}</small></div>`).join('')}</div>`:''}`;
   $('fzBk').onclick=fzChiq;
   $('fzMs').onclick=()=>fzBosh('ms');$('fzAt').onclick=()=>fzBosh('at');
-  B.querySelectorAll('[data-blt]').forEach(t=>t.onclick=()=>{const b=t.dataset.blt;if(!blBepul()&&!krN(b))blOyna(b,()=>fzChiz())});
+  B.querySelectorAll('[data-blt]').forEach(t=>t.onclick=()=>{const b=t.dataset.blt;if(!blBepul()&&!krN(b))blOyna(b,()=>fzChiz(),()=>fzBosh(b,true))});
+  B.querySelectorAll('[data-fz-promo410]').forEach(t=>t.onclick=()=>{if(promo410Active(t.dataset.fzPromo410))fzBosh(t.dataset.fzPromo410,true);else promo410Prune()});
   B.querySelectorAll('[data-kat]').forEach(b=>b.onclick=()=>fzKat(b.dataset.kat));
   if($('fzDav'))$('fzDav').onclick=()=>fzDavom();
   scrollTo(0,0)}
 // ---------- to'lov (Milliy sertifikat / Attestatsiya — geografiya bilan bir xil: 1 ta test = 1 ta to'lov) ----------
 function fzBl(b,fn){if(!blBepul()){if(krN(b)<1){blOyna(b,()=>fzBl(b,fn));return}krQo(b,-1)}fn()}
-function fzBosh(m){const f=FZF,kur=fzJ('tz_fz_cur',null);
+function fzBosh(m,free=false){const f=FZF,kur=fzJ('tz_fz_cur',null);
   if(kur&&kur.end>Date.now()){const sh=pfSheet(`<h3 class="pf-sht">⏳ Tugallanmagan test bor</h3><p class="pf-mut c">Sizda tugallanmagan <b>${kur.m==='ms'?'Milliy sertifikat':'Attestatsiya'}</b> testi bor (${esc(FZ[kur.f].nom)}). Avval uni yakunlang.</p><button class="pf-pb in" id="fzDv2">▶ DAVOM ETTIRISH</button><button class="pf-lk" data-x>Yopish</button>`,'dark');
     sh.o.querySelector('#fzDv2').onclick=()=>{sh.close();setTimeout(fzDavom,250)};return}
   const go=()=>fzImtihon(f,m);
-  if(blBepul()){go();return}
+  if(blBepul()||(free&&promo410Active(m))){go();return}
   const n=krN(m);if(n>0){blTasdiq(m,n,()=>fzBl(m,go));return}
   if((INIT||SS)&&API&&(KRS[m]||0)>0){blTasdiq(m,KRS[m],async()=>{const w=pfSheet('<h3 class="pf-sht">⏳ To‘lov tekshirilmoqda…</h3>','dark');const ok=await blTg(m);w.close();if(ok)setTimeout(()=>fzBl(m,go),250);else blOyna(m,()=>fzBl(m,go))});return}
-  blOyna(m,()=>fzBl(m,go))}
+  blOyna(m,()=>fzBl(m,go),()=>{if(FZF===f&&promo410Active(m))fzBosh(m,true)})}
 // ---------- imtihon savollarini tanlash ----------
 function fzTanla(arr,n,kalit){const S=fzJ(kalit,{});let p=arr.filter(x=>!S[x]);if(p.length<n){p=arr.slice();for(const k in S)delete S[k]}
   const v=fzAral(p).slice(0,n);v.forEach(x=>S[x]=1);LS.set(kalit,JSON.stringify(S));return v}
