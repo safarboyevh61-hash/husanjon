@@ -7866,6 +7866,12 @@ document.addEventListener('click',e=>{
 #tzRaceBtn small{font-weight:850;letter-spacing:.09em;color:#bbf3ff}
 #tzRaceBtn b{font-size:clamp(18px,5vw,27px);line-height:1.14}
 #tzRaceBtn span{font-size:13px;color:#f6e2ff}
+#tzRaceBtn:focus-visible{outline:3px solid #ffcf55;outline-offset:4px}
+html body #tzGames #tzRaceBtn.tz-race-has-art{display:block;min-height:0;aspect-ratio:2/1;padding:0;border:0;border-radius:clamp(11px,3.5vw,24px);overflow:hidden;background:#251152;box-shadow:0 8px 18px #25126944}
+#tzRaceBtn .tz-race-fallback{display:grid;gap:5px}
+#tzRaceBtn .tz-race-fallback[hidden],#tzRaceBtn .tz-race-banner[hidden]{display:none!important}
+html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;width:100%;height:auto;max-width:none;margin:0;object-fit:contain;aspect-ratio:2/1}
+
 </style>
 <script id="tzRaceEntry">
 (function(){
@@ -7875,8 +7881,12 @@ document.addEventListener('click',e=>{
     if(!G)return;
     var anchor=G.querySelector(':scope>.fn-mh,:scope>.mf-ban');
     if(anchor&&!G.querySelector('#tzRaceBtn')){
-      var b=document.createElement('button');b.type='button';b.id='tzRaceBtn';b.innerHTML='<small>🏁 1 × 1 · ONLAYN</small><b>Raqibingizni mag‘lub eting</b><span>Fanlardan savollar · Raqib avtomatik topiladi ›</span>';
-      b.addEventListener('click',function(){location.assign('./testuz-race.html');});G.insertBefore(b,anchor);
+      var b=document.createElement('button');b.type='button';b.id='tzRaceBtn';b.setAttribute('aria-label','Raqibingizni mag‘lub eting: O‘ynash');
+      var fallback=document.createElement('span');fallback.className='tz-race-fallback';fallback.innerHTML='<small>🏁 1 × 1 · ONLAYN</small><b>Raqibingizni mag‘lub eting</b><span>Fanlardan savollar · Raqib avtomatik topiladi ›</span>';
+      var art=document.createElement('img');art.className='tz-race-banner';art.alt='';art.width=1774;art.height=887;art.hidden=true;art.decoding='async';
+      art.addEventListener('load',function(){if(art.naturalWidth){fallback.hidden=true;art.hidden=false;b.classList.add('tz-race-has-art');}},{once:true});
+      b.append(fallback,art);b.addEventListener('click',function(){location.assign('./testuz-race.html');});G.insertBefore(b,anchor);
+      art.src='./testuz-race-banner-393.webp';
     }
     if(back){
       var nav=document.querySelector('#tzNav [data-nv="game"]');
