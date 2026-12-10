@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz" data-duel-build="396"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1937"><title>Fan dueli · TestUz</title>
+<!doctype html><html lang="uz" data-duel-build="401"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1937"><title>Fan dueli · TestUz</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#06132b;color:#f3f8ff;--gold:#ffd34f}
@@ -40,11 +40,84 @@ h1,h2,h3,p{margin:0} h1{font-size:clamp(1.38rem,5vw,2.18rem);text-align:center;c
 @media(max-height:700px){h1{margin-top:14px}.view{margin-top:10px}.count-in #qcard,.count-in #options{visibility:hidden}
 #qcard{min-height:88px}#clock{width:54px}#dots{margin-bottom:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Build 401: source illustration, interactive lobby, untouched duel flow. */
+main:has(#lobby:not([hidden])){
+ --deep:#030d24;--ink:#001d49;--edge:#53b9ff;--gold:#ffd369;
+ background:
+ radial-gradient(ellipse at 51% 30%,#064caa90,transparent 35%),
+ radial-gradient(ellipse at 95% 97%,#067ac669,transparent 41%),
+ linear-gradient(162deg,#03173d 10%,#051126 59%,#001b48 100%);
+ padding:calc(10px + env(safe-area-inset-top)) 11px calc(22px + env(safe-area-inset-bottom));
+ overflow:hidden;isolation:isolate
+}
+main:has(#lobby:not([hidden]))::after{
+ content:"";z-index:-1;position:absolute;left:-6%;right:-12%;bottom:-44px;height:104px;border-radius:50%;
+ border-top:4px solid #38a2ff;box-shadow:0 -6px 22px #1aa3feaa;transform:rotate(-7deg);pointer-events:none
+}
+main:has(#lobby:not([hidden]))>header{gap:5px}
+main:has(#lobby:not([hidden]))>header :is(a,button,.lockup){
+ display:grid;place-content:center;text-align:center;min-height:39px;border-radius:999px;
+ border:1px solid #56bdfcbf;background:linear-gradient(180deg,#104a95,#041944 47%,#032359 79%,#145bb1);
+ color:#f4f8ff;box-shadow:inset 0 3px 8px #1a86fa95,inset 0 -2px 8px #0b79f7af,0 4px 8px #0008;
+ padding:6px clamp(6px,2vw,11px);font-size:clamp(.68rem,3.3vw,.92rem);
+ text-shadow:0 2px 3px #001230;white-space:nowrap;font-weight:850;text-decoration:none
+}
+main:has(#lobby:not([hidden]))>header .lockup{display:block!important;flex:1;line-height:24px;border-bottom-color:#ffd35f;letter-spacing:.015em;}
+main:has(#lobby:not([hidden]))>h1{
+ max-width:9em;margin:14px auto 8px;font-size:clamp(1.85rem,8.3vw,3.45rem);line-height:.96;
+ font-weight:1000;font-style:italic;letter-spacing:-.037em;
+ color:#ffe393;background:linear-gradient(#fff3c2 5%,#ffcb50 45%,#dc7d0e 60%,#ffd267 83%);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ -webkit-text-stroke:.45px #ffed9f;filter:drop-shadow(0 3px 0 #a75800) drop-shadow(0 0 9px #ffa54199)
+}
+main:has(#lobby:not([hidden])) #caption{
+ width:fit-content;max-width:96%;padding:4px clamp(12px,5vw,26px);margin:0 auto 1px;
+ border:1px solid #7268f9;border-radius:999px;color:#fff;
+ background:linear-gradient(180deg,#2420ae,#0a104b 70%,#231e88);
+ box-shadow:inset 0 2px 6px #7c9bfc,0 0 13px #483bf287;
+ font-size:clamp(.85rem,4vw,1.16rem);font-weight:850;white-space:normal
+}
+#lobby{gap:8px;margin-top:3px}
+.duel-reference{position:relative;margin:0 -11px;aspect-ratio:844/400;overflow:hidden;isolation:isolate}
+.duel-reference img{position:absolute;display:block;top:0;left:0;width:100%;height:auto;transform:translateY(-22.17%);user-select:none;pointer-events:none;}
+#lobby .showcase{
+ padding:8px 4px 9px;border-radius:22px 22px 15px 15px;margin:-6px 4px 0;
+ background:radial-gradient(ellipse at 53% 0,#0d68cb,#061944 65%);border:1px solid #6cbcfea6;
+ box-shadow:inset 0 2px 9px #38a2ff99,0 8px 18px #0009
+}
+#lobby #heroIcon{display:inline-block;vertical-align:middle;margin-right:6px;font-size:clamp(1.2rem,6vw,2.25rem);filter:drop-shadow(0 0 7px #6ad3ff)}
+#lobby #fanName{display:inline-block;vertical-align:middle;color:#e6f5ff;font-size:clamp(1.27rem,6.7vw,2.5rem);font-weight:950;text-shadow:0 2px 0 #1e75b5,0 4px 5px #000a;line-height:1.1;max-width:80%;overflow-wrap:anywhere;}
+#lobby .showcase p{margin:2px 0 0;color:#e1edff;font-size:clamp(.78rem,3.7vw,1.11rem);font-weight:680;}
+#lobby .badges{gap:4px;margin-top:6px;}
+#lobby .badges span{white-space:nowrap;background:linear-gradient(#1759a6,#041638);border:1px solid #4c9ffacc;box-shadow:inset 0 -2px 6px #1a5fbeaa;color:#fff;font-size:clamp(.55rem,2.55vw,.78rem);padding:4px 5px;}
+#lobby .cta{
+ border:1px solid #ffffce;border-radius:999px;margin:4px 15px 2px;min-height:47px;padding:8px 13px;
+ background:linear-gradient(#fff194 0%,#ffd94f 39%,#ffbc11 50%,#e47903 96%);
+ box-shadow:inset 0 2px 5px #fffab4,0 4px 0 #a15610,0 0 13px #ffd64fb3;
+ color:#2b140a;font-size:clamp(1.2rem,6vw,2rem);font-weight:1000;text-shadow:0 1px 0 #ffe084
+}
+#lobby .cta::after{content:'❯❯';color:#431865;margin-left:.5em;font-size:.83em}
+#lobby #status:empty{display:none}
+#lobby #fans{gap:6px 7px;margin-top:3px}
+#lobby #fans a{
+ display:flex;align-items:center;justify-content:flex-start;gap:clamp(6px,2.5vw,14px);
+ padding:5px clamp(7px,2.4vw,14px);min-height:42px;border-radius:15px;
+ background:linear-gradient(176deg,#114886,#041337 62%,#083777);
+ border:1px solid #37a6ff;color:#f8faff;font-weight:850;line-height:1.1;
+ box-shadow:inset 0 2px 7px #389fff97,inset 0 -3px 8px #1687e8b3,0 3px 5px #0009;
+ font-size:clamp(.76rem,4vw,1.19rem);text-shadow:0 2px 4px #0008
+}
+#lobby #fans a[aria-current]{
+ color:#ffe99a;border:1.5px solid #ffd364;
+ box-shadow:inset 0 0 9px #ffb143ba,0 0 9px #ffc653ac,0 3px 5px #0009
+}
+#lobby .fan-icon{font-size:clamp(1.15rem,6.6vw,2.1rem);width:1.26em;text-align:center;flex:none;line-height:1;filter:drop-shadow(0 2px 2px #000a)}
 </style></head>
 <body><main>
 <header><a href="./?tzDuelReturn=1">‹ Fanlar</a><span class="lockup">Test<i>Uz</i> · FAN DUELI</span><button id="voice" aria-pressed="true">🔊 Ovoz</button></header>
 <h1>JAVOB BERA OLASIZMI?</h1><p id="caption"></p>
-<section id="lobby" class="view lobby"><div class="showcase"><div id="heroIcon"></div><h2 id="fanName"></h2><p>Bilimingizni raqib bilan sinang</p><div class="badges"><span>👥 2 o‘yinchi</span><span>📝 10 savol</span><span>⏱ Har biriga 10 soniya</span></div></div>
+<section id="lobby" class="view lobby"><div class="duel-reference" aria-hidden="true"><img src="./testuz-fan-duel-art-401.webp" alt="" width="844" height="1863" decoding="async"></div><div class="showcase"><div id="heroIcon"></div><h2 id="fanName"></h2><p>Bilimingizni raqib bilan sinang</p><div class="badges"><span>👥 2 o‘yinchi</span><span>📝 10 savol</span><span>⏱ Har biriga 10 soniya</span></div></div>
 <button id="match" class="cta">⚡ Raqib topish</button><p id="status" role="status"></p><div id="fans" aria-label="Boshqa fanlar"></div></section>
 <section id="wait" class="view" hidden><div class="spinner"></div><p id="queueTxt" role="status"></p><button class="quiet" id="cancel">Bekor qilish</button></section>
 <section id="game" class="view" hidden>
@@ -61,7 +134,9 @@ let sub=new URLSearchParams(location.search).get('fan');if(!Object.hasOwn(names,
 const [name,icon]=names[sub];
 $('caption').textContent=name+' · 1 × 1 onlayn';$('fanName').textContent=name;$('heroIcon').textContent=icon;
 $('fans').replaceChildren(...Object.entries(names).map(([key,[label,em]])=>{
- const a=document.createElement('a');a.textContent=em+' '+label;a.href='?fan='+key;
+ const a=document.createElement('a'),art=document.createElement('span'),caption=document.createElement('span');
+ const fanArt={geo:'🌍',bio:'🌿',kim:'⚗️',fiz:'⚛️',mat:'📐',tar:'🏛️',ing:'🇬🇧',ona:'📖',adb:'📚',rus:'🇷🇺'};
+ art.className='fan-icon';art.setAttribute('aria-hidden','true');art.textContent=fanArt[key]||em;caption.textContent=label;a.append(art,caption);a.href='?fan='+key;
  if(key===sub)a.setAttribute('aria-current','page');return a;
 }));
 const dots=Array.from({length:10},(_,i)=>{const e=document.createElement('span');e.textContent=i+1;return e});$('dots').replaceChildren(...dots);
