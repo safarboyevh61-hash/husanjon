@@ -8195,7 +8195,7 @@ function dmShik(u,n){dmDlg('Shikoyat qilish',`<b>${esc(n)}</b> haqida adminga sh
 // ---------- 💬 suhbat ----------
 function dmOch(u,n,av,op){op=op||{};if(!dmTg()){dmTgYoq();return}u=String(u||'');if(!/^(tg\d{3,15}|p[0-9a-f]{14}|me)$/.test(u)){chTost('Bu foydalanuvchiga xabar yozib bo‘lmaydi');return}
   const o=dmOyna();if(DMX.X){clearInterval(DMX.X.tm);dmRecTo()}dmOvTo();if(DMX.fab&&DMX.pg==='ko')dmPg('ch',1);const s=o.querySelector('.tg-ch'),self=u==='me';
-  s.innerHTML=`<header class="tg-h tg-chh"><button class="tg-ib" data-b="orqa" aria-label="Orqaga">${IC.orqa}</button><button class="tg-hpr" data-b="pr"><span class="tg-avw">${self?dmSvAv('s'):chAvH(n,av,'tg-av s')}</span><span class="tg-hn"><b>${esc(self?'Saqlangan xabarlar':n||'O‘yinchi')}</b><small id="tgSt"></small></span></button><button class="tg-ib" data-b="mn" aria-label="Menyu">${IC.nuq}</button>
+  s.innerHTML=`<header class="tg-h tg-chh"><button class="tg-ib" data-b="orqa" aria-label="Orqaga">${IC.orqa}</button><button class="tg-hpr" data-b="pr"><span class="tg-avw">${self?dmSvAv('s'):chAvH(n,av,'tg-av s')}</span><span class="tg-hn"><b>${esc(self?'Saqlangan xabarlar':n||'O‘yinchi')}</b><small id="tgSt" aria-live="polite" aria-atomic="true"></small></span></button><button class="tg-ib" data-b="mn" aria-label="Menyu">${IC.nuq}</button>
       <div class="tg-sel" id="tgSel" hidden><button class="tg-ib" data-s="x" aria-label="Bekor">${IC.x}</button><b>1 ta tanlandi</b><button class="tg-ib" data-s="tahr" aria-label="Tahrirlash">${IC.qalam}</button><button class="tg-ib" data-s="nus" aria-label="Nusxa">${IC.nus}</button><button class="tg-ib" data-s="shik" aria-label="Shikoyat">${IC.ogoh}</button><button class="tg-ib" data-s="och" aria-label="O‘chirish">${IC.och}</button></div></header>
     <div class="tg-wall"><div class="tg-ms" id="tgMs"><div class="tg-bo2">⏳</div></div><button class="tg-dn" id="tgDn" hidden aria-label="Pastga">⌄<u></u></button></div><div id="tgSo"></div>
     <div class="tg-rp" id="tgRp" hidden><i>${IC.jav}</i><span><b></b><small></small></span><button aria-label="Bekor">${IC.x}</button></div>
@@ -8225,7 +8225,8 @@ function dmOch(u,n,av,op){op=op||{};if(!dmTg()){dmTgYoq();return}u=String(u||'')
   X.tm=setInterval(X.sor,2500);X.sor();if(op.matn){tx.value=op.matn;X.tug()}return X}
 function dmEmIc(){const o=DMX.o;if(!o)return;const b=o.querySelector('#tgEm'),sm=o.querySelector('#tgSm');if(b&&sm)b.innerHTML=sm.hidden?IC.smile:IC.klav}
 function dmHolChiz(X){const st=DMX.o&&DMX.o.querySelector('#tgSt');if(!st||!X.R)return;const R=X.R;if(X.self){st.innerHTML='';return}
-  st.innerHTML=R.bl==='me'?'🚫 bloklangan':!R.qabul&&R.ini&&R.s?(R.ini==='me'?'⏳ so‘rov yuborildi':'✉️ yangi so‘rov'):dmHol(R.on,R.ty,R.ls)}
+  const label=R.bl==='me'?'🚫 bloklangan':!R.bl&&R.ty?dmHol(R.on,R.ty,R.ls):!R.qabul&&R.ini&&R.s?(R.ini==='me'?'⏳ so‘rov yuborildi':'✉️ yangi so‘rov'):dmHol(R.on,0,R.ls);
+  if(st.innerHTML!==label)st.innerHTML=label}
 const dmDur=d=>{d=Math.max(0,Math.round(+d||0));return Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
 function dmTolqin(w,seed){let a=[];if(/^[a-p]{8,48}$/.test(w||''))a=[...w].map(c=>c.charCodeAt(0)-97);else{let h=7;for(const c of String(seed||'x'))h=(h*31+c.charCodeAt(0))>>>0;for(let i=0;i<32;i++){h=(Math.imul(h,1103515245)+12345)>>>0;a.push(2+(h>>>16)%11)}}
   return a.map(v=>`<i style="height:${3+Math.round(v*1.2)}px"></i>`).join('')}
