@@ -7798,22 +7798,23 @@ dialog.td-dm-themes::backdrop{background:#080512b3}
 <script id="tzChatWallJs">
 (() => {
 'use strict';
-const THEMES=[['testuz','TestUz tuni','#17114a','#40349a','#533caa'],['tun','Qorong‘i','#080a10','#252c38','#3d495c'],['moviy','Moviy','#091426','#255585','#2d77a7'],['zumrad','Zumrad','#071a19','#245445','#348064'],['binafsha','Binafsha','#1c0e28','#584275','#734db0'],['qahrabo','Qahrabo','#211611','#69472b','#94682e']];
+const THEMES=[['aurora','Binafsha qish','#180b38','#252251','#40088b'],['testuz','TestUz tuni','#17114a','#40349a','#533caa'],['tun','Qorong‘i','#080a10','#252c38','#3d495c'],['moviy','Moviy','#091426','#255585','#2d77a7'],['zumrad','Zumrad','#071a19','#245445','#348064'],['binafsha','Binafsha','#1c0e28','#584275','#734db0'],['qahrabo','Qahrabo','#211611','#69472b','#94682e']];
 const names=new Set(THEMES.map(x=>x[0]));
 let root=null, ob=null, activePicker=null;
 const svg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15.8" cy="9" r="1.7"/><path d="M4 17l5-5 4 4 2-2 5 4"/></svg>';
 const meta=()=>window.tzIch?.dm?.X?.().X;
 function key(x){
  let uid='';try{uid=window.tzKirish?.holat()?.uid||localStorage.getItem('tz_uid')||'';}catch(_){}
- return /^[\w-]{3,24}$/.test(uid)&&/^(tg\d{3,15}|p[a-f0-9]{14}|me)$/.test(x?.u||'')?'tz.dm.theme.'+uid+'.'+x.u:'';
+ return /^[\w-]{3,24}$/.test(uid)&&/^(tg\d{3,15}|p[a-f0-9]{14}|me)$/.test(x?.u||'')?(x.self?'tz.dm.theme.':'tz.dm.theme.v398.')+uid+'.'+x.u:'';
 }
 function globalTheme(o){return ({0:'testuz',1:'moviy',2:'binafsha',3:'qahrabo',4:'tun',5:'testuz'})[o?.dataset.fon]||'testuz';}
-function current(o,x){try{const k=key(x),v=k&&localStorage.getItem(k);return names.has(v)?v:globalTheme(o);}catch(_){return globalTheme(o);}}
+function current(o,x){const defaultTheme=x?.self?globalTheme(o):'aurora';try{const k=key(x),v=k&&localStorage.getItem(k);return names.has(v)?v:defaultTheme;}catch(_){return defaultTheme;}}
 function draw(){
  const o=root;if(!o?.isConnected||o.dataset.e!=='ch')return;
  const x=meta(), ch=o.querySelector('.tg-ch');if(!x||!ch)return;
  const t=current(o,x);
  if(ch.dataset.tdTheme!==t)ch.dataset.tdTheme=t;
+ if(x.self)delete ch.dataset.tdDirect;else if(ch.dataset.tdDirect!=='1')ch.dataset.tdDirect='1';
  const title=ch.querySelector('.tg-hn b'), n=x.self?'Saqlangan xabarlar':String(x.n||'O‘yinchi').trim();
  if(title&&title.textContent!==n)title.textContent=n;
 }
@@ -7834,7 +7835,7 @@ function picker(o,x){
  for(const [v,label,base,chat,bub] of THEMES){
    const b=document.createElement('button');b.type='button';b.dataset.opt=v;
    b.style.setProperty('--preview-base',base);b.style.setProperty('--preview-in',chat);b.style.setProperty('--preview-out',bub);
-   b.innerHTML='<i><u></u><u></u></i><span>'+label+'</span>';
+   b.innerHTML='<i><u></u><u></u></i><span>'+label+'</span>';if(v==='aurora')b.className='td-aurora-preview';
    b.onclick=()=>{next=v;select();};
    grid.append(b);
  }
@@ -7863,6 +7864,23 @@ document.addEventListener('click',e=>{
 },true);
 })();
 </script>
+<style id="tzChatAurora398">
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-direct="1"] :is(.sx-sal,.tg-bo2:has(.sx-bo),#tgSo>.tg-ban:not(.y):not(.r):not(:has(button))){display:none!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-direct="1"] .tg-chh .tg-hn small{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+:root{--td-aurora-img:url("./testuz-direct-aurora-398.webp")}
+.td-dm-grid .td-aurora-preview i{background:var(--td-aurora-img) center 56%/cover no-repeat,#201053}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"]{--td-chat-base:#130933;--td-chat-top:#251150;--td-chat-in:#1c123d;--td-chat-out:#49109c;--td-chat-border:#c963ff;--td-chat-accent:#fff}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"]>.tg-chh{min-height:66px!important;margin:0!important;padding:max(18px,calc(env(safe-area-inset-top,0px) + 5px)) 10px 9px!important;background:linear-gradient(145deg,#1d0b40,#160730 73%,#270c4d)!important;border-bottom:1px solid #ad4bfd!important;box-shadow:0 1px 13px #a52fff9c,inset 0 -2px 8px #7225d273!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora] .tg-chh .tg-avw>:is(img,.tg-av){border:1px solid #f6a9ff!important;border-radius:50%!important;box-shadow:0 0 12px #db45ff!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-wall{background:var(--td-aurora-img) center 51%/cover no-repeat,#1d0d4d!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-m.out .tg-b{background:linear-gradient(160deg,#411478ed,#2c0769f5)!important;border:1px solid #d05aff!important;border-radius:18px!important;box-shadow:0 0 7px #ab2cfbb3,inset 0 0 7px #b03cfa46!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-m.in .tg-b{background:#1b103eeF!important;border:1px solid #a96bd7!important;border-radius:18px!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-dc span{background:#1a0f42ec!important;border:1px solid #cd7bff!important;color:#fff!important;box-shadow:0 0 8px #b444e67c}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-inb{padding:8px 9px calc(10px + env(safe-area-inset-bottom,0px))!important;gap:9px!important;background:linear-gradient(#24104d,#130730)!important;border-top:1px solid #a744e973!important}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora][data-td-direct="1"] .tg-in{background:linear-gradient(165deg,#321868,#261550)!important;border:1px solid #b052fa!important;border-radius:29px!important;min-height:45px;box-shadow:inset 0 0 8px #9a26e879,0 0 7px #9624eb7a}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora] #tgTx::placeholder{color:#d2bff4!important;opacity:1}
+html.tg-ochiq body .tg-o.tz60[data-e=ch] .tg-ch[data-td-theme=aurora] #tgSd{background:linear-gradient(155deg,#ffca39 0%,#efa308 45%,#a05d00 100%)!important;border:2px solid #fff4b9!important;box-shadow:0 0 12px #ffb536b5,inset 0 -3px 9px #9a51004a!important}
+</style>
 <script src="testuz-dars.js?v=384" defer></script>
 <style>
 #tzRaceBtn{display:grid;gap:5px;width:100%;min-height:125px;margin:12px 0 19px;padding:16px 18px;border:1.5px solid #a6e7ff;border-radius:21px;text-align:left;color:white;box-shadow:0 8px 15px #25126935;background:radial-gradient(ellipse at 95% 16%,#6c9ce3 0,transparent 50%),linear-gradient(125deg,#192a66,#4f247d);font:inherit}
