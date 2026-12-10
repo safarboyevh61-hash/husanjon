@@ -7914,6 +7914,18 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
 #tzGames #tzGamesDuel .tz-gd-meta{display:block;color:#c5e1ff;font:650 clamp(.68rem,3vw,.89rem)/1.25 system-ui,sans-serif;margin-top:4px}
 #tzGames #tzGamesDuel .tz-gd-go{border-radius:999px;background:linear-gradient(#ffe988,#f4a209);border:1px solid #fff4b1;padding:7px 10px;color:#321701;font-weight:900;font-size:clamp(.67rem,3vw,.86rem);white-space:nowrap;box-shadow:0 0 8px #ffc44f91}
 </style>
+<style id="tzBubbleGames403">
+#tzGames #tzGamesBubble{box-sizing:border-box;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;overflow:hidden;width:100%;padding:15px 13px;min-height:122px;margin:12px 0 18px;border:1px solid #6bd7f8bd;border-radius:21px;color:#f4fcff;background:linear-gradient(135deg,#1b5678,#0a2441 68%);box-shadow:inset 0 0 16px #57c9f333,0 8px 18px #0b255e4d;text-decoration:none;font-family:system-ui,sans-serif;isolation:isolate}
+#tzGames #tzGamesBubble:focus-visible{outline:3px solid #ffd65c;outline-offset:3px}
+#tzGames #tzGamesBubble>*{z-index:1}
+#tzGames #tzGamesBubble b{display:block;font-size:clamp(1.05rem,4.7vw,1.58rem);line-height:1.03;text-shadow:0 2px 5px #0008}
+#tzGames #tzGamesBubble small{display:block;color:#c8edff;font:650 clamp(.68rem,3.2vw,.89rem)/1.25 system-ui,sans-serif;margin-top:7px}
+#tzGames #tzGamesBubble .tz-bg-go{border-radius:999px;background:linear-gradient(#bcf2ff,#57cbed);border:1px solid #fff9;padding:7px 10px;color:#0a2435;font-weight:900;font-size:clamp(.67rem,3vw,.86rem);white-space:nowrap;box-shadow:0 0 8px #62cfff91}
+#tzGames #tzGamesBubble .tz-bg-orbs{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.24}
+#tzGames #tzGamesBubble .tz-bg-orbs i{position:absolute;display:block;aspect-ratio:1;border-radius:999px;right:24%;top:4%;width:62px;background:radial-gradient(circle at 34% 31%,#fff,#6fcfff 44%,#2a82d5);box-shadow:0 0 14px #77dbff}
+#tzGames #tzGamesBubble .tz-bg-orbs i:nth-child(2){right:8%;top:-19%;width:76px;background:radial-gradient(circle at 34% 31%,#fff,#f8ce76 44%,#ed9b45)}
+#tzGames #tzGamesBubble .tz-bg-orbs i:nth-child(3){right:15%;top:66%;width:48px;background:radial-gradient(circle at 34% 31%,#fff,#86ffcc 44%,#59bc94)}
+</style>
 <script id="tzRaceEntry">
 (function(){
   var back=new URLSearchParams(location.search).get('tzRaceReturn')==='1';
@@ -7934,6 +7946,12 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
       duel.setAttribute('aria-label','Fan dueli: ikki kishilik onlayn o‘yin');
       duel.innerHTML='<span class="tz-gd-art" aria-hidden="true"><img src="./testuz-fan-duel-art-401.webp" alt="" width="844" height="1863" loading="lazy" decoding="async"></span><span class="tz-gd-details"><span><b class="tz-gd-title">Fan dueli</b><small class="tz-gd-meta">1 × 1 onlayn · 10 ta fan</small></span><span class="tz-gd-go" aria-hidden="true">O‘ynash ›</span></span>';
       G.insertBefore(duel,anchor);
+    }
+    if(anchor&&!G.querySelector('#tzGamesBubble')){
+      var quiz=document.createElement('a');quiz.id='tzGamesBubble';quiz.href='https://testuz-qorli-dovon.onrender.com/bubble/';
+      quiz.setAttribute('aria-label','Pufakcha viktorinasi: yakka va onlayn duel');
+      quiz.innerHTML='<span class="tz-bg-orbs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Pufakcha viktorinasi</b><small>Yakka va 1×1 · Rasmli savollar</small></span><span class="tz-bg-go" aria-hidden="true">O‘ynash ›</span>';
+      G.insertBefore(quiz,anchor);
     }
     if(back){
       var nav=document.querySelector('#tzNav [data-nv="game"]');
