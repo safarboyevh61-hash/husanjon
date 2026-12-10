@@ -7861,4 +7861,29 @@ document.addEventListener('click',e=>{
 })();
 </script>
 <script src="testuz-dars.js?v=384" defer></script>
+<style>
+#tzRaceBtn{display:grid;gap:5px;width:100%;min-height:125px;margin:12px 0 19px;padding:16px 18px;border:1.5px solid #a6e7ff;border-radius:21px;text-align:left;color:white;box-shadow:0 8px 15px #25126935;background:radial-gradient(ellipse at 95% 16%,#6c9ce3 0,transparent 50%),linear-gradient(125deg,#192a66,#4f247d);font:inherit}
+#tzRaceBtn small{font-weight:850;letter-spacing:.09em;color:#bbf3ff}
+#tzRaceBtn b{font-size:clamp(18px,5vw,27px);line-height:1.14}
+#tzRaceBtn span{font-size:13px;color:#f6e2ff}
+</style>
+<script id="tzRaceEntry">
+(function(){
+  var back=new URLSearchParams(location.search).get('tzRaceReturn')==='1';
+  function wire(){
+    var G=document.getElementById('tzGames');
+    if(!G)return;
+    var anchor=G.querySelector(':scope>.fn-mh,:scope>.mf-ban');
+    if(anchor&&!G.querySelector('#tzRaceBtn')){
+      var b=document.createElement('button');b.type='button';b.id='tzRaceBtn';b.innerHTML='<small>🏁 1 × 1 · ONLAYN</small><b>Raqibingizni mag‘lub eting</b><span>Fanlardan savollar · Raqib avtomatik topiladi ›</span>';
+      b.addEventListener('click',function(){location.assign('./testuz-race.html');});G.insertBefore(b,anchor);
+    }
+    if(back){
+      var nav=document.querySelector('#tzNav [data-nv="game"]');
+      if(nav&&nav.getClientRects().length){back=false;nav.click();var u=new URL(location.href);u.searchParams.delete('tzRaceReturn');history.replaceState(null,'',u);}
+    }
+  }
+  wire();setInterval(wire,500);
+})();
+</script>
 </body></html>
