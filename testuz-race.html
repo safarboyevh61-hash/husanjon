@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz" data-race-build="392"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="uz" data-race-build="394"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raqibingizni mag‘lub eting · TestUz</title>
 <style>
 *,*::before,*::after{box-sizing:border-box} :root{color-scheme:dark}body{margin:0;color:#f7fbff;font:16px/1.45 system-ui,sans-serif;background:#091226}button,a{touch-action:manipulation}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffe180;outline-offset:3px}[hidden]{display:none!important}
@@ -43,6 +43,10 @@ header a{white-space:nowrap}
 #joyThumb{width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#99def8,#419bc9 73%);box-shadow:0 1px 6px #224d6ca0;border:1px solid #e0f5ff;pointer-events:none}
 .track.snow-dodge .joystick{bottom:17.5%}
 .track .lane-options{z-index:4}
+.track.picture-round .lane-options{top:max(39px,14%);transform:none}
+.track.picture-round .lane{background:linear-gradient(145deg,#163d75ed,#091f49f5)}
+@media(max-height:690px){.track.picture-round .lane{min-height:63px;padding:3px;gap:2px}.track.picture-round .lane .answer-art img,.track.picture-round .lane svg{max-height:51px}.track.picture-round .lane .answer-icon{max-height:33px}}
+
 #distance{position:absolute;top:3%;left:3.7%;pointer-events:none;z-index:2;padding:5px 10px;border-radius:20px;font-size:.88rem;font-weight:850;background:#10365ac9;color:#f6fcff;min-width:45px;text-align:center;font-variant-numeric:tabular-nums}
 #practiceTally{color:#b4e8ff;font-weight:750;margin-top:4px;font-size:.78rem}
 @media(max-height:680px){.track{height:clamp(238px,49dvh,320px)}.joystick{width:54px;height:54px}.track.snow-dodge .joystick{bottom:23%}#joyThumb{width:24px;height:24px}}
@@ -125,6 +129,11 @@ const canvas=$('scene'),cx=canvas.getContext('2d');
 function token(){return [...crypto.getRandomValues(new Uint8Array(16))].map(a=>a.toString(16).padStart(2,'0')).join('');}
 async function api(op,value={},key=session){
   if(!window.TZ_API)throw Error('offline');
+  // Tiny quantized snapshots ride on the existing match requests. The server still scores.
+  if(mode==='race'&&sync?.start&&Date.now()>=sync.local+sync.start-sync.n&&(op==='state'||op==='answer')){
+    const p=rider;
+    value={...value,pose:[p.x*100,p.v*100,p.distance,p.speed,p.bank*100].map(Math.round)};
+  }
   const ctl=new AbortController(),id=setTimeout(()=>ctl.abort(),8500);
   try{const r=await fetch(window.TZ_API+'?api=race388',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',cache:'no-store',body:JSON.stringify({op,key,...value}),signal:ctl.signal});
     if(!r.ok)throw Error('network');const x=await r.json();if(!x.ok)throw Error(x.error);return x;
@@ -132,7 +141,7 @@ async function api(op,value={},key=session){
 }
 function wait(ms){clearTimeout(nextTimer);const e=epoch;nextTimer=setTimeout(()=>{if(e===epoch)poll(e);},ms);}
 function reset(){
-  snowEnd();clearTimeout(practiceTimer);releaseAnalog();bonusUntil=0;rider.x=0;rider.v=0;rider.target=0;rider.cam=0;rider.bank=0;rider.distance=0;rider.speed=0;
+  snowEnd();clearTimeout(practiceTimer);releaseAnalog();resetRemote();bonusUntil=0;rider.x=0;rider.v=0;rider.target=0;rider.cam=0;rider.bank=0;rider.distance=0;rider.speed=0;
   ++epoch;clearTimeout(nextTimer);pending=false;queuedAnswer=null;sync=null;lockUntil=0;problemAt=0;gateRendered=-1;progress=0;pathProgress=0;lane=1;lanePose=1;
 }
 function layout(s){
@@ -204,7 +213,12 @@ function receive(x){
   }
   if(x.state!=='race'&&x.state!=='done')return;
   if(mode!=='race'&&mode!=='done'){layout('race');$('notice').textContent='Javob turgan yo‘lni tanlang.';}
+  const entering=mode==='race'&&(!sync||!sync.start);
   sync={...x,local:Date.now()};progress=x.gate/x.goal;
+  if(entering&&x.side&&rider.distance<.1&&rider.target===0&&rider.axis===0){
+    rider.x=rider.target=x.side*.57;
+  }
+  takeRemote(x);
   $('my').textContent='Siz · '+x.gate+'/'+x.goal;$('other').textContent='Raqib · '+x.rival+'/'+x.goal;
   $('mine').style.width=(100*x.gate/x.goal)+'%';$('theirs').style.width=(100*x.rival/x.goal)+'%';
   if(x.right===true)$('notice').textContent='To‘g‘ri! Marraga yaqinlashdingiz.';
@@ -224,7 +238,7 @@ function receive(x){
       b.addEventListener('click',()=>answer(l));return b;}));
     if(x.gate>0&&x.gate<x.goal)snowBegin(x.gate);
   }
-  wait(2050);
+  wait(x.motion===394&&x.start&&Date.now()>=sync.local+x.start-x.n?760:1750);
 }
 async function poll(e){
   const key=session;if(!key||pending)return;pending=true;
@@ -288,7 +302,31 @@ function fallingSnow(t,W,H){
     snowEllipse(x,y,r,r*(.85+depth*.38),depth>.7?'#ffffffd2':'#eafbff99');
   }
 }
-const rider={x:0,v:0,target:0,axis:0,distance:0,speed:0,cam:0,bank:0,phase0:0};
+const rider={x:0,v:0,target:0,axis:0,distance:0,speed:0,cam:0,bank:0,phase0:0,ice:false,kick:0,skid:0};
+const remote={x:.57,z:9,bank:0,v:0,skid:0,pose:null,time:0,initial:true};
+function resetRemote(){
+  Object.assign(remote,{x:.57,z:9,bank:0,v:0,skid:0,pose:null,time:0,initial:true});
+  rider.kick=rider.skid=0;rider.ice=false;
+}
+function takeRemote(packet){
+  const a=packet.pose;
+  if(Array.isArray(a)&&a.length===6&&a.every(Number.isFinite)&&(!remote.pose||a[0]>remote.pose[0])){
+    remote.pose=a;remote.time=performance.now()-range(packet.n-a[0],0,1200);
+  }
+}
+function moveRemote(ts,dt){
+  const a=remote.pose,age=(ts-remote.time)/1000;
+  const active=a&&age<5.5;
+  if(!active&&sync?.start&&sync.n>sync.start+6000)return false;
+  const t=active?range(age,0,.61):0;
+  const x=active?range(a[1]/100+a[2]/100*t*.48,-1.3,1.3):-(sync?.side||-1)*.57;
+  const z=active?range(9+(a[3]+a[4]*t-rider.distance)*.29,5.8,39):11;
+  const gain=reduced?1:1-Math.exp(-dt*(remote.initial?12:6.8));
+  remote.x+=(x-remote.x)*gain;remote.z+=(z-remote.z)*gain;remote.bank+=((active?a[5]/100:0)-remote.bank)*gain;
+  remote.skid+=((active?Math.abs(a[2])/310:0)-remote.skid)*gain;
+  remote.v=active?a[2]/100:0;remote.initial=false;
+  return true;
+}
 const joystick=$('joystick'),thumb=$('joyThumb');
 let control=null,trackGesture=null,practiceTimer=0,practiceGate=0,bonusUntil=0,clearCount=0;
 function driveMode(){return mode==='race'||mode==='practice';}
@@ -297,21 +335,26 @@ function indicate(i){lane=i;steerButtons.forEach((b,k)=>{if(b.getAttribute('aria
 function command(i){rider.target=range(i,0,2)-1;indicate(laneFor(rider.target));if(reduced){rider.x=rider.target;rider.v=0;}}
 function setAxis(n){rider.axis=range(n,-1,1);thumb.style.translate=(28*rider.axis).toFixed(1)+'px 0';joystick.setAttribute('aria-valuenow',String(Math.round(rider.axis*100)));}
 function releaseAnalog(){
-  // The sled continues sideways briefly on the snow after the thumb lets go.
-  if(!reduced&&rider.target===null)rider.target=range(rider.x+rider.v*.29,-1.26,1.26);
+  // Releasing the stick stops turning input, not the sled’s lateral momentum.
   setAxis(0);control=null;trackGesture=null;
 }
 function directAnalog(n){rider.target=null;setAxis(n);if(reduced){rider.x=rider.axis*1.2;rider.v=0;}}
 function motion(dt,ready){
   if(!driveMode()||!ready)return;
   const p=rider,h=snowRun;
-  const turn=p.target===null?(p.axis*10-3*p.v):((p.target-p.x)*24-7.3*p.v);
+  const edge=Math.abs(p.x)>1.10, curveGrip=1-Math.abs(p.x)*.17;
+  p.ice=!edge&&Math.abs(p.x-iceCenter(p.distance))<.53;
+  const turn=p.target===null?(p.axis*(p.ice?6.8:9.1)*curveGrip-(edge?5:p.ice?1.26:2.85)*p.v):
+    ((p.target-p.x)*(p.ice?16:21)-(p.ice?5.1:6.7)*p.v);
   p.v=range(p.v+turn*dt,-3.1,3.1);p.x+=p.v*dt;
-  if(Math.abs(p.x)>1.3){p.x=Math.sign(p.x)*1.3;p.v=-p.v*.17;}
-  if(!reduced){p.cam+=(p.x*.54-p.cam)*Math.min(1,dt*3.9);p.bank+=(range(p.v*.18,-.32,.32)-p.bank)*Math.min(1,dt*7);}
+  if(Math.abs(p.x)>1.3){p.x=Math.sign(p.x)*1.3;if(Math.sign(p.v)===Math.sign(p.x)){p.kick=Math.max(p.kick,Math.abs(p.v)*.18);p.v=-p.v*.28;}}
+  p.kick*=Math.exp(-dt*5);
+  p.skid+=(range(Math.abs(p.v)*.30+(edge?.26:0)+(h?.hit ? .55 : 0),0,1)-p.skid)*Math.min(1,dt*6);
+  if(!reduced){p.cam+=(p.x*.54-p.cam)*Math.min(1,dt*3.9);p.bank+=(range(p.v*.15+(p.target===null?p.axis*.08:0),-.46,.46)-p.bank)*Math.min(1,dt*7);}
   else{p.cam=0;p.bank=0;}
-  const skidding=h?.hit,goal=skidding?7:(performance.now()<bonusUntil?35:28+Math.sin(p.distance/39)*3.8);
-  p.speed+=(goal-p.speed)*Math.min(1,dt*(skidding?8.5:1.9));p.distance+=p.speed*dt;
+  const bumped=h?.hit, descent=range((hill(p.distance+4)-hill(p.distance+12))*2.7,-4,6);
+  const goal=bumped?7:(performance.now()<bonusUntil?36:27+descent+(p.ice?3:0)-(edge?5:0)-p.skid*2);
+  p.speed+=(goal-p.speed)*Math.min(1,dt*(bumped?8.5:1.9));p.distance+=p.speed*dt;
   if(p.target===null)indicate(laneFor(p.x));
   lanePose=p.x+1;
 }
@@ -344,13 +387,15 @@ canvas.addEventListener('pointerup',e=>{
 });
 for(const k of ['pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{if(trackGesture?.id===e.pointerId)releaseAnalog();});
 const hill=d=>2.35*Math.sin(d/29)+1.05*Math.sin(d/14)+.58*Math.sin(d/7.4);
+const iceCenter=d=>Math.sin(d/32)*.42;
 const curve=d=>3.65*Math.sin(d/47)+1.8*Math.sin(d/92);
 const snowPalette=[['#b7b5b1','#dad6cf','#a7a39b'],['#9aa6ae','#bad0d5','#788e99'],['#cbb9af','#e1d1c7','#ad9389'],['#a7a7b8','#c7c8d3','#898da2'],['#bfc6c8','#d8e1df','#96aab2']];
 function renderCity(ts,dt,W,H){
   const ready=mode==='practice'||(sync?.start>0&&Date.now()>=sync.local+sync.start-sync.n);
   motion(dt,ready);snowStep(ts);
+  const rivalVisible=(mode==='race'||mode==='done')&&moveRemote(ts,dt);
   if(mode==='idle'||mode==='waiting'){if(!reduced)rider.phase0+=dt*3.3;}
-  const d=driveMode()||mode==='done'?rider.distance:rider.phase0, f=H*.72, hx=W*.5, hz=H*.345, eye=5.05;
+  const d=driveMode()||mode==='done'?rider.distance:rider.phase0, f=H*.72, hx=W*.5, hz=H*.345, eye=5.05+(reduced?0:rider.kick*.68);
   const base=hill(d+5), slope=(hill(d+9)-hill(d+4))/5, yaw=(curve(d+13)-curve(d+3))/10;
   const road=(x,z,y=0)=>{
     const s=f/(z+5), c=curve(d+z)-curve(d)-yaw*z*.62, rise=hill(d+z)-base-slope*(z-5)*.53;
@@ -369,6 +414,9 @@ function renderCity(ts,dt,W,H){
     face(road(-31,z,.35),road(-8.6,z,0),road(-8.6,q,0),road(-31,q,.35),shift===0?'#e2edf4':'#eef5fa');
     face(road(8.6,z),road(31,z,.33),road(31,q,.33),road(8.6,q),shift===2?'#e1ebf3':'#f1f7fb');
     face(road(-8.6,z),road(8.6,z),road(8.6,q),road(-8.6,q),shift===3?'#edf5fc':'#f4f8fb');
+    const ice=iceCenter(d+z)*3.4, iceNext=iceCenter(d+q)*3.4;
+    face(road(ice-1.8,z,.018),road(ice+1.8,z,.018),road(iceNext+1.8,q,.018),road(iceNext-1.8,q,.018),shift===0?'#bcd9ed71':'#c5e2f366');
+    for(const offset of [-1.36,.34,1.2])if(z<115&&shift!==3)line(road(ice+offset,z,.027),road(iceNext+offset,q,.027),offset===.34?'#ffffffb5':'#8cbbe150',z<26?1.3:.72);
     if(z>0){for(const side of [-1,1]){
       face(road(side*8.4,z),road(side*9.6,z,.31),road(side*9.6,q,.31),road(side*8.4,q),side<0?'#cedeec':'#e1ebf2');
       if(shift<2&&z<109){const v=side*(2.6+.25*Math.sin((d+z)/17));line(road(v,z,.012),road(v,q,.012),'#b4cee15f',z<30?1.1:.7);}
@@ -397,7 +445,7 @@ function renderCity(ts,dt,W,H){
     objects.push({type:'obstacle',z,x:(o.slot-1)*3.4,kind:o.kind});
   }
   if(mode==='practice'&&!o)objects.push({type:'edgeTree',z:26,x:8.25,seed:40});
-  if(mode==='race'||mode==='done'){const lead=sync?range(sync.rival-sync.gate,-4,4):0;objects.push({type:'rival',z:16+1.45*lead,x:2.65+Math.sin(d*.035)*1.2});}
+  if(rivalVisible)objects.push({type:'rival',z:remote.z,x:remote.x*3.4});
   objects.push({type:'me',z:9,x:rider.x*3.4});
   const sun=(x,z,l,w)=>{
     const p=road(x,z),end=road(x+w,z+l);poly([p,road(x+1.65,z),road(x+w+1.5,z+l),end],'#6a9abc33');
@@ -434,30 +482,59 @@ function renderCity(ts,dt,W,H){
     if(o.near&&seed%3!==0)face(road(x,z+.2,h-1.35),road(x,e,h-1.35),road(x,e,h-1.16),road(x,z+.2,h-1.16),'#eef3f4');
     if(z>55){cx.globalAlpha=range((z-55)/160,0,.64);face(road(x,z),road(x,e),road(x,e,h),road(x,z,h),'#c7dce6');face(road(x,z),road(xo,z),road(xo,z,h),road(x,z,h),'#dce8ee');cx.globalAlpha=1;}
   }
-  function sled(x,y,r,blue,my){
-    const bank=my?rider.bank:0;cx.save();cx.translate(x,y);cx.rotate(reduced?0:bank);
-    snowEllipse(1.2*r,.24*r,1.4*r,.28*r,'#6990ae78');
-    const skin=blue?'#1671bf':'#d28039';const jacket=blue?'#1b4874':'#b34535';
-    snowEllipse(0,.08*r,r,.37*r,'#1d3454');snowEllipse(0,-.02*r,r,.34*r,skin);
-    snowEllipse(0,-.13*r,r*.83,r*.27,blue?'#58adec':'#ffd184');
-    line([-r*.82,.29*r],[-r*.29,.28*r],'#173750',Math.max(1,r*.1));
-    line([r*.29,.28*r],[r*.82,.29*r],'#173750',Math.max(1,r*.1));
-    snowEllipse(0,-r*.45,r*.51,r*.45,jacket);snowEllipse(0,-r*.80,r*.29,r*.29,'#37465e');
-    snowEllipse(-r*.075,-r*.85,r*.21,r*.17,'#728496');
+  function sled(x,y,r,blue,pose){
+    snowEllipse(x+r*.30,y+r*.28,r*1.16,r*.30,'#486c9770');
+    cx.save();cx.translate(x,y);cx.rotate(reduced?0:pose.bank);
+    const shell=cx.createLinearGradient(-r,-r*.25,r,r*.35);
+    for(const [a,c] of [[0,blue?'#66c9ff':'#ff9e84'],[.43,blue?'#1675d9':'#e7444d'],[1,blue?'#123564':'#681b31']])shell.addColorStop(a,c);
+    snowEllipse(0,.15*r,r,.39*r,'#102b48');snowEllipse(0,.04*r,r,.39*r,shell);
+    snowEllipse(0,-.11*r,r*.79,r*.28,blue?'#246397':'#8c293d');
+    for(const side of [-1,1]){line([side*r*.85,.15*r],[side*r*.56,.30*r],'#eff7ffc9',Math.max(1,r*.07));
+      line([side*r*.78,.37*r],[side*r*.31,.45*r],'#213a52',Math.max(1,r*.10));
+      line([side*r*.24,-r*.66],[side*r*.65,-r*.13],blue?'#317abc':'#c13f47',r*.23);
+      snowEllipse(side*r*.65,-r*.13,r*.12,r*.12,'#24324a');
+    }
+    const lean=pose.bank*r*.61;
+    snowEllipse(lean,-r*.46,r*.44,r*.43,blue?'#2473b4':'#c9454b');
+    snowEllipse(lean,-r*.43,r*.26,r*.34,'#233452');
+    snowEllipse(lean,-r*.79,r*.28,r*.29,'#223349');
+    snowEllipse(lean-r*.069,-r*.867,r*.19,r*.115,'#bccde3');
+    line([lean-r*.25,-r*.76],[lean+r*.23,-r*.76],blue?'#64caee':'#fcab64',Math.max(1,r*.075));
     cx.restore();
+  }
+  function trails(obj,p,r,pose){
+    const z=Math.max(.2,obj.z-8.8),tail=road(obj.x-pose.v*.59,z);
+    if(Math.abs(p[1]-tail[1])+Math.abs(p[0]-tail[0])>1){
+      const g=cx.createLinearGradient(p[0],p[1],tail[0],tail[1]);
+      g.addColorStop(0,'#729bc5a6');g.addColorStop(1,'#8cadd52e');
+      for(const side of [-1,1])quad([p[0]+r*(side*.36-.065),p[1]],[p[0]+r*(side*.36+.065),p[1]],
+        [tail[0]+r*(side*.72+.145),tail[1]],[tail[0]+r*(side*.72-.145),tail[1]],g);
+    }
+    if(!ready||reduced||!driveMode())return;
+    const spray=.4+pose.skid*.9;
+    for(let j=0;j<20;j++){
+      const k=frac(j/20+d*.074),sgn=rand(j+21)-.5;
+      const spread=r*(1+k*4*spray), x=p[0]+sgn*spread-pose.v*k*r*.29;
+      const y=p[1]+k*H*.15-Math.sin(k*Math.PI)*r*spray;
+      snowEllipse(x,y,.56+(1-k)*1.7,.50+(1-k)*.8,k>.72?'#ffffff73':'#ffffffe0');
+    }
+  }
+  function riderLabel(x,y,value,color){
+    cx.save();cx.font='700 11px system-ui';cx.textAlign='center';
+    const w=cx.measureText(value).width+12;
+    cx.beginPath();cx.roundRect(x-w/2,y-13,w,17,6);cx.fillStyle=color;cx.fill();
+    cx.fillStyle='white';cx.fillText(value,x,y-1);cx.restore();
   }
   objects.sort((a,b)=>b.z-a.z);
   for(const obj of objects){
     if(obj.type==='building'){building(obj);continue;}
     const xy=road(obj.x,obj.z),r=f/(obj.z+5);
-    if(obj.type==='me'){
-      const p=road(obj.x,obj.z),tail=road(obj.x-rider.v*.37,Math.max(0,obj.z-7));
-      const track=cx.createLinearGradient(p[0],p[1],tail[0],tail[1]);track.addColorStop(0,'#b9d2e3dc');track.addColorStop(1,'#b9d2e31a');
-      quad([p[0]-r*.18,p[1]],[p[0]+r*.19,p[1]],[tail[0]+r*.56,H+4],[tail[0]-r*.53,H+4],track);
-      if(!reduced&&driveMode()&&ready){for(let j=0;j<24;j++){const k=frac(j/24+d*.085),sgn=rand(j+21)-.5;
-        snowEllipse(p[0]+sgn*k*r*4.2-rider.v*k*.8,p[1]+k*H*.19,1+rand(j+189)*1.3,1.2,'#ffffffd4');}}
-      sled(xy[0],xy[1],r*.86,true,true);
-    }else if(obj.type==='rival'){sled(xy[0],xy[1],r*.82,false,false);}
+    if(obj.type==='me'||obj.type==='rival'){
+      const me=obj.type==='me', pose=me?rider:remote;
+      if(driveMode()||mode==='done')trails(obj,xy,r,pose);
+      sled(xy[0],xy[1],r*.94,me,pose);
+      if(mode==='race')riderLabel(xy[0],xy[1]-r*1.23,me?'Siz':'Raqib',me?'#145b9eeb':'#9f2238eb');
+    }
     else if(obj.type==='edgeTree'){sun(obj.x,obj.z,6,-2.4);snowObstacle(xy[0],xy[1],r*(.67+rand(obj.seed)*.53),'Conifer');}
     else if(obj.type==='canopy'){
       face(road(obj.x-1.1,obj.z,1.45),road(obj.x+1.18,obj.z,1.45),road(obj.x+1.18,obj.z,1.78),road(obj.x-1.1,obj.z,1.78),'#785d4c');
@@ -469,7 +546,7 @@ function renderCity(ts,dt,W,H){
   $('distance').hidden=!show;
   if(show){
     const total=(reduced?Math.round(rider.distance/10)*10:Math.floor(rider.distance));
-    const label=total+' m';
+    const label=total+' m · '+(rider.ice?'Muz':'Qor');
     if($('distance').textContent!==label)$('distance').textContent=label;
     if(mode==='practice')$('practiceTally').textContent='Chetdan o‘tilgan to‘siqlar: '+clearCount;
   }
