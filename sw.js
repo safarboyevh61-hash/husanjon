@@ -1,11 +1,11 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 407;
+const RELEASE = 408;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
 const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'testuz-entry-guides.js', 'tz-3.js', 'tz-4.js',
   'tz-d1.js', 'tz-d2.js', 'tz-d3.js', 'tz-d4.js', 'testuz-dars.js'];
-const CORE = [SHELL.href, new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-2.js' ? 400 : name === 'testuz-dars.js' ? 384 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
+const CORE = [SHELL.href, ...['eslab-premium-408.css','eslab-brain-408.webp','eslab-horizon-408.webp'].map(path => new URL(path, BASE).href), new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-2.js' ? 400 : name === 'testuz-dars.js' ? 384 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
 const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
 const isShell = u => u.pathname === BASE.pathname || u.pathname === SHELL.pathname;
 const isFresh = u => isShell(u) || /\.(?:html?|js|json)$/i.test(u.pathname);
