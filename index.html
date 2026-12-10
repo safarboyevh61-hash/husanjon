@@ -8749,4 +8749,45 @@ function start(){if(setup())return;let n=0;const timer=setInterval(()=>{if(setup
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+<style id="tz-phone416-wave">
+/* 416 — decorative waveform only; no audio, microphone or network dependency. */
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-portrait img{
+ transform:scale(1.015);transition:none;animation:none
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave{
+ position:relative;isolation:isolate;width:min(100%,17rem);height:clamp(32px,5.6dvh,49px);
+ gap:clamp(3px,1.75%,6px);margin:.12rem auto .04rem;pointer-events:none
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave::before,
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave::after{
+ content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:-1;pointer-events:none
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave::before{
+ height:90%;background:radial-gradient(ellipse closest-side at 50% 50%,#de43f65e 0%,#ac22f02c 57%,transparent 100%);
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave::after{
+ height:2px;background:linear-gradient(90deg,transparent 1%,#aa35fc79 14%,#f29fff 41%,#fff4ff 50%,#f29fff 59%,#aa35fc79 86%,transparent 99%);
+ box-shadow:0 0 6px #d152fa83
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i{
+ --tz416-length:64%;--tz416-delay:-.55s;display:block;flex:none;width:3px;height:var(--tz416-length);
+ transform-origin:center;border-radius:9px;opacity:1;transition:none;
+ background:linear-gradient(180deg,#bc5aff 0%,#ff96fa 36%,#fff6ff 50%,#ff96fa 64%,#bc5aff 100%);
+ box-shadow:0 0 5px #fa6cffe6,0 0 11px #b23cff9f;
+ animation:tzWave416 1.55s var(--tz416-delay) ease-in-out infinite alternate
+}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(1),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(17){--tz416-length:13%;--tz416-delay:-1.02s;opacity:.55}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(2),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(16){--tz416-length:22%;--tz416-delay:-.69s;opacity:.72}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(3),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(15){--tz416-length:34%;--tz416-delay:-.91s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(4),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(14){--tz416-length:37%;--tz416-delay:-.65s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(5),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(13){--tz416-length:62%;--tz416-delay:-.44s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(6),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(12){--tz416-length:49%;--tz416-delay:-.93s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(7),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(11){--tz416-length:80%;--tz416-delay:-.75s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(8),.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(10){--tz416-length:59%;--tz416-delay:-.22s}
+.tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i:nth-child(9){--tz416-length:98%;--tz416-delay:-.07s}
+@keyframes tzWave416{0%{transform:scaleY(.36)}24%{transform:scaleY(.86)}49%{transform:scaleY(.53)}74%{transform:scaleY(1)}100%{transform:scaleY(.63)}}
+@media(prefers-reduced-motion:reduce){
+ .tzp-dialog[open] .tzpa[data-mode="call"] .tzpa-wave>i{animation:none;transform:scaleY(.72);}
+}
+</style>
 </body></html>
