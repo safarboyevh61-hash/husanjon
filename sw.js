@@ -1,5 +1,5 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 398;
+const RELEASE = 399;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
