@@ -1,0 +1,6 @@
+.teacher .ustoz450-avatar{display:block;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:3 / 4;pointer-events:none;visibility:hidden}
+.teacher.ustoz450-live .ustoz450-avatar{visibility:visible}
+.teacher.ustoz450-live .pose{visibility:hidden;animation:none!important}
+.teacher:not(.ustoz450-live).ustoz450-moving .pose.on{transform:rotate(var(--ustoz-set,0deg));animation:none;transition:opacity .24s,transform .10s linear}
+.teacher:not(.ustoz450-live) .pose .mouth{opacity:.85}
+@media (prefers-reduced-motion:reduce){.teacher .pose,.teacher .mouth{animation:none!important;transition:none!important}}
