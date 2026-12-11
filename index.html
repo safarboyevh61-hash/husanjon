@@ -8390,7 +8390,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const color=getColor();
   document.dispatchEvent(new CustomEvent('tz-phone-color',{detail:color?{...color}:{id:null,name:null,hex:null}}));
   if(dialog?.open&&openedKey!==key()){
-   openedKey=key(); closeAssistant();colorize(color||byId('red'));showView(color?'home':'colors'); 
+   openedKey=key(); closeAssistant();colorize(color||byId('red'));showView(view==='colors'?'colors':'home'); 
   }else if(dialog?.open&&view!=='colors')colorize(color||byId('red'));
   return color;
  }
@@ -8481,7 +8481,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    else if(b.matches('[data-select]')){
     const color=byId(previewId)||byId('red'); const k=key();
     try{localStorage.setItem(k,color.id);}catch{cached[k]=color.id;}
-    refresh(); showView('home');toggleDrawer(true,true);
+    refresh(); showView('home');dialog.querySelector('[data-pro-key=ai]')?.focus({preventScroll:true});
    }else if(b.matches('[data-edit]'))showView('colors');
    else if(b.matches('[data-assist-back]'))showView('home');
    else if(b.matches('[data-clear-color]')){
@@ -8555,10 +8555,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  function open(preferred){
   make();
-  if(dialog.open){if(preferred==='colors')showView('colors');else if(preferred==='screen'){showView('home');toggleDrawer(true,true);}return;}
+  if(dialog.open){if(preferred==='colors')showView('colors');else if(preferred==='screen')showView('home');return;}
   const p=getColor();openedKey=key();
   colorize(p||byId('red'));showView(preferred==='screen'||(p&&preferred!=='colors')?'home':'colors');
-  dialog.showModal();dialog.scrollTop=0;if(preferred==='screen')toggleDrawer(true,true);time();clearInterval(clock);clock=setInterval(time,1000);
+  dialog.showModal();dialog.scrollTop=0;time();clearInterval(clock);clock=setInterval(time,1000);
  }
  window.TestUzPhone={open,refresh,getColor,close,palette};
  refresh();
@@ -8923,4 +8923,36 @@ html body #tzHm.hm7.tz415-home #tz414-promo{
 .tz433-profile>span small{color:#c9d8df;font-size:clamp(8px,4cqw,12px);margin-top:2px;}
 .tz433-profile>i{font-style:normal;color:#edddb5;}
 .tz433-drawer .tz433-back{min-height:24px;padding:2px 6px;border-color:#97bcbe55;background:#254b53;}
-</style></body></html>
+</style>
+<style id="tz-pro-adaptive-441">
+.tzp-dialog[open][data-view=home][data-angle=front] {
+  width:min(890px,calc(100% - 16px)); max-height:calc(100dvh - 16px);
+  overscroll-behavior:contain;
+}
+.tzp-dialog[open][data-view=home][data-angle=front] .tz432-menu {
+  width:min(100%, 480px, max(216px, calc((100dvh - 124px) * .6174)));
+  max-width:100%; aspect-ratio:660/1069;
+}
+.tzp-dialog[open][data-view=home][data-angle=front] .tzp-stage {
+  min-width:0;
+}
+.tz432-menu .tz432-key:focus-visible {outline:2px solid #fff; outline-offset:-3px; background:#ffffff26;}
+@media (max-width:660px) {
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-wrap {padding:clamp(9px,3.1vw,16px);}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-grid {margin-top:clamp(7px,2.6vw,15px);gap:9px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-top h2 {font-size:clamp(19px,6.3vw,30px);line-height:1.12;}
+}
+@media (orientation:landscape) and (max-height:560px) and (min-width:560px) {
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-wrap {padding:8px 14px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-top > div {display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-top h2 {font-size:19px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-top p {font-size:10px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tzp-grid {grid-template-columns:minmax(0,1fr) minmax(160px,.54fr);gap:12px;margin-top:4px;}
+  .tzp-dialog[open][data-view=home][data-angle=front] .tz432-menu {width:min(100%,max(162px,calc((100dvh - 81px) * .6174)));}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tzp-dialog[open][data-view=home][data-angle=front]:not([data-closing]) .tz432-menu {animation:tz441-lift 235ms cubic-bezier(.22,.75,.29,1.08) both;}
+  @keyframes tz441-lift {from {opacity:.5;transform:translateY(22px) scale(.972);} to {opacity:1;transform:translateY(0) scale(1);}}
+}
+</style>
+</body></html>
