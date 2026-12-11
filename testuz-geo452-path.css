@@ -1,0 +1,4 @@
+.geo452-path{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.65rem 0 .2rem}
+.geo452-path[hidden],.geo452-path button[hidden]{display:none}
+.geo452-path span{color:#ffdf83;font-weight:800;background:#361d59;border:1px solid #624887;border-radius:2rem;padding:.48rem .72rem;font-size:clamp(.79rem,3vw,.91rem)}
+.geo452-path button{background:#432568;color:#fff;border:1px solid #9272be;border-radius:2rem;font:inherit;font-size:.83rem;padding:.55rem .8rem;min-height:38px;cursor:pointer}
