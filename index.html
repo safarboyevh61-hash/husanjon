@@ -8170,7 +8170,35 @@ const label=(color)=>{
 const defaultBridge={
  account,
  assistant(mode,root){
-   return window.TestUzPhoneAssistant?.open(mode,root)?()=>{}:undefined;
+   if(!window.TestUzPhoneAssistant?.open(mode,root))return;
+   if(mode!=='call'||new URL(location.href).searchParams.get('voicepilot')!=='1')return ()=>{};
+   const live='https://testuz-voice-pilot.onrender.com';
+   const call=root.querySelector('.tzpa-call');
+   const view=root.querySelector('.tzpa');
+   const wave=root.querySelector('.tzpa-wave');
+   if(!call||!view||!wave)return ()=>{};
+   view.dataset.voicePilot='429';
+   view.querySelector('.tzpa-head small').textContent='Ovozli dars · yopiq 18+ sinov';
+   call.querySelector('.tzpa-consent')?.remove();
+   call.querySelector('.tzpa-status')?.remove();
+   const frame=document.createElement('iframe');
+   frame.className='tz429-call-frame';
+   frame.title='TestUz AI bilan ovozli suhbat';
+   frame.allow="microphone "+live+"; autoplay "+live+"; fullscreen "+live+"; camera 'none'";
+   frame.setAttribute('allowfullscreen','');
+   frame.referrerPolicy='no-referrer';
+   frame.src=live+'/phone-screen?v=429';
+   call.append(frame);
+   const onState=e=>{
+     if(e.origin!==live||e.source!==frame.contentWindow||e.data?.event!=='testuz-voice-state')return;
+     wave.dataset.voiceState=['listening','speaking'].includes(e.data.mode)?e.data.mode:'idle';
+   };
+   window.addEventListener('message',onState);
+   return ()=>{
+     window.removeEventListener('message',onState);
+     frame.contentWindow?.postMessage({event:'testuz-voice-stop'},live);
+     frame.remove();
+   };
  },
  route(name){
    if(name==='ms'||name==='at'||name==='tests'){
@@ -8713,4 +8741,12 @@ html body #tzHm.hm7.tz415-home #tz414-promo{
 #tzHm.hm7.tz415-home #tz414-promo .tz414-choice{font-size:10px}
 
 </style>
-</body></html>
+<style id="tz-voice-inapp429">
+.tzp-dialog[open] .tzpa[data-voice-pilot] .tzpa-call {flex:1 1 0;min-height:0;width:100%;gap:4px;}
+.tzp-dialog[open] .tzpa[data-voice-pilot] .tzpa-call .tzpa-portrait {width:96px;height:96px;max-height:96px;border-radius:50%;overflow:hidden;}
+.tzp-dialog[open] .tzpa[data-voice-pilot] .tzpa-call .tzpa-portrait img {mask-image:none;object-fit:cover;}
+.tzp-dialog[open] .tzpa[data-voice-pilot] {height:100%;min-height:0;box-sizing:border-box;padding:3px 5px 8px;}
+.tz429-call-frame {display:block;flex:1 1 auto;min-height:0;width:100%;border:0;background:#17082b;border-radius:12px;}
+.tzp-dialog[open] .tzpa[data-voice-pilot] .tzpa-wave:not([data-voice-state="listening"]):not([data-voice-state="speaking"])>i {animation:none;transform:scaleY(.32);}
+@media(max-width:660px){.tzp-dialog[open][data-view=assistant]:has([data-voice-pilot]) .tzp-stage{--dw:min(345px,89vw,56dvh);}}
+</style></body></html>
