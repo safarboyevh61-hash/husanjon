@@ -9,6 +9,13 @@ const CORE = [SHELL.href, ...['eslab-premium-408.css','eslab-brain-408.webp','es
 const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
 const isRemovedRace = u => isLocal(u) && /^testuz-car-race(?:[.-]|$)/i.test(u.pathname.slice(BASE.pathname.length));
 const isShell = u => u.pathname === BASE.pathname || u.pathname === SHELL.pathname;
+const VIDEO_OFFLINE_CACHE = 'testuz-video-offline-shell-455';
+const VIDEO_OFFLINE_NAME = /^(?:index\.html|testuz-darslik-videolari\.html|testuz-geografiya-video-oflayn\.html|testuz-video455-(?:app|index)\.mjs|testuz-offline455\.mjs|testuz-video455\.css)$/;
+function videoOfflineKey(u) {
+  const name = u.pathname.slice(BASE.pathname.length) || 'index.html';
+  if (!isLocal(u) || !VIDEO_OFFLINE_NAME.test(name) || (u.search && !name.endsWith('.html'))) return null;
+  return new URL(name, BASE).href;
+}
 const isFresh = u => isShell(u) || /\.(?:html?|js|json)$/i.test(u.pathname);
 function keyFor(u) {
   if (!isLocal(u) || isRemovedRace(u)) return null;
@@ -45,6 +52,10 @@ self.addEventListener('activate', e => {
   })());
 });
 self.addEventListener('message', e => {
+  if (e.data?.t === 'testuz-video-offline-ready' && e.ports[0]) {
+    e.ports[0].postMessage(VIDEO_OFFLINE_CACHE);
+    return;
+  }
   if (e.data && e.data.t === 'yukla' && Array.isArray(e.data.u)) {
     e.waitUntil(preload(e.data.u.filter(x => typeof x === 'string').slice(0, 60)));
   }
@@ -66,6 +77,13 @@ self.addEventListener('fetch', e => {
     }).catch(() => {}));
   }
   const cached = async () => {
+    const videoKey = videoOfflineKey(u);
+    if (videoKey) {
+      try {
+        const pinned = await caches.match(videoKey, {cacheName: VIDEO_OFFLINE_CACHE});
+        if (pinned) return pinned;
+      } catch (_) {}
+    }
     if (!key) return null;
     try {
       const c = await caches.open(CACHE);
