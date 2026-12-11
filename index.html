@@ -7648,7 +7648,8 @@ html.lt .l9-ar{background:linear-gradient(180deg,#c07aff,#8a3be8)!important}
   top.src=J.t;w.querySelectorAll(':scope>button').forEach(function(b){b.remove()});w.insertAdjacentHTML('beforeend',hs(HT,0,TH));
   var gr='<div class="h6-g">'+
    t('fan',I2.geo,'','Fanlar','9 ta fan va mavzular')+t('mt',I2.clip,'','Mavzulashgan testlar','Mavzular bo‘yicha')+
-   t('org',I.h_robot,'th','O‘rganish markazi','AI yordamchi')+t('oy',I2.pad,'','O‘yinlar','Oktagon va bellashuvlar')+
+   t('org',I.h_robot,'th','O‘rganish markazi','AI yordamchi')+'<a class="h6-c tz453-video" data-hm="dars453" href="./testuz-darslik-videolari.html" aria-label="Darslik videolari — Fanlar bo‘yicha">'+
+   '<span class="tz453-inner"><svg class="tz453-icon" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="tz453-ig" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#623eff"/><stop offset="1" stop-color="#a21ecd"/></linearGradient></defs><rect x="2" y="2" width="56" height="56" rx="16" fill="url(#tz453-ig)" stroke="#9b6cff" stroke-width="2"/><path fill="#f6dbff" d="M11 17q10-3 18 3v24q-8-6-18-3zm38 0q-10-3-18 3v24q8-6 18-3z"/><circle cx="39" cy="29" r="9" fill="#ffce59"/><path d="m37 25 6 4-6 4z" fill="#4d227b"/></svg><span class="tz453-text"><b>Darslik videolari</b><small>Fanlar bo‘yicha</small></span><i class="tz453-next" aria-hidden="true">›</i></span></a>'+
    t('mash',I.o_car,'th','Orzuimdagi mashinalar','Bilim — mukofot')+t('stik',I2.cup,'','Stikerlar to‘plami','Chiroyli stikerlar')+
    t('chat',I.o_chat,'th','Suhbatlar','Chat')+t('more',I2.book,'','Barcha bo‘limlar','To‘liq menyu')+'</div>'+
    '<div class="h6-b"><img alt="" src="'+J.b+'">'+hs(HB,BY,BH)+'</div>';
@@ -8618,7 +8619,7 @@ html body #tzHm.hm7.tz415-home .tz414-cars{
 <script id="tz-home415-layout">
 (() => {
 'use strict';
-const names={fan:'Fanlar — 9 ta fan va mavzular',mt:'Mavzulashtirilgan testlar — Mavzular bo‘yicha',org:'O‘rganish markazi — AI yordamchi',oy:'O‘yinlar — Oktagon va bellashuvlar',chat:'Suhbatlar — Chat',stik:'Stikerlar to‘plami — Chiroyli stikerlar'};
+const names={fan:'Fanlar — 9 ta fan va mavzular',mt:'Mavzulashtirilgan testlar — Mavzular bo‘yicha',org:'O‘rganish markazi — AI yordamchi',dars453:'Darslik videolari — Fanlar bo‘yicha',chat:'Suhbatlar — Chat',stik:'Stikerlar to‘plami — Chiroyli stikerlar'};
 const order=Object.keys(names);
 let watched, pending=false;
 function adapt() {
@@ -9190,4 +9191,29 @@ for(const o of document.querySelectorAll('.or-pg.or-qol'))add(o);
 new MutationObserver(changes=>{for(const c of changes){for(const o of c.addedNodes)add(o)}}).observe(document.body,{childList:true});
 })();
 </script>
+<style id="tz-dars453-card">
+/* 453: only the top shortcut next to O‘rganish markazi. */
+html body #tzHm .h6-g .h6-c.tz453-video{
+ display:block!important;text-decoration:none;color:#211348!important;position:relative;
+ background:#f6effe!important;isolation:isolate;
+}
+html body #tzHm.hm7.tz415-home .h6-g.tz415-grid .h6-c.tz453-video{
+ margin:0!important;border-radius:0!important;
+ background:linear-gradient(145deg,#fbf5ff,#efe5fb)!important;
+}
+html body #tzHm .h6-g .tz453-video .tz453-inner{
+ visibility:visible!important;pointer-events:none;overflow:visible;position:absolute;inset:3.5% 3%;
+ display:flex;align-items:center;gap:5.5%;padding:0 5.5%;
+ border:1px solid #f2eafa;border-radius:clamp(13px,4vw,30px);
+ background:linear-gradient(155deg,#fff 6%,#faf5ff 92%);
+ box-shadow:0 4px 8px #9c73c634;text-align:left
+}
+#tzHm .tz453-icon{flex:0 0 33%;width:33%;max-width:67px;filter:drop-shadow(0 3px 5px #6b2fc956)}
+#tzHm .tz453-text{min-width:0;flex:1}
+html body #tzHm .tz453-video .tz453-text b{color:#180e47!important;font-weight:900;letter-spacing:-.018em;font-size:clamp(12px,3.55vw,20px);line-height:1.12}
+html body #tzHm .tz453-video .tz453-text small{color:#5e5471!important;padding:0 1.2em 0 0;font-size:clamp(10px,2.85vw,15px);margin-top:.28em;line-height:1.15}
+#tzHm .tz453-next{position:absolute;right:4.2%;bottom:8%;width:clamp(21px,6.2vw,35px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:linear-gradient(#bb85ff,#8145ee);color:#fff;font:900 clamp(17px,5vw,27px)/1 system-ui;font-style:normal;box-shadow:0 2px 6px #8145ee60}
+html body #tzHm.hm7.tz415-home .h6-g.tz415-grid .h6-c.tz453-video:active{background:#ead9fb!important}
+html body #tzHm.hm7.tz415-home .h6-g.tz415-grid .h6-c.tz453-video > .tz453-inner{visibility:visible!important}
+</style>
 </body></html>
