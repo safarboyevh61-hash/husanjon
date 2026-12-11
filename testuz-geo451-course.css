@@ -1,0 +1,33 @@
+.geo451-course{margin:1rem 0 0;padding:clamp(.85rem,3vw,1.35rem);background:#fefcff;color:#261843;border:1px solid #e3d9f4;border-radius:1.35rem;box-shadow:0 .6rem 1.5rem #15041c33}
+.geo451-course summary{cursor:pointer;font-weight:900;font-size:clamp(1rem,4vw,1.28rem);color:#4d2479}
+.geo451-course p{font-size:.91rem;color:#543f69;line-height:1.45}
+#course-rows{display:grid;gap:.65rem}
+#course-rows article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;padding:.6rem;background:#f1eaf9;border-radius:.8rem}
+#course-rows button{font:inherit;font-size:.86rem;font-weight:800;color:#532b80;background:white;border:1px solid #e3d1f1;border-radius:.56rem;padding:.65rem .56rem;text-align:left;min-height:42px}
+#course-rows button:first-child{grid-column:1/-1;font-size:.97rem}
+#course-rows button[aria-current="true"]{background:#6736a8;color:white;border-color:#6736a8}
+#course-rows button:disabled{opacity:.59;cursor:not-allowed}
+.slide.geo451-has-crop{padding-left:.2rem}
+.geo451-has-crop #slideText{display:none}
+.geo451-has-crop #lesson-visual{min-width:0}
+.geo451-has-crop .geo451-crop{height:auto!important;max-height:none!important;min-height:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+.geo451-map-stage{display:block;position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#492d55}
+.geo451-map-stage canvas{display:block;width:auto;max-width:100%;height:auto;max-height:clamp(69px,24vw,270px);border:1px solid #604990;border-radius:.25rem;background:white}
+.geo451-zoom{font:inherit;font-weight:800;text-decoration:underline;background:#eee3fb;color:#46206d;border:0;border-radius:.36rem;padding:.25em .35em;cursor:pointer}
+.geo451-map-mark{pointer-events:none;position:absolute;display:block;width:13px;height:13px;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);background:#ac1c34;box-shadow:0 0 0 3px #9e20448a}
+.geo451-map-mark[hidden],.geo451-map-dialog:not([open]){display:none}
+.geo451-map-mark strong{position:absolute;left:9px;top:10px;width:max-content;max-width:85px;padding:.22rem .3rem;font-size:clamp(.52rem,2.2vw,.8rem);line-height:1.05;color:white;background:#42195e;border-radius:.28rem}
+.geo451-map-mark.far-right strong{left:auto;right:9px}
+.geo451-map-mark.near-top strong{top:10px}
+.geo451-map-dialog{width:min(94vw,820px);max-width:94vw;max-height:90dvh;border:1px solid #cdb4ec;border-radius:1rem;color:#251739;background:#fefbff;padding:0;overscroll-behavior:contain}
+.geo451-map-dialog::backdrop{background:#120920b9}
+.geo451-map-dialog header{position:sticky;top:0;z-index:1;background:#f3e7ff;display:flex;align-items:center;justify-content:space-between;gap:.55rem;padding:.65rem .85rem;font-size:.92rem}
+.geo451-map-dialog button{flex:none;background:#502988;color:white;border:0;border-radius:.45rem;padding:.6rem;font:inherit;cursor:pointer}
+.geo451-big-map{overflow:auto;padding:.5rem}
+.geo451-big-map canvas{display:block;width:100%;height:auto;margin:auto}
+.geo451-due{margin:1rem 0 0;padding:.8rem 1rem;border:1px solid #e8d08b;border-radius:1rem;background:#fff0cf;color:#512b24}
+.geo451-due[hidden]{display:none}
+.geo451-due h2{font-size:1rem;margin:0 0 .45rem}
+.geo451-due button{display:block;width:100%;text-align:left;background:#fffbf1;color:#512b24;border:1px solid #eed3a6;border-radius:.5rem;padding:.65rem;margin-top:.35rem;font:inherit;font-weight:700}
+.geo451-map-mode .bigplay{left:22%;top:76%}
+.geo451-map-mode .geo448-plate{white-space:normal;overflow:visible}
