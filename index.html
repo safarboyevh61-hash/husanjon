@@ -9160,4 +9160,34 @@ html body #tzHm.hm7.tz415-home #tz414-promo{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+<style id="tz446-geodars-css">
+.or-pg.or-qol .tz446-learn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:9px 12px;text-decoration:none;border-radius:12px;letter-spacing:0;color:#fff;background:linear-gradient(145deg,#7d35cd,#461c8a);border:1px solid #c3a2f69a;font-size:.92rem;font-weight:830;box-sizing:border-box}
+.or-pg.or-qol .tz446-learn:focus-visible{outline:3px solid #ffc75c;outline-offset:2px}
+.or-pg.or-qol .tz446-learn-main{margin:10px 0 12px}
+.or-pg.or-qol .ek-t>.tz446-learn{margin:7px 0 3px}
+</style>
+<script id="tz446-geodars-entry">
+(()=>{'use strict';
+const editions=new Set(['g5','g6','g7','g7y','g8','g9','g9y','g10','g10y']);
+function link(text,key){
+ const a=document.createElement('a');a.className='tz446-learn';
+ a.href='./testuz-geografiya-darslik.html'+(key?'?kitob='+encodeURIComponent(key):'');
+ a.textContent=text;return a;
+}
+function add(o){
+ if(!o.matches?.('.or-pg.or-qol')||!o.querySelector('.ek-l'))return;
+ const head=o.querySelector('.or-ban');
+ if(head&&!o.querySelector('.tz446-learn-main')){
+  const main=link('🎙 Geografiya · AI darslar');main.classList.add('tz446-learn-main');head.after(main);
+ }
+ for(const item of o.querySelectorAll('.ek-c')){
+  const k=item.querySelector('[data-eo]')?.dataset.eo.split(':')[0];
+  const target=item.querySelector('.ek-t');
+  if(target&&editions.has(k)&&!target.querySelector('.tz446-learn'))target.append(link('🎙 AI bilan o‘rganish',k));
+ }
+}
+for(const o of document.querySelectorAll('.or-pg.or-qol'))add(o);
+new MutationObserver(changes=>{for(const c of changes){for(const o of c.addedNodes)add(o)}}).observe(document.body,{childList:true});
+})();
+</script>
 </body></html>
