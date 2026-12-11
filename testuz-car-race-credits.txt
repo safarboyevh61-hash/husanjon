@@ -1,9 +1,0 @@
-# Poyga ovozlari
-
-Poygada videolardagi musiqa va audio yo‘lak ishlatilmaydi. Quyidagi haqiqiy avtomobil yozuvlari qisqartirilgan va o‘yin tezligiga moslangan:
-
-- Dvigatel: [Car Go Fast!](https://freesound.org/people/Beetlemuse/sounds/678961/) — Beetlemuse, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Loop kesilgan va silliq ulanish uchun kesishma qo‘llangan.
-- Qo‘l tormozi: [Chrysler LHS tire squeal 03](https://freesound.org/people/audible-edge/sounds/71738/) — audible-edge, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Shina chiyillagan qism kesildi, keraksiz past tovushlar diskret filtrlandi.
-- Tutqich chertishi, yo‘lda fon shovqini va brauzer audio faylni hali yuklamaganidagi zaxira fonlar: ushbu loyiha uchun yozilgan original tovush sintezi.
-
-Savollar ovozi: Gapiring by Gapi (based on Kyutai Pocket TTS), CC BY 4.0. Text synthesized, trimmed and assembled for TestUz. https://huggingface.co/islomov/gapi-uz-gapiring-v2 · https://creativecommons.org/licenses/by/4.0/
