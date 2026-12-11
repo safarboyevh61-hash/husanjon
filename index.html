@@ -8143,7 +8143,7 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
 <script id="tz-phone414-code">
 (() => {
 'use strict';
-const heading='Virtual telefon Pro Max', account=()=>{
+const heading='TestUz Pro Max', account=()=>{
  try {
    const u=window.tzKirish?.holat?.()?.uid||JSON.parse(localStorage.getItem('tz_acc')||'null')?.uid||localStorage.getItem('tz_uid')||'guest';
    return /^[a-z0-9_-]{2,110}$/i.test(u)?u:'guest';
@@ -8270,7 +8270,7 @@ function install(){
    m?.remove();
    if(more){more.classList.add('tz414-more');grid.append(more);}
    grid.append(c,s);
-   const p=banner('tz414-phonebanner','<span class="tz414-gallery" aria-hidden="true"><span>'+mini+mini+mini+'</span></span><span class="tz414-story"><span class="tz414-tag">TESTUZ MODELI</span><strong>Virtual telefon <em>Pro Max</em></strong><span class="tz414-pill"><span class="tz414-choice">Rang tanlash</span> <b aria-hidden="true">›</b></span></span>');
+   const p=banner('tz414-phonebanner','<span class="tz414-gallery" aria-hidden="true"><span>'+mini+mini+mini+'</span></span><span class="tz414-story"><span class="tz414-tag">TESTUZ MODELI</span><strong>TestUz <em>Pro Max</em></strong><span class="tz414-pill"><span class="tz414-choice">Rang tanlash</span> <b aria-hidden="true">›</b></span></span>');
    p.id='tz414-promo';p.onclick=()=>window.TestUzPhone?.open();
    grid.after(p);
    insertLower(lower,carSource);
@@ -8373,8 +8373,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const color=getColor();
   document.dispatchEvent(new CustomEvent('tz-phone-color',{detail:color?{...color}:{id:null,name:null,hex:null}}));
   if(dialog?.open&&openedKey!==key()){
-   openedKey=key(); closeAssistant();colorize(color||palette[4]);showView(color?'home':'colors'); 
-  }else if(dialog?.open&&view!=='colors')colorize(color||palette[4]);
+   openedKey=key(); closeAssistant();colorize(color||byId('red'));showView(color?'home':'colors'); 
+  }else if(dialog?.open&&view!=='colors')colorize(color||byId('red'));
   return color;
  }
  function time(){
@@ -8388,7 +8388,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   dialog=document.createElement('dialog'); dialog.className='tzp-dialog';dialog.dataset.tzp='419'; dialog.setAttribute('aria-labelledby','tzp-title-414');
   dialog.innerHTML=`
    <div class="tzp-wrap">
-    <header class="tzp-top"><div><span class="tzp-product">Test<span>Uz</span> / VIRTUAL</span><h2 id="tzp-title-414">Virtual telefon Pro Max</h2><p class="tz419-title-note">TestUz ichidagi mustaqil model · haqiqiy qurilma yoki sovrin emas</p></div><button type="button" class="tzp-circle" data-close aria-label="Yopish" autofocus>×</button></header>
+    <header class="tzp-top"><div><span class="tzp-product">Test<span>Uz</span> / PRO SERIYA</span><h2 id="tzp-title-414">TestUz Pro Max</h2><p class="tz419-title-note">TestUz ichidagi mustaqil model · haqiqiy qurilma yoki sovrin emas</p></div><button type="button" class="tzp-circle" data-close aria-label="Yopish" autofocus>×</button></header>
     <div class="tzp-grid">
      <div class="tzp-stage">
       <div class="tzp-aura" aria-hidden="true"></div>
@@ -8409,18 +8409,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
          <i class="tzp-home-indicator" aria-hidden="true"></i>
         </div>
        </div>
-       <div class="tzp-back" aria-hidden="true"><div class="tzp-camera-module"><i class="tzp-lens"></i><i class="tzp-lens"></i><i class="tzp-lens"></i><i class="tzp-flash"></i><i class="tzp-sensor"></i></div><div class="tzp-brand">${svg('testuz')}<strong>Test<b>Uz</b></strong><span>VIRTUAL EDITION</span></div></div>
+       <div class="tzp-back" aria-hidden="true"><div class="tzp-camera-module"><i class="tzp-lens"></i><i class="tzp-lens"></i><i class="tzp-lens"></i><i class="tzp-flash"></i><i class="tzp-sensor"></i></div><div class="tzp-brand"><span class="tz430-back-badge" aria-hidden="true"></span><strong>Test<b>Uz</b></strong></div></div>
        <div class="tzp-rail tzp-rail-a" aria-hidden="true"><i></i><i></i><i></i></div><div class="tzp-rail tzp-rail-b" aria-hidden="true"><i></i><i></i></div>
       </div>
-      <div class="tzp-plinth" aria-hidden="true"></div>
+      <div class="tzp-plinth" aria-hidden="true"></div><div class="tz430-photo" role="img" aria-label="Orqa tomoni chapda, old ekrani o‘ngda: TestUz Pro Max"></div>
      </div>
      <div class="tzp-controls">
-      <fieldset class="tzp-views"><legend>Telefon ko‘rinishi</legend><button type="button" data-angle="front" aria-pressed="true">Oldi</button><button type="button" data-angle="back" aria-pressed="false">Orqasi</button><button type="button" data-angle="side" aria-pressed="false">Yon</button></fieldset>
-      <div class="tzp-select" data-phone-colors><p class="tzp-eyebrow">VIRTUAL KORPUS</p><h3>Rangni tanlang</h3><p class="tzp-muted">Rang faqat shu qurilmada saqlanadi.</p>
+      <fieldset class="tzp-views"><legend>Telefon ko‘rinishi</legend><button type="button" data-angle="both" aria-pressed="false">Birga</button><button type="button" data-angle="front" aria-pressed="true">Oldi</button><button type="button" data-angle="back" aria-pressed="false">Orqasi</button><button type="button" data-angle="side" aria-pressed="false">Yon</button></fieldset>
+      <div class="tzp-select" data-phone-colors><p class="tzp-eyebrow">KORPUS RANGI</p><h3>Rangni tanlang</h3><p class="tzp-muted">Rang faqat shu qurilmada saqlanadi.</p>
        <div class="tzp-palette" aria-label="Ranglar">${palette.map(p=>`<button type="button" data-color="${p.id}" aria-pressed="false" style="--swatch:${p.hex};--shine:${p.light}"><i aria-hidden="true"></i><span>${p.name}</span></button>`).join('')}</div>
        <button type="button" class="tzp-primary" data-select>Telefonni ochish <span aria-hidden="true">→</span></button><button type="button" class="tzp-secondary tz419-clear" data-clear-color hidden>Rang tanlovini o‘chirish</button><p class="tzp-muted" role="status" data-clear-note></p>
       </div>
-      <div class="tzp-selected" data-phone-selected hidden><span class="tzp-eyebrow">VIRTUAL KORPUS</span><p data-selected-name></p><button type="button" class="tzp-secondary" data-edit>Rangni almashtirish</button></div>
+      <div class="tzp-selected" data-phone-selected hidden><span class="tzp-eyebrow">KORPUS RANGI</span><p data-selected-name></p><button type="button" class="tzp-secondary" data-edit>Rangni almashtirish</button></div>
       <div class="tzp-assist-control" data-phone-assist-control hidden><button type="button" class="tzp-secondary" data-assist-back>‹ Telefon menyusi</button></div>
       <a class="tz419-privacy" href="./privacy.html#virtual-telefon" target="_blank" rel="noopener">Maxfiylik siyosati ↗</a>
      </div>
@@ -8438,14 +8438,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    else if(b.dataset.angle)angle(b.dataset.angle);
    else if(b.dataset.color){previewId=b.dataset.color;colorize(byId(previewId));}
    else if(b.matches('[data-select]')){
-    const color=byId(previewId)||palette[4]; const k=key();
+    const color=byId(previewId)||byId('red'); const k=key();
     try{localStorage.setItem(k,color.id);}catch{cached[k]=color.id;}
     refresh(); showView('home');
    }else if(b.matches('[data-edit]'))showView('colors');
    else if(b.matches('[data-assist-back]'))showView('home');
    else if(b.matches('[data-clear-color]')){
     const k=key(); try{localStorage.removeItem(k);}catch{} delete cached[k];
-    colorize(palette[4]);refresh();showView('colors');
+    colorize(byId('red'));refresh();showView('colors');
     dialog.querySelector('[data-clear-note]').textContent='Saqlangan rang tanlovi o‘chirildi.';
    }else if(b.dataset.phoneRoute){close(true);bridge()?.route?.(b.dataset.phoneRoute);}
    else if(b.dataset.app==='testuz'){close(true);bridge()?.route?.('home');}
@@ -8458,14 +8458,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(dialog.open&&appearance?.id!==p.id&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
    try{dialog.querySelector('.tzp-device').animate([{opacity:.78},{opacity:1}],{duration:220,easing:'ease-out'});}catch{}
   }
-  appearance=p;
+  appearance=p;dialog.dataset.finish=p.id;
   dialog.style.setProperty('--body',p.hex);dialog.style.setProperty('--body-light',p.light);dialog.style.setProperty('--body-dark',p.dark);
   dialog.querySelector('[data-selected-name]').textContent=p.name;
   dialog.querySelectorAll('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===p.id)));
  }
  function angle(a){
   const dev=dialog.querySelector('.tzp-device');
-  orientation=['front','back','side'].includes(a)?a:'front';dev.dataset.angle=orientation;
+  orientation=['both','front','back','side'].includes(a)?a:'front';dev.dataset.angle=orientation;dialog.dataset.angle=orientation;
   dialog.querySelector('.tzp-front').inert=orientation!=='front'||view==='colors';
   dialog.querySelectorAll('.tzp-views button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.angle===orientation)));
  }
@@ -8485,8 +8485,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   dialog.querySelector('[data-phone-assist-control]').hidden=v!=='assistant';
   dialog.querySelector('[data-phone-assistant]').hidden=v!=='assistant';
   dialog.querySelector('.tzp-views').hidden=v==='assistant';
-  let p=getColor()||appearance||palette[4];
-  if(v==='colors'){previewId=p.id;angle('back');}else angle('front');
+  let p=getColor()||appearance||byId('red');
+  dialog.querySelector('[data-angle=both]').hidden=v!=='colors';
+  if(v==='colors'){previewId=p.id;angle('both');}else angle('front');
   colorize(p);
  }
  function assist(mode){
@@ -8506,7 +8507,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   make();
   if(dialog.open)return;
   const p=getColor();openedKey=key();
-  colorize(p||palette[4]);showView((!p||preferred==='colors')?'colors':'home');
+  colorize(p||byId('red'));showView('colors');
   dialog.showModal();time();clearInterval(clock);clock=setInterval(time,1000);
  }
  window.TestUzPhone={open,refresh,getColor,close,palette};
@@ -8749,4 +8750,42 @@ html body #tzHm.hm7.tz415-home #tz414-promo{
 .tz429-call-frame {display:block;flex:1 1 auto;min-height:0;width:100%;border:0;background:#17082b;border-radius:12px;}
 .tzp-dialog[open] .tzpa[data-voice-pilot] .tzpa-wave:not([data-voice-state="listening"]):not([data-voice-state="speaking"])>i {animation:none;transform:scaleY(.32);}
 @media(max-width:660px){.tzp-dialog[open][data-view=assistant]:has([data-voice-pilot]) .tzp-stage{--dw:min(345px,89vw,56dvh);}}
+</style><link rel="stylesheet" href="./testuz-pro-max-430.css">
+<style id="tz-pro-max-430">
+#tzHm.hm7.tz415-home #tz414-promo .tz414-gallery{
+  background:var(--pro-red) center/cover no-repeat!important;
+  aspect-ratio:1.46;min-height:48px;border-radius:10px;border:1px solid #ff9d7680;box-shadow:0 2px 9px #11050baa;
+}
+#tzHm.hm7.tz415-home #tz414-promo .tz414-gallery>span{display:none!important}
+#tzHm.hm7.tz415-home #tz414-promo .tz414-story strong{white-space:normal;}
+.tz430-photo{display:none}
+.tzp-dialog[open][data-angle=both] .tzp-stage{display:block;min-height:0;height:auto;background:none;border-radius:20px;overflow:hidden;}
+.tzp-dialog[open][data-angle=both] .tz430-photo{
+  position:relative;display:block;aspect-ratio:3/2;width:100%;background:var(--pro-hero,var(--pro-red)) center/contain no-repeat;
+  border-radius:inherit;box-shadow:inset 0 0 0 1px #ffcaac30;isolation:isolate;
+}
+.tzp-dialog[open][data-angle=both] :is(.tzp-device,.tzp-plinth,.tzp-aura){display:none}
+.tzp-dialog[open][data-view=colors][data-angle=both] .tzp-controls{gap:10px}
+.tzp-dialog[open] [data-angle][hidden]{display:none!important}
+.tzp-dialog[open] .tzp-views button{min-height:42px}
+.tzp-dialog[open] .tzp-back{
+ background:var(--pro-rear) center/100% 100% no-repeat,linear-gradient(105deg,var(--body-dark),var(--body-light) 13%,var(--body) 20% 64%,var(--body-dark));
+}
+.tzp-dialog[open][data-finish] .tzp-back :is(.tzp-brand,.tzp-camera-module){visibility:hidden;}
+.tzp-dialog[open] .tz430-back-badge {display:block;width:38%;aspect-ratio:1.1;background:var(--pro-badge) center/contain no-repeat;border-radius:22%;}
+.tzp-dialog[open] .tzp-front{
+ background:linear-gradient(136deg,var(--body-light) 1%,#fcf7fa 3%,var(--body) 7%,var(--body-dark) 28%,var(--body) 59%,var(--body-light) 84%,#fff8 93%,var(--body-dark) 99%);
+ box-shadow:inset 0 0 0 1px #fff8,0 0 0 1px var(--body-dark),0 2px 4px #13050eaa;
+}
+.tzp-dialog[open] .tzp-screen{border:3px solid #0c070a;box-shadow:inset 0 0 0 1px #ffffff30;}
+.tzp-dialog[open][data-view=colors]:not([data-angle=both]) .tzp-stage{--dw:clamp(158px,38vw,248px);}
+@media(min-width:661px){
+  .tzp-dialog[open][data-angle=both] .tzp-grid{grid-template-columns:minmax(0,1.48fr) minmax(220px,1fr);align-items:center;}
+}
+@media(max-width:660px){
+ .tzp-dialog[open][data-view=colors][data-angle=both] .tzp-stage{border-radius:14px;}
+ .tzp-dialog[open][data-view=colors] .tzp-palette{grid-template-columns:repeat(5,minmax(0,1fr));}
+ .tzp-dialog[open][data-view=colors] .tzp-palette button{min-height:47px;padding:4px 1px;gap:2px;font-size:9px;}
+ .tzp-dialog[open][data-view=colors] .tzp-select{padding:10px;}
+}
 </style></body></html>
