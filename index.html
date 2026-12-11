@@ -8172,7 +8172,7 @@ const defaultBridge={
  account,
  assistant(mode,root){
    if(!window.TestUzPhoneAssistant?.open(mode,root))return;
-   if(mode!=='call'||new URL(location.href).searchParams.get('voicepilot')!=='1')return ()=>{};
+   if(mode!=='call'||new URL(location.href).searchParams.get('voicepilot')==='0')return ()=>{};
    const live='https://testuz-voice-pilot.onrender.com';
    const call=root.querySelector('.tzpa-call');
    const view=root.querySelector('.tzpa');
