@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#190d32">
 <title>TestUz · AI ustoz | Geografiya</title>
 <link rel="stylesheet" href="./testuz-ustoz448.css">
+<link rel="stylesheet" href="./testuz-ustoz449.css">
 </head>
 <body>
 <main>
@@ -13,6 +14,11 @@
 <div class="course-top">
 <div class="eyebrow">GEOGRAFIYA · DARS XONASI</div><h1 id="title">Geografiya darsliklari</h1>
 <p class="book" id="book"></p>
+</div>
+<div class="geo449-mode">
+ <label for="mode">Dars turi</label>
+ <select id="mode" disabled><option value="full" selected>Batafsil dars</option><option value="book">Asl darslikni tinglash</option><option value="short">Qisqa sharh</option></select>
+ <p id="mode-detail" hidden></p>
 </div>
 <section id="monitor" class="monitor" aria-label="AI ustoz dars ekrani">
  <div class="studio">
@@ -37,10 +43,13 @@
   </div>
  </div>
 </section>
+<nav id="parts" class="geo449-parts" aria-label="Dars qismlari" hidden>
+ <button id="prev-part" type="button">‹ Oldingi qism</button><span id="part-number"></span><button id="next-part" type="button">Keyingi qism ›</button>
+</nav>
 <p class="status" id="status" role="status">Darsliklar yuklanmoqda…</p>
 <section class="notes" aria-labelledby="notes-title">
  <div class="section-head"><h2 id="notes-title">Dars bo‘yicha</h2><a id="source" target="_blank" rel="noopener">📖 Darslik beti</a></div>
- <ol id="notes"></ol><button type="button" id="save-audio" disabled>Dars ovozini saqlash</button>
+ <p id="book-warnings" class="geo449-warnings"></p><ol id="notes"></ol><button type="button" id="save-audio" disabled>Dars ovozini saqlash</button>
 </section>
 <div class="next-row">
  <button type="button" id="showCatalog" aria-expanded="false" aria-controls="catalog">☰ Mundarija</button>
@@ -58,8 +67,8 @@
 <div id="lesson-saves"></div>
 <section id="lesson-materials" class="geo448-panel" aria-label="Darslik rasmlari va xaritalar"></section>
 <section id="lesson-terms" class="geo448-panel" aria-label="Asosiy atamalar"></section>
-<footer>TestUz’ning sun’iy intellekt ustoz personaji. Ayol boshlovchining ovozi oldindan tayyorlangan; mikrofon ishlatilmaydi. Birinchi tinglashda tanlangan darslik ovozi yuklanadi. <a href="https://huggingface.co/islomov/gapi-uz-gapiring-v2" target="_blank" rel="noopener">Ovoz: Gapiring</a> (<a href="https://gapi.uz" target="_blank" rel="noopener">Gapi</a>, <a href="https://huggingface.co/kyutai/pocket-tts" target="_blank" rel="noopener">Kyutai Pocket TTS</a> asosida) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+<footer>TestUz’ning sun’iy intellekt ustoz personaji. Qisqa sharh va 5-sinf kirish va Yer shakli darslarining ayol ovozi oldindan tayyorlangan. Asl darslik matni brauzerda o‘qiladi; mikrofon ishlatilmaydi. <a href="https://huggingface.co/islomov/gapi-uz-gapiring-v2" target="_blank" rel="noopener">Ovoz: Gapiring</a> (<a href="https://gapi.uz" target="_blank" rel="noopener">Gapi</a>, <a href="https://huggingface.co/kyutai/pocket-tts" target="_blank" rel="noopener">Kyutai Pocket TTS</a> asosida) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
 </main>
-<script type="module" src="./testuz-ustoz448.mjs"></script>
+<script type="module" src="./testuz-ustoz449.mjs"></script>
 </body>
 </html>
