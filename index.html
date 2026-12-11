@@ -8486,7 +8486,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   dialog.querySelector('[data-phone-assistant]').hidden=v!=='assistant';
   dialog.querySelector('.tzp-views').hidden=v==='assistant';
   let p=getColor()||appearance||byId('red');
-  dialog.querySelector('[data-angle=both]').hidden=v!=='colors';
+  dialog.querySelector('.tzp-views [data-angle=both]').hidden=v!=='colors';
   if(v==='colors'){previewId=p.id;angle('both');}else angle('front');
   colorize(p);
  }
