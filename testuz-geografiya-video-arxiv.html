@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#23114b">
+<title>TestUz · 5-sinf Geografiya video arxivi</title>
+<link rel="stylesheet" href="./testuz-dars451-gate.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff9ff;background:radial-gradient(ellipse at 82% 0,#6b32ac 0,#351464 34%,#1a0d33 72%);font:16px system-ui,sans-serif}main{max-width:880px;margin:auto;padding:calc(.85rem + env(safe-area-inset-top,0px)) .8rem 2rem}.nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.nav a{color:#fff4ff;text-decoration:none;border:1px solid #e9cfff70;border-radius:99px;padding:.55rem .72rem;font-weight:800}.nav small{font-weight:900;color:#ffdf83;letter-spacing:.1em}.hero{padding:.85rem .2rem .55rem}.hero strong{color:#ffdc81;font-size:.79rem;letter-spacing:.08em}.hero h1{font-size:clamp(1.6rem,5.8vw,2.6rem);line-height:1.05;margin:.38rem 0}.hero p,.note{line-height:1.42;color:#ead9f7;font-size:.92rem;margin:.5rem 0}.player,.index{background:#291743;border:1px solid #7a53a5;border-radius:1.1rem;padding:.7rem;margin-top:.65rem}.player h2,.index h2{font-size:clamp(1.07rem,4.6vw,1.45rem);line-height:1.18;margin:.2rem 0 .65rem;color:#fff}.player video{display:block;width:100%;aspect-ratio:720/404;border-radius:.75rem;background:#080511}.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:.7rem 0 .2rem}.actions a{display:inline-block;text-decoration:none;border-radius:.65rem;padding:.62rem .75rem;font-weight:800;font-size:.91rem;background:#f1e0ff;color:#3c1b64}.actions a:first-child{background:#ffdb81;color:#412815}.index label{display:block;color:#f6e6ff;font-weight:700;font-size:.86rem}.index input{display:block;width:100%;padding:.7rem .8rem;margin:.3rem 0 .65rem;border-radius:.67rem;border:1px solid #8e64be;color:#25103d;background:#faf4ff;font:inherit}.index ol{margin:0;padding:0;list-style:none;display:grid;gap:.35rem}.index button{width:100%;text-align:left;border:1px solid #66448c;border-radius:.68rem;padding:.6rem .7rem;background:#432865;color:white;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem;font:700 .87rem system-ui;cursor:pointer}.index button[aria-current=true]{background:#eadaff;color:#3e1d68;border-color:#ead3ff}.index button span:last-child{font-size:.8rem;opacity:.85;white-space:nowrap}.index li[hidden],.player[hidden],[hidden]{display:none!important}:focus-visible{outline:2px solid #ffd370;outline-offset:2px}
+</style>
+<main>
+<nav class="nav"><a href="./testuz-darslik-videolari.html">‹ Darslik videolari</a><small>TESTUZ</small></nav>
+<header class="hero"><strong>5-SINF · GEOGRAFIYA</strong><h1>Darslik video arxivi</h1><p>30 ta mavzuni kitob tartibida tomosha qiling. MP4 nusxasini qurilmaga yuklab olib, internetsiz ham ko‘rishingiz mumkin.</p></header>
+<p role="status" id="video-error" class="note" hidden></p>
+<section class="player" id="video-panel" aria-labelledby="video-title" hidden>
+<h2 id="video-title" tabindex="-1"></h2>
+<video id="lesson-video" controls playsinline preload="metadata" aria-label="Geografiya darsining videosi"></video>
+<div class="actions"><a id="download-video" download>↓ MP4 yuklab olish</a><a id="interactive-lesson">Interaktiv darsni ochish ›</a></div>
+<p class="note">Videoni oxirigacha tomosha qilsangiz, quyida test va uyga vazifa ochiladi.</p>
+</section>
+<div id="video-assessment"></div>
+<section class="index" aria-labelledby="index-title">
+<h2 id="index-title">Mavzular</h2>
+<label for="lesson-search">Mavzu yoki raqam<input id="lesson-search" type="search" placeholder="Masalan: Masshtab yoki 8"></label>
+<ol id="lesson-index"></ol><p class="note" id="not-found" hidden>Topilmadi. Qidiruv so‘zini o‘zgartiring.</p>
+</section>
+</main>
+<script type="module" src="./testuz-video454.mjs"></script>
+</html>
