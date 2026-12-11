@@ -3804,7 +3804,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
  else show('❌ Test qabul qilinmadi','Imtihon vaqtida sahifani qayta tark etish aniqlandi. Testni qaytadan boshlashingiz mumkin.','Qaytadan boshlash',()=>location.reload())});
 })();
 </script>
-<style id="tzMsT">html .pf-sh.b3.b3-ms .bl-hd b{white-space:normal!important;font-size:clamp(17px,4.8vw,21px)!important;line-height:1.08}</style></body></html>
+<style id="tzMsT">html .pf-sh.b3.b3-ms .bl-hd b{white-space:normal!important;font-size:clamp(17px,4.8vw,21px)!important;line-height:1.08}</style>
+<style id="tz-pro-inner-442">
+@media (orientation:landscape) and (max-height:560px) {
+ .tzp-dialog[data-drawer=open] .tz433-drawer {gap:3px;padding:3% 4% 2%;}
+ .tzp-dialog[data-drawer=open] .tz433-clockhead time {font-size:clamp(19px,13cqw,33px);margin-top:2px;}
+ .tz433-clockhead [data-tzp-date] {margin:2px 0 1px;font-size:8px;}
+ .tz433-drawer nav {gap:3px;}
+ .tz433-drawer nav button {min-height:max(28px,23cqw);}
+ .tz433-drawer nav button :is(img,svg,b) {height:10cqw;}
+ .tz433-drawer .tz433-profile {padding:2px 4px;gap:3px;}
+ .tz433-drawer .tz433-back {min-height:20px;}
+}
+</style>
+</body></html>
 
 <script>
 /* To'lov tugmalari: karta nusxalanadi + telefondagi ilova ochiladi (sinovda ishlagan havolalar) */
@@ -8179,7 +8192,7 @@ const defaultBridge={
    const wave=root.querySelector('.tzpa-wave');
    if(!call||!view||!wave)return ()=>{};
    view.dataset.voicePilot='429';
-   view.querySelector('.tzpa-head small').textContent='Ovozli dars · yopiq 18+ sinov';
+   view.querySelector('.tzpa-head small').textContent='Ovozli dars';
    call.querySelector('.tzpa-consent')?.remove();
    call.querySelector('.tzpa-status')?.remove();
    const frame=document.createElement('iframe');
@@ -8452,6 +8465,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   let gesture=null,suppress=0;
   panel.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
+    suppress=0;
     const box=panel.getBoundingClientRect();
     if(box.height<=0)return;
     gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),zone:(e.clientY-box.top)/box.height};
@@ -8463,7 +8477,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(Math.abs(dy)<Math.max(36,Math.abs(dx)*1.32))return;
     const isOpen=dialog.dataset.drawer==='open';
-    if((!isOpen&&g.zone>.55&&dy<0)||(isOpen&&dy>0)){
+    if((!isOpen&&((g.zone>.55&&dy<0)||(g.zone<.36&&dy>0)))||(isOpen&&dy>0)){
       suppress=performance.now()+450;
       toggleDrawer(!isOpen);
     }
@@ -8901,9 +8915,19 @@ html body #tzHm.hm7.tz415-home #tz414-promo{
 .tz433-drawer nav button:active{filter:brightness(1.26)}
 .tz433-back{margin:auto auto 0;min-height:36px;max-width:100%;color:#fff;padding:4px 8px;border-radius:14px;border:1px solid #e9b4ff77;background:#4d1b8499;font:800 clamp(9px,4.2cqw,13px)/1.1 system-ui!important;}
 </style><style id="tz-pro-race-drawer">
-.tzp-dialog[data-drawer=open] .tz432-menu{background:linear-gradient(132deg,#ffdd9c 0%,var(--body) 14%,#e8bc80 34%,#462a27 54%,var(--body) 73%,#d8ac7c 91%);border:1px solid color-mix(in srgb,var(--body-dark),#edd1a0 45%);border-radius:9%;box-shadow:0 10px 25px #000b,inset 0 0 0 1px #ebbb7c70;aspect-ratio:9/16;}
 .tzp-dialog[data-drawer=open] .tz432-menu>.tz432-tiny,.tzp-dialog[data-drawer=open] .tz432-menu>.tz432-clock,.tzp-dialog[data-drawer=open] .tz432-menu>.tz432-date,.tzp-dialog[data-drawer=open] .tz432-menu>.tz432-battery{visibility:hidden;}
-.tzp-dialog[data-drawer=open] .tz433-drawer{inset:2px;border:2px solid #121219;border-radius:inherit;padding:4.1% 6% 2.6%;gap:clamp(4px,2.5cqw,10px);background:radial-gradient(ellipse at 85% -11%,#2a515f 0%,transparent 45%),radial-gradient(ellipse at -8% 102%,#285765 4%,transparent 56%),linear-gradient(150deg,#142b37,#101724 56%,#182c3c);box-shadow:inset 0 0 0 1px #adc9cc38;}
+.tzp-dialog[data-drawer=open] .tz433-drawer{
+ inset:3.0% 13.3% 9.2% 12.7%;
+ box-sizing:border-box;border:1px solid #42687999;border-radius:8% / 5%;
+ padding:4.1% 4.4% 3.0%;gap:clamp(3px,2.4cqw,9px);
+ background:radial-gradient(ellipse at 85% -11%,#2a515f 0%,transparent 45%),
+ radial-gradient(ellipse at -8% 102%,#285765 4%,transparent 56%),linear-gradient(157deg,#152935,#0c1720 55%,#1b3442);
+ box-shadow:0 0 1px 1px #07202f;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .tzp-dialog[data-drawer=open] .tz433-drawer {animation:tz442-inner-in 185ms ease-out both;}
+ @keyframes tz442-inner-in {from{clip-path:inset(12% 0 0 round 12px);opacity:.84;} to{clip-path:inset(0 round 0px);opacity:1;}}
+}
 .tz433-drawer .tz433-clockhead{padding:0;margin:0;}
 .tz433-drawer .tz433-phonestatus{display:grid;grid-template-columns:1fr .8fr 1fr;align-items:center;gap:8px;color:#e8ebed;font-size:clamp(7px,3cqw,10px);white-space:nowrap;text-align:right;}
 .tz433-drawer .tz433-phonestatus small{color:#ece4d7;font-size:clamp(6px,2.7cqw,9px);letter-spacing:.025em;text-align:left;}
