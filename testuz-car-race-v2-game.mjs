@@ -15,11 +15,20 @@ if(!ui){tell('Bu qurilmada 3D tasvir ochilmadi. Chrome brauzerini yangilang va q
 function rank(list,count){const subset=list.slice(0,5),signature=JSON.stringify([subset.map(p=>[p.name,p.id]),count]);if(signature===shownRank)return;shownRank=signature;$('count').textContent=privatePreview?'Mashq rejimi':count+' / '+CAP;const ol=$('names');ol.replaceChildren();for(const p of subset){const li=document.createElement('li');li.textContent=p.name+(p.id===id?' · Siz':'');ol.append(li)}}
 function switchView(racing){if(racing&&!dom.classList.contains('race'))$('speed').querySelector('b').textContent='20';dom.classList.toggle('race',racing);$('lobby').hidden=racing;$('hud').hidden=!racing;$('controls').hidden=!racing||finish;}
 function reset(){hold=0;braking=false;serviceBrake=false;fx.stop();stopRound();closePanel();$('brake').setAttribute('aria-pressed','false');$('service-brake').setAttribute('aria-pressed','false');finish=false;eventIndex=-1;flash=0;activeRound=null;$('result').hidden=true;$('signal').textContent='';$('panel').hidden=true;}
-function exit(){if(ws){let w=ws;ws=null;w.close()}mode='lobby';id='preview';s=null;reset();dom.classList.remove('inroom');$('begin').hidden=true;$('leave').hidden=true;$('room').textContent='';switchView(false);rank([],0);}
+function exit(){openEpoch++;if(ws){let w=ws;ws=null;w.close()}mode='lobby';id='preview';s=null;reset();dom.classList.remove('inroom');$('begin').hidden=true;$('leave').hidden=true;$('room').textContent='';switchView(false);rank([],0);}
 function solo(){if(!ui)return;fx.unlock();exit();voice.unlockQuestion?.();subject=subjectName($('subject').value);mode='solo';id='local';seed=Math.floor(Math.random()*QUESTION_COUNT);soloStart=performance.now()+4000;s={cars:[newCar(id,name(),model,2),...Array.from({length:9},(_,n)=>newCar('bot'+n,'Bot '+(n+1),CARS[(n+2)%CARS.length],n<2?n:n+1))],start:soloStart,now:performance.now()};switchView(true);}
-function openOnline(opts={}){
+let openEpoch=0;
+async function openOnline(opts={}){
  if(privatePreview)return;
  if(!ui)return;fx.unlock();exit();voice.unlockQuestion?.();subject=subjectName($('subject').value);mode='online';$('room').textContent='Xonaga ulanmoqda…';let link=new URL(document.documentElement.dataset.socket||'./race-socket',location.href);if(link.protocol==='https:')link.protocol='wss:';if(link.protocol==='http:')link.protocol='ws:';
+ const attempt=++openEpoch;
+ if(link.host!==location.host&&link.protocol==='wss:'){
+  $('room').textContent='Server uyg‘onmoqda. Birinchi ulanish bir daqiqagacha cho‘zilishi mumkin.';
+  $('leave').hidden=false;
+  try{await fetch(new URL('/health','https://'+link.host),{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(65000)})}catch{}
+  if(attempt!==openEpoch||mode!=='online')return;
+  $('room').textContent='Xonaga ulanmoqda…';
+ }
  let w;try{w=new WebSocket(link)}catch{exit();tell('Onlayn serverga ulanib bo‘lmadi.');return}ws=w;
  w.onopen=()=>{if(w===ws)w.send(JSON.stringify({t:'join',v:PROTOCOL,name:name(),model,subject,...opts}))};
  w.onmessage=e=>{if(w!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}
