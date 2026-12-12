@@ -7964,6 +7964,16 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
       bubArt.addEventListener('load',function(){bubAlt.hidden=true;bubArt.hidden=false;},{once:true});bubArt.src='./testuz-pufakcha-banner-406.webp';quiz.append(bubAlt,bubArt);
       G.insertBefore(quiz,anchor);
     }
+    if(anchor&&!G.querySelector('#tzPoyga3d')){
+      var p3=document.createElement('a');p3.id='tzPoyga3d';p3.href='https://testuz-poyga-bepul-sinov.onrender.com/';p3.target='_blank';p3.rel='noopener noreferrer';
+      p3.setAttribute('aria-label','Mashinalar poygasi 3D: yopiq sinov, gorizontal ekran');
+      p3.style.cssText='display:block;position:relative;margin:0 0 12px;border-radius:20px;overflow:hidden;border:1.5px solid #8a4dff;box-shadow:0 8px 22px rgba(120,60,255,.35);text-decoration:none;color:#fff;background:#160c3a';
+      p3.innerHTML='<img src="./testuz-poyga3d-banner-412.webp" alt="" width="960" height="480" loading="lazy" decoding="async" style="display:block;width:100%;height:auto">'+
+        '<span style="position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(10,4,30,.92));display:flex;justify-content:space-between;align-items:flex-end;gap:8px">'+
+        '<span><b style="display:block;font:900 17px system-ui">🏁 Mashinalar poygasi 3D</b><small style="font:700 12px system-ui;color:#d9ccff">Yakka mashq · 2–20 kishilik poyga · Yopiq sinov</small></span>'+
+        '<span style="flex:none;padding:7px 12px;border-radius:12px;background:linear-gradient(#35d64a,#0f8a24);font:900 13px system-ui">O‘ynash ›</span></span>';
+      G.insertBefore(p3,G.querySelector('#tzRaceBtn')||anchor);
+    }
     if(back){
       var nav=document.querySelector('#tzNav [data-nv="game"]');
       if(nav&&nav.getClientRects().length){back=false;nav.click();var u=new URL(location.href);u.searchParams.delete('tzRaceReturn');history.replaceState(null,'',u);}
