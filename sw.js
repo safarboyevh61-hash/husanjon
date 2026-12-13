@@ -1,11 +1,11 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 456;
+const RELEASE = 457;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
 const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'testuz-entry-guides.js', 'tz-3.js', 'tz-4.js',
   'tz-d1.js', 'tz-d2.js', 'tz-d3.js', 'tz-d4.js', 'testuz-dars.js'];
-const CORE = [SHELL.href, ...['eslab-premium-408.css','eslab-brain-408.webp','eslab-horizon-408.webp'].map(path => new URL(path, BASE).href), new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-2.js' ? 410 : name === 'testuz-dars.js' ? 384 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
+const CORE = [SHELL.href, ...['eslab-premium-408.css','eslab-brain-408.webp','eslab-horizon-408.webp'].map(path => new URL(path, BASE).href), new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-2.js' ? 457 : name === 'testuz-dars.js' ? 384 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
 const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
 const isRemovedRace = u => isLocal(u) && /^testuz-car-race(?:[.-]|$)/i.test(u.pathname.slice(BASE.pathname.length));
 const isShell = u => u.pathname === BASE.pathname || u.pathname === SHELL.pathname;
@@ -77,13 +77,6 @@ self.addEventListener('fetch', e => {
     }).catch(() => {}));
   }
   const cached = async () => {
-    const videoKey = videoOfflineKey(u);
-    if (videoKey) {
-      try {
-        const pinned = await caches.match(videoKey, {cacheName: VIDEO_OFFLINE_CACHE});
-        if (pinned) return pinned;
-      } catch (_) {}
-    }
     if (!key) return null;
     try {
       const c = await caches.open(CACHE);
@@ -94,7 +87,9 @@ self.addEventListener('fetch', e => {
           /(?:\.txt|\/(?:xaritadan-topish|tabiat-zonalari)\.html)$/i.test(u.pathname)) {
         return await c.match(u.origin + u.pathname);
       }
-      return hit;
+      if (hit) return hit;
+      const videoKey = videoOfflineKey(u);
+      return videoKey ? await caches.match(videoKey, {cacheName: VIDEO_OFFLINE_CACHE}) : null;
     } catch (_) { return null; }
   };
   e.respondWith(network.then(async res => {
