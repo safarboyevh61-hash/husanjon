@@ -1615,8 +1615,8 @@ function thResBtn(xn){if(!xn)return;setTimeout(()=>{const R=$('res');if(!R||R.qu
 function thMilliy(aud){if(typeof EQ==='undefined'||!EQ||!EQ.length)return 0;const items=[];
   EQ.forEach((e,i)=>{const q=e.q,sp=e.o>=32&&e.o<35,u=ST.a[i];let t=String(q[0]);if(sp&&typeof LB!=='undefined')t=t.split('<br>33')[0]+'<br><b>'+LB[e.o-32]+'</b>';
     items.push({id:'m'+e.o,t:'m',q:t.slice(0,4000),o:(q[1]||[]).map(String),c:q[2],u:u==null?-1:u,img:q[3]||'',ok:u===q[2],ref:q[4]})});
-  (typeof EW!=='undefined'?EW:[]).forEach((e,j)=>{const a=ST.w[35+j]||['',''],ok=e.w[1].every((x,k)=>x[1].test(norm(a[k])));
-    items.push({id:'w'+e.o,t:'w',q:String(e.w[0]).slice(0,4000),o:e.w[1].map(x=>thTxt(x[0])),c:String(e.k||''),u:a.map(x=>String(x||'')),img:e.w[2]||'',ok,ref:e.w[3]})});
+  (typeof EW!=='undefined'?EW:[]).forEach((e,j)=>{const a=ST.w[35+j]||['',''],partsOk=e.w[1].map((x,k)=>x[1].test(norm(a[k]))),ok=partsOk.every(Boolean);
+    items.push({id:'w'+e.o,t:'w',q:String(e.w[0]).slice(0,4000),o:e.w[1].map(x=>thTxt(x[0])),c:String(e.k||''),u:a.map(x=>String(x||'')),img:e.w[2]||'',ok,partsOk,ref:e.w[3]})});
   if(!aud)TZExamReview.show('ms',items);
   const L=window.LASTRES||{};return thLog('ms',items,{pct:L.pct,ball:L.ball,gr:L.gr||'',aud:aud?1:0})}
 // 👩‍🏫 Attestatsiya testi tugaganda
@@ -10426,6 +10426,80 @@ const TZExamReview=(()=>{
     const ul=el('ul');for(const [label,href] of links){const a=el('a',label),li=el('li');a.href=href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li)}box.append(ul);return box;
   }
 
+  function geoOverview(items,jump){
+    const section=el('section');section.className='tzxr-overview';section.setAttribute('aria-label','Geografiya umumiy tahlili');
+    const groups=new Map(),counts={correct:0,partial:0,wrong:0,empty:0},types=new Map(),weak=[];
+    const cat=x=>{
+      if(x.t==='p')return 'ped';
+      const q=cmp(x.q);
+      if(/mahalliy vaqt|vaqt mintaqasi|kunduz eng qisqa|kun turishi/.test(q))return 'yer';
+      if(/masshtab|azimut/.test(q))return 'karta';
+      return mzAniq(x.q,[],false);
+    };
+    items.forEach((x,i)=>{
+      const written=x.t==='w';
+      const empty=written?!(Array.isArray(x.u)&&x.u.some(v=>plain(v))):!(Number.isInteger(x.u)&&x.u>=0&&x.u<x.o.length);
+      const partial=written&&!empty&&!x.ok&&x.partsOk?.some(Boolean);
+      const state=x.ok?'correct':empty?'empty':partial?'partial':'wrong';
+      const k=cat(x),type=x.t==='p'?'Pedagogik mahorat':written?'Yozma savollar':'Variantli geografiya savollari';
+      const g=groups.get(k)||{k,total:0,correct:0,wrong:0,partial:0,empty:0,examples:[]};
+      const t=types.get(type)||{total:0,correct:0,wrong:0,partial:0,empty:0};
+      groups.set(k,g);types.set(type,t);g.total++;t.total++;g[state]++;t[state]++;counts[state]++;
+      if(state!=='correct'){const e={x,i,state};g.examples.push(e);weak.push(e)}
+    });
+    const rate=Math.round(100*counts.correct/items.length);
+    const line=counts.correct+' ta to‘liq to‘g‘ri, '+counts.wrong+' ta xato, '+counts.partial+' ta qisman to‘g‘ri, '+counts.empty+' ta javobsiz.';
+    const heading=el('h3','Umumiy tahlil'),stats=el('div');stats.className='tzxr-metrics';
+    [['To‘liq to‘g‘ri',counts.correct+' / '+items.length],['Xato',counts.wrong],['Qisman to‘g‘ri',counts.partial],['Javobsiz',counts.empty]].forEach(([k,v])=>{const d=el('div');d.append(el('strong',String(v)),el('span',k));stats.append(d)});
+    section.append(heading,stats,el('p','To‘liq to‘g‘ri javoblar: '+rate+'%. Bu oddiy savol ulushi, rasmiy ball yoki sertifikat darajasi emas.'));
+    if(types.size>1){const list=el('ul');types.forEach((t,k)=>list.append(el('li',k+': '+t.correct+' / '+t.total+' ta to‘liq to‘g‘ri. '+t.empty+' ta javobsiz.')));section.append(list)}
+    const name=k=>k==='boshqa'?'Mavzusi aniq ajratilmagan savollar':mzNom(k)[1];
+    const sorted=[...groups.values()].sort((a,b)=>(b.wrong+b.partial)-(a.wrong+a.partial)||b.empty-a.empty||b.total-a.total);
+    const weakest=sorted.filter(g=>g.examples.length&&g.k!=='boshqa').slice(0,3);
+    const strengths=sorted.filter(g=>g.k!=='boshqa'&&g.total>=2&&g.correct/g.total>=.75).sort((a,b)=>b.correct/b.total-a.correct/a.total||b.total-a.total).slice(0,2);
+    const strong=strengths.length?'Bu testda yaxshi ishlangan mavzular: '+strengths.map(g=>name(g.k)+' ('+g.correct+'/'+g.total+')').join(', ')+'.':'';
+    if(strong)section.append(el('p',strong));
+    const narrative=[line,strong];
+    const detail=weak.length?'Tavsiyalar shu testdagi javoblaringizga tayangan. Mavzu nomlari taxminiy guruhlangan.':'Bu testda hamma javobingiz to‘liq to‘g‘ri. Shu natijani yangi variantda ham tekshirib ko‘ring.';
+    if(!weak.length)narrative.push(detail);
+    section.append(el('h4',weak.length?'Nimani qayta ko‘rish kerak?':'Keyingi qadam'),el('p',detail));
+    function go(i,label){const b=el('button',label);b.type='button';b.onclick=()=>jump(i);return b}
+    const detailLines=[];
+    for(const g of weakest){
+      const box=el('article');box.className='tzxr-box';const a=g.examples.find(e=>e.state==='wrong'||e.state==='partial')||g.examples[0];
+      const hint=MZTIP[g.k]||MZTIP.boshqa;
+      const info=g.correct+'/'+g.total+' ta to‘liq to‘g‘ri; '+g.wrong+' ta xato, '+g.partial+' ta qisman, '+g.empty+' ta javobsiz.';
+      box.append(el('h4',name(g.k)),el('p',info),el('p',hint));
+      let spoken=name(g.k)+'. '+info+' '+hint;
+      if(a){
+        const {x,i,state}=a;
+        const ans=x.t==='w'?plain(x.c):option(x,x.c);
+        const own=x.t==='w'?(x.u||[]).map((v,j)=>plain(v)?String.fromCharCode(97+j)+') '+plain(v):'').filter(Boolean).join('; '):option(x,x.u);
+        const src=trusted(x.ref)||reviewVideo(x)?.ref||related(x),steps=solve(x),proof=reviewVideo(x)?.ex||(steps?.length?steps.join(' '):topicRule(src));
+        const q=clean(x.q),short=q.length>145?q.slice(0,142)+'…':q;
+        const ex=el('div');ex.className='tzxr-example';
+        ex.append(el('p',(i+1)+'-savol: '+short));
+        if(state==='empty')ex.append(el('p','Javob berilmagan.'));else if(own)ex.append(el('p','Sizning javobingiz: '+own.slice(0,220)));
+        if(ans&&ans!=='Javob berilmagan')ex.append(el('p','Test kaliti: '+ans.slice(0,260)));
+        if(proof)ex.append(el('p',proof.slice(0,480)));
+        if(src?.page)ex.append(el('p','Mavzuga oid darslik: '+src.edition+', '+src.page+'-bet.'));
+        ex.append(go(i,(i+1)+'-savolni ochish'));box.append(ex);
+        spoken+=' '+(i+1)+'-savolda '+(state==='empty'?'javob berilmagan.':'javob test kalitidan farq qilgan.')+(ans&&ans!=='Javob berilmagan'?' Test kaliti: '+ans.slice(0,150)+'.':'')+(proof?' '+proof.slice(0,420):'');
+      }
+      section.append(box);detailLines.push(spoken);
+    }
+    if(weak.length){
+      const end=el('details'),list=el('div');list.className='tzxr-question-list';
+      weak.forEach(e=>list.append(go(e.i,(e.i+1)+'-savol · '+(e.state==='empty'?'javobsiz':e.state==='partial'?'qisman':'xato'))));
+      end.append(el('summary','Barcha xato, qisman va javobsiz savollar ('+weak.length+')'),list);section.append(end);
+      const plan=counts.empty>=3?'Javobsiz savollarni ham alohida qayta ishlab chiqing. Keyingi safar vaqt oxirida ularni tekshirish uchun bir necha daqiqa qoldiring.':'Avval yuqoridagi mavzuni takrorlang. Keyin shu mavzudan 3–5 ta yangi savol yechib, xato qaytalanadimi, tekshiring.';
+      section.append(el('p',plan));narrative.push(...detailLines,plan);
+    }
+    const voice=el('button','🔊 Umumiy tahlilni eshitish'),status=el('small');voice.type='button';status.setAttribute('role','status');voice.onclick=()=>say(narrative.filter(Boolean).join(' '),voice,status);
+    section.insertBefore(voice,stats);section.insertBefore(status,stats);
+    return section;
+  }
+
   function open(res,opener){
     if(result!==res||!opener.isConnected||res.host.classList.contains('hid'))return;
     close();w=el('dialog');w.className='tz-exam-review';w.setAttribute('aria-label','AL qiz tahlili');const root=w;
@@ -10433,7 +10507,10 @@ const TZExamReview=(()=>{
     const intro=el('p',(res.kind==='at'?'Attestatsiya':'Milliy sertifikat')+' · '+res.items.length+' ta savol');
     const nav=el('select');nav.setAttribute('aria-label','Savolni tanlash');res.items.forEach((x,i)=>{const o=el('option',(i+1)+'-savol'+(x.ok?' · to‘g‘ri':' · ko‘rib chiqing'));o.value=String(i);nav.append(o)});
     const controls=el('div'),pr=el('button','‹ Oldingi'),nx=el('button','Keyingi ›'),body=el('section');controls.className='tzxr-nav';pr.type=nx.type='button';controls.append(pr,nav,nx);let i=0;
-    const draw=()=>{closeReader();closeReader=()=>{};stop();body.replaceChildren();const x=res.items[i];nav.value=String(i);pr.disabled=i===0;nx.disabled=i===res.items.length-1;
+    const hasOverview=res.items.some(x=>x.t!=='p'&&(!x.fan||x.fan==='geo'))&&typeof mzAniq==='function';
+    const tabs=el('div');tabs.className='tzxr-tabs';const whole=el('button','Umumiy tahlil'),questions=el('button','Savollar');whole.type=questions.type='button';tabs.append(whole,questions);
+    const setView=wholeView=>{whole.setAttribute('aria-pressed',String(wholeView));questions.setAttribute('aria-pressed',String(!wholeView));controls.hidden=wholeView;};
+    const draw=()=>{setView(false);closeReader();closeReader=()=>{};stop();body.replaceChildren();const x=res.items[i];nav.value=String(i);pr.disabled=i===0;nx.disabled=i===res.items.length-1;
       body.append(el('h3',clean(x.q)));if(x.img){const pic=el('div');pic.innerHTML=thImg(x.img);body.append(pic)}
       if(x.fzimg&&x.fan){const pic=el('div');body.append(pic);fzRasm(x.fan,x.fzimg).then(url=>{if(pic.isConnected){const im=el('img');im.alt='Savolga oid rasm';im.src=url;pic.append(im)}}).catch(()=>{if(pic.isConnected)pic.textContent='Savol rasmi yuklanmadi.'})}
       if(x.o.length){const opts=el('details'),sum=el('summary',x.t==='w'?'Savol bandlari':'Javob variantlari'),ls=el('ul');x.o.forEach((v,k)=>ls.append(el('li',(x.t==='w'?String.fromCharCode(97+k):String.fromCharCode(65+k))+') '+clean(v))));opts.append(sum,ls);body.append(opts)}
@@ -10457,9 +10534,12 @@ const TZExamReview=(()=>{
       body.append(ex,bk);if(sample?.links.length)body.append(videoSourceLinks(sample.links));if(!board)body.append(listen,st);body.dataset.num=i+1;};
     pr.onclick=()=>{if(i>0){i--;draw();root.scrollTop=0}};nx.onclick=()=>{if(i+1<res.items.length){i++;draw();root.scrollTop=0}};nav.onchange=()=>{i=Number(nav.value);draw();root.scrollTop=0};
     root.addEventListener('close',()=>{if(w===root){closeReader();closeReader=()=>{};stop();w=null}root.remove();if(opener.isConnected)opener.focus()},{once:true});
-    root.append(head,intro,controls,body);document.body.append(root);root.showModal();draw();
+    const showWhole=()=>{closeReader();closeReader=()=>{};stop();setView(true);delete body.dataset.num;
+      body.replaceChildren(geoOverview(res.items,j=>{i=j;draw();root.scrollTop=0;nav.focus()}));root.scrollTop=0;};
+    whole.onclick=showWhole;questions.onclick=()=>{draw();root.scrollTop=0;};
+    root.append(head,intro);if(hasOverview)root.append(tabs);root.append(controls,body);document.body.append(root);root.showModal();if(hasOverview)showWhole();else draw();
   }
-  const style=el('style');style.textContent='.tz-exam-review{color:#1c1732;background:#faf8ff;border:1px solid #c5b6ec;border-radius:18px;width:min(92vw,34rem);max-height:85dvh;padding:14px;overscroll-behavior:contain}.tz-exam-review::backdrop{background:#180a37a6}.tz-exam-review header,.tzxr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.tzxr-teacher{flex:none;width:44px;height:44px;border-radius:50%;background:#ddd0fa url(testuz-ustoz447.webp) 16% 10%/500% auto no-repeat}.tz-exam-review h2{flex:1;font-size:1.15rem;margin:0}.tz-exam-review h3,.tz-exam-review h4{color:#29155f;overflow-wrap:anywhere}.tz-exam-review button,.tz-exam-review select{font:inherit;border:1px solid #b5a4dc;background:#fff;color:#2f1566;padding:8px;border-radius:9px;min-height:44px;max-width:100%}.tzxr-nav select{min-width:0;flex:1}.tzxr-nav button{white-space:nowrap}.tz-exam-review button:disabled{opacity:.5}.tz-exam-review small{display:block;padding-top:7px}.tzxr-box{background:#f1ebff;border-radius:11px;padding:7px 10px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}.tzxr-box p,.tzxr-box h4{margin:7px 0}.tzxr-box a{display:inline-block;padding:6px 0;color:#312076}.tzxr-box ol{padding-left:22px}.tz-exam-review img,.tz-exam-review svg{max-width:100%}';style.textContent+='.tzxr-reader{margin:10px 0}.tzxr-reader-canvas{width:100%;overflow:auto;background:#ded8eb;padding:2px;border-radius:8px}.tzxr-reader-canvas canvas{display:block;max-width:none;margin:0;height:auto}.tzxr-reader-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tzxr-reader-actions[hidden],.tzxr-reader-canvas[hidden]{display:none}.tzxr-reader p:empty{display:none}\n.tzxr-topic-find{margin-top:12px}.tzxr-topic-find summary{cursor:pointer;font-weight:700}.tzxr-topic-find input,.tzxr-topic-find select{display:block;width:100%;margin:7px 0;padding:9px;border-radius:8px;border:1px solid #b5a4dc;min-height:44px;font:inherit;background:white;color:#221639}.tzxr-topic-find button{width:100%;text-align:left;margin:4px 0;white-space:normal}.tzxr-manual-book:not(:empty){border-top:1px solid #c5b6ec;padding-top:9px;margin-top:10px}\n.tzxr-board{margin:10px 0 6px;padding:12px;border:3px solid #487771;border-radius:12px;background:#123633;color:#fff;line-height:1.5;overflow-wrap:anywhere}.tzxr-board h4{color:#fff}.tzxr-board ol{padding-left:23px;margin:10px 0 13px}.tzxr-board li[aria-current]{font-weight:700;color:#affbe7;animation:tzxrWrite .22s ease-out}.tzxr-board figure{margin:8px 0 12px;padding-bottom:7px;border-bottom:1px solid #4e817f}.tzxr-board figcaption{font-size:.84rem;color:#b7e3df}.tzxr-board svg{display:block;width:100%;max-height:160px}.tzxr-board svg path,.tzxr-board svg circle{stroke:#8cf5da;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tzxr-board svg text{font:15px system-ui;fill:#fff;text-anchor:middle}.tzxr-board-nav{display:flex;gap:5px;flex-wrap:wrap}@keyframes tzxrWrite{from{opacity:.2;transform:translateX(-5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tzxr-board li[aria-current]{animation:none}}\n';style.textContent+='.tzxr-web summary{cursor:pointer;font-weight:700}.tzxr-web input{display:block;width:100%;min-width:0;box-sizing:border-box;margin:7px 0;padding:10px;min-height:44px;font:inherit}';document.head.append(style);
+  const style=el('style');style.textContent='.tz-exam-review{color:#1c1732;background:#faf8ff;border:1px solid #c5b6ec;border-radius:18px;width:min(92vw,34rem);max-height:85dvh;padding:14px;overscroll-behavior:contain}.tz-exam-review::backdrop{background:#180a37a6}.tz-exam-review header,.tzxr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.tzxr-teacher{flex:none;width:44px;height:44px;border-radius:50%;background:#ddd0fa url(testuz-ustoz447.webp) 16% 10%/500% auto no-repeat}.tz-exam-review h2{flex:1;font-size:1.15rem;margin:0}.tz-exam-review h3,.tz-exam-review h4{color:#29155f;overflow-wrap:anywhere}.tz-exam-review button,.tz-exam-review select{font:inherit;border:1px solid #b5a4dc;background:#fff;color:#2f1566;padding:8px;border-radius:9px;min-height:44px;max-width:100%}.tzxr-nav select{min-width:0;flex:1}.tzxr-nav button{white-space:nowrap}.tz-exam-review button:disabled{opacity:.5}.tz-exam-review small{display:block;padding-top:7px}.tzxr-box{background:#f1ebff;border-radius:11px;padding:7px 10px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}.tzxr-box p,.tzxr-box h4{margin:7px 0}.tzxr-box a{display:inline-block;padding:6px 0;color:#312076}.tzxr-box ol{padding-left:22px}.tz-exam-review img,.tz-exam-review svg{max-width:100%}';style.textContent+='.tzxr-reader{margin:10px 0}.tzxr-reader-canvas{width:100%;overflow:auto;background:#ded8eb;padding:2px;border-radius:8px}.tzxr-reader-canvas canvas{display:block;max-width:none;margin:0;height:auto}.tzxr-reader-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tzxr-reader-actions[hidden],.tzxr-reader-canvas[hidden]{display:none}.tzxr-reader p:empty{display:none}\n.tzxr-topic-find{margin-top:12px}.tzxr-topic-find summary{cursor:pointer;font-weight:700}.tzxr-topic-find input,.tzxr-topic-find select{display:block;width:100%;margin:7px 0;padding:9px;border-radius:8px;border:1px solid #b5a4dc;min-height:44px;font:inherit;background:white;color:#221639}.tzxr-topic-find button{width:100%;text-align:left;margin:4px 0;white-space:normal}.tzxr-manual-book:not(:empty){border-top:1px solid #c5b6ec;padding-top:9px;margin-top:10px}\n.tzxr-board{margin:10px 0 6px;padding:12px;border:3px solid #487771;border-radius:12px;background:#123633;color:#fff;line-height:1.5;overflow-wrap:anywhere}.tzxr-board h4{color:#fff}.tzxr-board ol{padding-left:23px;margin:10px 0 13px}.tzxr-board li[aria-current]{font-weight:700;color:#affbe7;animation:tzxrWrite .22s ease-out}.tzxr-board figure{margin:8px 0 12px;padding-bottom:7px;border-bottom:1px solid #4e817f}.tzxr-board figcaption{font-size:.84rem;color:#b7e3df}.tzxr-board svg{display:block;width:100%;max-height:160px}.tzxr-board svg path,.tzxr-board svg circle{stroke:#8cf5da;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tzxr-board svg text{font:15px system-ui;fill:#fff;text-anchor:middle}.tzxr-board-nav{display:flex;gap:5px;flex-wrap:wrap}@keyframes tzxrWrite{from{opacity:.2;transform:translateX(-5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tzxr-board li[aria-current]{animation:none}}\n';style.textContent+='.tzxr-web summary{cursor:pointer;font-weight:700}.tzxr-web input{display:block;width:100%;min-width:0;box-sizing:border-box;margin:7px 0;padding:10px;min-height:44px;font:inherit}';style.textContent+='.tzxr-nav[hidden]{display:none}.tzxr-tabs{display:flex;gap:7px;margin:10px 0}.tzxr-tabs button{flex:1}.tzxr-tabs button[aria-pressed=true]{background:#3c2279;color:white}.tzxr-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.tzxr-metrics div{display:grid;background:#eae1ff;padding:10px;border-radius:9px}.tzxr-metrics strong{font-size:1.2rem}.tzxr-example{border-top:1px solid #c8b8e9;padding-top:6px}.tzxr-overview summary{cursor:pointer}.tzxr-question-list{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}';document.head.append(style);
   function show(kind,items,host=null){
     const h=host||document.getElementById('res');if(!h||!Array.isArray(items)||!items.length)return;
     const payload={kind,items,host:h};result=payload;
