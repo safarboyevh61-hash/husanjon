@@ -10143,6 +10143,7 @@ const TZExamReview=(()=>{
   function trusted(raw){
     const s=raw?.source;if(!s||s.verified!==true||typeof s.book!=='string'||typeof s.edition!=='string'||!s.book.trim()||!s.edition.trim()||!Number.isInteger(s.page)||s.page<1||s.page>3000||!['original','related'].includes(s.kind))return null;
     let url=null;try{const u=new URL(s.url,location.href);if(u.origin===location.origin&&!u.username&&!u.password&&typeof s.url==='string'&&s.url.trim()&&/\.pdf$/i.test(u.pathname)&&u.pathname.startsWith(new URL('.',location.href).pathname)&&u.hash==='#page='+(Number.isInteger(s.pdfPage)?s.pdfPage:s.page))url=u.href}catch(_){}
+    if(!url)return null;
     return {kind:s.kind,label:s.kind==='original'?'Savolning tasdiqlangan manbasi':'Mavzuga oid darslik',book:s.book.trim().slice(0,160),edition:s.edition.trim().slice(0,80),page:s.page,url};
   }
   function numeric(v){const s=cmp(v).replace(/^[a-d][.)]\s*/,'').replace(/[−–]/g,'-').replace(/(\d)[ \u00a0](?=\d{3}\b)/g,'$1');const m=s.match(/^(-?\d+(?:[.,]\d+)?)(?:\s*(?:%|km|sm|m|gradus|°|kishi|kg|ball|minut|daqiqa))?$/u);return m?Number(m[1].replace(',','.')):null}
@@ -10181,20 +10182,80 @@ const TZExamReview=(()=>{
     if(!(den>1)||!(len>0)||!Number.isFinite(km)||!matches(key,String(km)))return null;
     return ['Masshtab 1 : '+den+' bo‘lsa, xaritadagi 1 sm joyda '+den+' sm ga teng.','Xaritadagi '+fnum(len)+' sm ni maxrajga ko‘paytiramiz: '+fnum(len)+' × '+den+' = '+fnum(len*den)+' sm.','Santimetrni kilometrga o‘tkazamiz: '+fnum(len*den)+' ÷ 100 000 = '+fnum(km)+' km.'];
   }
-  function related(x){
+  // These links are selected by what the task asks, not by answer hints or arbitrary catalog keywords.
+  const examPages470={
+    'scale-distance':[7,19,'Xarita masshtabi bilan masofa hisoblash',['xaritadamasofamasshtab','1smmasofa']],
+    'scale-type':[5,31,'Masshtab turlari va sonli–nomli o‘tkazish',['masshtabturlari','nomli','sonli']],
+    'scale-size':[7,18,'Xaritalar masshtabiga ko‘ra turlari',['yirikmasshtabli','maydamasshtabli']],
+    'azimuth':[7,25,'Xaritadan azimutni aniqlash',['azimutlarnianiqlash','shimol']],
+    'local-time':[7,27,'Uzunlik va mahalliy vaqt',['mahalliyvaqt','meridian']],
+    'zone-time':[7,27,'Soat mintaqalari',['mintaqavaqti','24soatmintaqa']],
+    'altitude':[6,24,'Balandlik va havo harorati',['harorat','100m','0,6']]
+  };
+  function geoTopic470(x){
     if(x.t==='p'||(x.fan&&x.fan!=='geo'))return null;
-    if(writtenAltitude(x))return trusted({source:{verified:true,kind:'related',book:'Materiklar va okeanlar tabiiy geografiyasi (harorat hisobi)',edition:'6-sinf, 6-nashr, 2017',page:24,url:'darslik-geo-6.pdf#page=24'}});
-    const q=cmp(x.q),page=/masshtab/u.test(q)?19:/\bazimut(?:i(?:ni|da)?|ga|ning)?\b/u.test(q)?26:/(?:soat mintaqasi|vaqt mintaqasi)/u.test(q)?30:/(?:mahalliy vaqt|quyosh vaqti)/u.test(q)&&/(?:uzunlik|meridian|gradus)/u.test(q)?27:null;
-    return page?trusted({source:{verified:true,kind:'related',book:'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi',edition:'7-sinf, 5-nashr, 2017',page,url:'darslik-geo-7.pdf#page='+page}}):null;
+    if(writtenAltitude(x))return 'altitude';
+    const q=cmp(x.q);
+    const scale=/\bmasshtab\w*/u.test(q),az=/\bazimut\w*/u.test(q),local=/mahalliy vaq|quyosh vaq/u.test(q),zone=/\b(?:soat|vaqt) mintaqa\w*|\bmintaqa vaqti/u.test(q);
+    if(scale){
+      if(/(?:andaza|proyeksiya|shartli belgi)\w*/u.test(q))return 'ambiguous';
+      // Composite azimuth/scale prompts are left without an automatic page unless their task is clear.
+      if((az||local||zone)&&!/masshtabi\s+(?:necha|qancha)|masshtabini\s+(?:top|aniql)|masshtab\s+turiga/u.test(q))return 'ambiguous';
+      if(/(?:yirik|mayda|o'rta) masshtab|masshtabiga ko'ra.*tur|masshtab.{0,35}(?:eng|nisbatan) (?:yirik|mayda)/u.test(q))return 'scale-size';
+      if(/(?:sonli|nomli|chiziqli) masshtab|qanday masshtab|turdagi masshtab|masshtab tur|masshtab deganda|masshtab (?:nima|deb nima)|nega.*masshtab/u.test(q))return 'scale-type';
+      if(/(?:xarita|globus|chizma|plan).{0,120}masofa|masofa.{0,130}(?:xarita|globus|chizma|plan)|\b(?:km|sm|cm|kilometr|santimetr)\b|masshtabini\s+(?:top|aniql)/u.test(q))return 'scale-distance';
+      return 'ambiguous';
+    }
+    if(az){
+      if(local||zone)return 'ambiguous';
+      if(/yo'nalish|tomon|qayt|azimut\w*\s+(?:necha|qancha|aniq|top|deganda)|\d\s*°/u.test(q))return 'azimuth';
+      return 'ambiguous';
+    }
+    if(local&&zone)return 'ambiguous';
+    if(local&&/(?:gradus|uzunlik|meridian|farq|hisobla|necha|nima|qanday)/u.test(q))return 'local-time';
+    if(zone&&/soat|vaqt|necha|qanday|farq/u.test(q))return 'zone-time';
+    return null;
   }
+  function lessonPage470(key){
+    const d=examPages470[key];if(!d)return null;
+    const [g,page,topicTitle,fingerprint]=d,book=g===7?'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi':g===5?'Tabiiy geografiya boshlang‘ich kursi':'Materiklar va okeanlar tabiiy geografiyasi';
+    const edition=g===5?'5-sinf, 2020':g===7?'7-sinf, 5-nashr, 2017':'6-sinf, 6-nashr, 2017';
+    const ref=trusted({source:{verified:true,kind:'related',book,edition,page,url:'darslik-geo-'+g+'.pdf#page='+page}});
+    return ref&&{...ref,topicTitle,topicKey:key,fingerprint};
+  }
+  function related(x){return lessonPage470(geoTopic470(x))}
   function topicRule(src){
-    if(!src||src.kind!=='related')return '';
-    if(src.page===24&&src.url?.includes('darslik-geo-6.pdf'))return 'Darslikdagi o‘rtacha qoida: balandlik har 100 metrga ortganida havo harorati 0,6 darajaga pasayadi. Avval balandlik farqini topamiz, so‘ng uni 100 ga bo‘lib, 0,6 ga ko‘paytiramiz.';
-    if(src.page===19)return 'Sonli masshtab 1 : N bo‘lsa, xaritadagi 1 sm joyda N sm ga teng. Haqiqiy masofani topish uchun xaritadagi masofani N ga ko‘paytiring va birlikni almashtiring.';
-    if(src.page===26)return 'Azimut shimol yo‘nalishidan boshlab, soat mili bo‘ylab gradusda o‘lchanadi. Sharq 90°, janub 180°, g‘arb 270° ga to‘g‘ri keladi.';
-    if(src.page===27)return 'Yer 1 soatda 15° aylanadi. Demak, geografik uzunlikdagi 1° farq mahalliy vaqtda 4 daqiqaga teng.';
-    if(src.page===30)return 'Soat mintaqalari soni bo‘yicha vaqt farqini topamiz. Sharq tomonga o‘tganda farqni qo‘shamiz, g‘arb tomonga o‘tganda ayiramiz.';
-    return '';
+    return ({
+      'altitude':'Darslikda har 100 metr ko‘tarilganda havo harorati o‘rtacha 0,6 °C pasayishi berilgan. Balandlik farqini 100 ga bo‘lib, 0,6 ga ko‘paytiramiz.',
+      'scale-distance':'Sonli masshtab 1 : N bo‘lsa, xaritadagi 1 sm joyda N sm ga teng. Xaritadagi masofani N ga ko‘paytirib, kerakli birlikka aylantiramiz. Xaritadagi masofa so‘ralsa, haqiqiy masofani avval santimetrga aylantirib, N ga bo‘lamiz.',
+      'scale-type':'1 : 100 000 — sonli masshtab. «1 sm da 1 km» — ayni masshtabning nomli yozuvi. Bo‘laklangan chiziq bilan ifodalansa, chiziqli masshtab deyiladi.',
+      'scale-size':'Masshtab maxraji kichikroq bo‘lsa, masshtab yirikroq bo‘ladi. Bir xil qog‘ozda yirik masshtabli xarita kichikroq hududni batafsil ko‘rsatadi.',
+      'azimuth':'Azimut shimol yo‘nalishidan soat mili bo‘ylab gradusda o‘lchanadi. Sharq 90°, janub 180°, g‘arb 270°.',
+      'local-time':'Yer 1 soatda 15° aylanadi. Demak, geografik uzunlikdagi 1° farq mahalliy vaqtda 4 daqiqa.',
+      'zone-time':'Mintaqa vaqti shu mintaqaning o‘rta meridiani bo‘yicha olinadi. Har bir odatiy mintaqa 15° kenglikka ega. Mintaqalar bo‘yicha vaqt hisobini mahalliy Quyosh vaqti bilan aralashtirmang.'
+    })[src?.topicKey]||'';
+  }
+  function scaleSolution470(x,topic){
+    if(topic!=='scale-type'||x.t==='w'||!Number.isInteger(x.c))return null;
+    const q=cmp(x.q),key=cmp(x.o?.[x.c]),letter=String.fromCharCode(65+x.c);
+    if(/^(?:xaritadagi.+)?(?:[«“]?1\s*(?:sm|cm)\s*da\s*[\d.,]+\s*(?:km|m)[»”]?)/u.test(q)&&
+       /(?:qanday|qaysi).*masshtab|masshtab tur/u.test(q)&&/^nomli masshtab$/u.test(key)){
+      return [
+        ['Yozuvni o‘qiymiz','1 sm xaritadagi masofa, undan keyin yozilgan metr yoki kilometr esa joydagi masofa. Bu ikki miqdor so‘z va birliklar bilan berilgan.'],
+        ['Turlarni farqlaymiz','Ikki miqdor 1 : 100 000 kabi nisbatda yozilsa, sonli; bo‘laklangan chiziq bilan ko‘rsatilsa, chiziqli masshtab deyiladi.'],
+        ['Xulosa','Bu savolda birliklar yozib ko‘rsatilgan: '+letter+' varianti, nomli masshtab.']
+      ];
+    }
+    return null;
+  }
+  function examMaterial470(x){
+    const lesson=qizilLesson469(x),sample=reviewVideo(x),topic=geoTopic470(x);
+    if(lesson){
+      const src=qizilSource469(lesson.page);return {lesson,sample:null,steps:lesson.steps,src,rule:''};
+    }
+    const src=topic?lessonPage470(topic):sample?.ref||null;
+    const item=topic?{...x,ref:null}:x;
+    return {lesson:null,sample:topic?null:sample,steps:scaleSolution470(item,topic)||solve(item),src,rule:topicRule(src)};
   }
   // Match numeric local-solar-time differences, not civil time zones.
   function longitudeTime(x){
@@ -10254,7 +10315,7 @@ const TZExamReview=(()=>{
     return null;
   }
   function qizilSource469(page){
-    return trusted({source:{verified:true,kind:'related',book:'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi',edition:'7-sinf, 5-nashr, 2017',page,url:'darslik-geo-7.pdf#page='+page}});
+    const ref=trusted({source:{verified:true,kind:'related',book:'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi',edition:'7-sinf, 5-nashr, 2017',page,url:'darslik-geo-7.pdf#page='+page}});return ref&&{...ref,fingerprint:page===152?['qizilqumtabiiygeografikokrugi','mingbuloq']:page===153?['qizilqumturonplitasida']:['tranzitamudaryo','qizilqum']};
   }
   function guidance469(x){
     const q=cmp(x.q);
@@ -10384,14 +10445,13 @@ const TZExamReview=(()=>{
     show.setAttribute('aria-expanded','false');stage.hidden=true;actions.hidden=true;
     let task=null,render=null,active=false,serial=0,zoom=1,canvas=null;
     const dispose=()=>{active=false;serial++;render?.cancel();if(task)Promise.resolve(task.destroy()).catch(()=>{});task=null;render=null;canvas=null;stage.replaceChildren();stage.hidden=true;actions.hidden=true;note.hidden=true;status.textContent='';show.setAttribute('aria-expanded','false');show.textContent='📖 Darslikning '+ref.page+'-betini ochish'};
-    closeReader=dispose;
     const note=el('div');note.className='tzxr-reader-note';note.hidden=true;if(explain)note.append(el('h4','Bet bo‘yicha tushuntirish'),el('p',explain));
     const plus=el('button','Kattalashtirish'),audioBtn=el('button','🔊 Betni tushuntirish'),audioStatus=el('small');plus.type=audioBtn.type='button';
     audioStatus.setAttribute('role','status');plus.onclick=()=>{if(!canvas)return;zoom=zoom>=1.8?1:zoom+0.4;canvas.style.width=Math.round(zoom*100)+'%';plus.textContent=zoom>1?'Kichraytirish':'Kattalashtirish'};
     if(explain)audioBtn.onclick=()=>say(explain,audioBtn,audioStatus);
     actions.append(plus);if(explain)actions.append(audioBtn,audioStatus);
     show.onclick=async()=>{
-      if(active){dispose();stop();return}active=true;const id=++serial;zoom=1;plus.textContent='Kattalashtirish';status.textContent='Darslik beti yuklanmoqda…';
+      if(active){dispose();stop();return}closeReader();closeReader=dispose;stop();active=true;const id=++serial;zoom=1;plus.textContent='Kattalashtirish';status.textContent='Darslik beti yuklanmoqda…';
       show.setAttribute('aria-expanded','true');show.textContent=ref.page+'-betni yopish';
       const ok=()=>active&&id===serial&&area.isConnected&&w?.open;
       try{
@@ -10400,14 +10460,21 @@ const TZExamReview=(()=>{
         const pdf=await task.promise;if(!ok())return;
         if(link.page>pdf.numPages)throw new Error('page');
         const pg=await pdf.getPage(link.page);if(!ok())return;
+        if(ref.fingerprint?.length){
+          const data=await pg.getTextContent();if(!ok())return;
+          const flat=data.items.map(z=>z.str||'').join('').toLocaleLowerCase('uz').replace(/[^\p{L}\p{N},]/gu,'');
+          if(!ref.fingerprint.every(v=>flat.includes(v))){
+            dispose();status.textContent='PDFdagi bet kutilgan mavzuga mos kelmadi. Noto‘g‘ri bet ko‘rsatilmadi.';return;
+          }
+        }
         const original=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,1100/original.width)});
         const cv=el('canvas');cv.width=Math.ceil(v.width);cv.height=Math.ceil(v.height);cv.style.width='100%';cv.setAttribute('role','img');cv.setAttribute('aria-label',ref.book+', '+ref.page+'-bet');
         const ctx=cv.getContext('2d',{alpha:false});if(!ctx)throw new Error('canvas');
         render=pg.render({canvasContext:ctx,viewport:v});await render.promise;if(!ok())return;
         canvas=cv;stage.replaceChildren(cv);stage.hidden=false;actions.hidden=false;note.hidden=!explain;status.textContent='';
       }catch(_){
-        if(!ok())return;dispose();status.textContent='Bet ilova ichida ochilmadi. Internetni tekshirib qayta bosing yoki PDFni alohida oching.';
-        const fallback=safeBook(ref);if(fallback)status.append(' ',fallback);
+        if(!ok())return;dispose();status.textContent=ref.fingerprint?'Bet ochilmadi. Internetni tekshirib, shu betni qayta oching.':'Bet ilova ichida ochilmadi. Qayta bosing yoki PDFni alohida oching.';
+        const fallback=ref.fingerprint?null:safeBook(ref);if(fallback)status.append(' ',fallback);
       }
     };
     area.append(show,status,stage,note,actions);return area;
@@ -10492,7 +10559,7 @@ const TZExamReview=(()=>{
 
   function boardDiagram(src){
     let file='';try{file=new URL(src?.url).pathname.split('/').pop()}catch(_){}
-    const page=src?.page,type=file==='darslik-geo-7.pdf'?({19:'scale',26:'azimuth',27:'time',30:'zone',152:'qizil'}[page]):file==='darslik-geo-6.pdf'&&page===24?'altitude':null;
+    const page=src?.page,type=({ 'scale-distance':'scale','scale-type':'scale','scale-size':'scale',azimuth:'azimuth','local-time':'time','zone-time':'zone',altitude:'altitude'})[src?.topicKey]||(file==='darslik-geo-7.pdf'&&page===152?'qizil':null);
     const visual={
       qizil:['Qizilqum relyefining shartli kesimi','<path d="M22 102H78l32-52 36 49 24 15 23-9 18-33 24 30h62"/><path d="M166 114v19M110 50v-14M50 102v-19"/><text x="51" y="76">Tekislik</text><text x="118" y="28">Qoldiq tog‘</text><text x="169" y="151">Botiq</text>'],
       scale:['Masshtab','<path d="M53 56h214 M53 44v24m214-24v24 M53 114h214 M53 102v24m214-24v24"/><text x="160" y="38">Xaritada: 1 sm</text><text x="160" y="97">Joyda: N sm</text>'],
@@ -10655,7 +10722,7 @@ const TZExamReview=(()=>{
         const {x,i,state}=a;
         const ans=x.t==='w'?plain(x.c):option(x,x.c);
         const own=x.t==='w'?(x.u||[]).map((v,j)=>plain(v)?String.fromCharCode(97+j)+') '+plain(v):'').filter(Boolean).join('; '):option(x,x.u);
-        const src=trusted(x.ref)||reviewVideo(x)?.ref||related(x),steps=solve(x),proof=reviewVideo(x)?.ex||(steps?.length?steps.join(' '):topicRule(src));
+        const {src,steps,sample,rule}=examMaterial470(x),proof=sample?.ex||(steps?.length?steps.map(v=>Array.isArray(v)?v[1]:v).join(' '):rule);
         const q=clean(x.q),short=q.length>145?q.slice(0,142)+'…':q;
         const ex=el('div');ex.className='tzxr-example';
         ex.append(el('p',(i+1)+'-savol: '+short));
@@ -10695,7 +10762,7 @@ const TZExamReview=(()=>{
       if(x.fzimg&&x.fan){const pic=el('div');body.append(pic);fzRasm(x.fan,x.fzimg).then(url=>{if(pic.isConnected){const im=el('img');im.alt='Savolga oid rasm';im.src=url;pic.append(im)}}).catch(()=>{if(pic.isConnected)pic.textContent='Savol rasmi yuklanmadi.'})}
       if(x.o.length){const opts=el('details'),sum=el('summary',x.t==='w'?'Savol bandlari':'Javob variantlari'),ls=el('ul');x.o.forEach((v,k)=>ls.append(el('li',(x.t==='w'?String.fromCharCode(97+k):String.fromCharCode(65+k))+') '+clean(v))));opts.append(sum,ls);body.append(opts)}
       const ans=x.t==='w'?plain(x.c)||'Javob kaliti kiritilmagan':option(x,x.c), own=x.t==='w'?(x.u||[]).filter(Boolean).join('; ')||'Javob berilmagan':option(x,x.u);
-      const sample=reviewVideo(x),lesson=qizilLesson469(x),steps=lesson?.steps||solve(x),src=lesson?qizilSource469(lesson.page):trusted(x.ref)||sample?.ref||related(x),rule=topicRule(src);const ex=el('div'), listen=el('button','🔊 Eshitish'), st=el('small');listen.type='button';st.setAttribute('role','status');ex.className='tzxr-box';
+      const {sample,lesson,steps,src,rule}=examMaterial470(x);const ex=el('div'), listen=el('button','🔊 Eshitish'), st=el('small');listen.type='button';st.setAttribute('role','status');ex.className='tzxr-box';
       ex.append(el('p','Sizning javobingiz: '+own),el('p','To‘g‘ri javob: '+ans));
       const boardSlot=el('div');boardSlot.className='tzxr-lesson-slot';
       const exact=steps?.length?steps:sample?[sample.ex]:null;
@@ -10709,8 +10776,7 @@ const TZExamReview=(()=>{
       const missing='Mazkur savolga mos darslik beti hali biriktirilmagan.';
       const offerWeb=()=>{if(!bk.querySelector('.tzxr-web'))bk.append(webFallback(x));};
       if(src){displayBook(lesson?{...src,topicTitle:lesson.topicTitle}:src);
-        if(lesson?.more){const more=qizilSource469(lesson.more);const link=el('a','Suvlari: 156-betni ochish ↗');link.href=more.url;link.target='_blank';link.rel='noopener';slot.append(link);}}
-      else if(x.t!=='p'&&(!x.fan||x.fan==='geo')){slot.textContent='Darslik mavzusi tekshirilmoqda…';findGeoTopic(x).then(b=>{if(!slot.isConnected)return;slot.textContent='';if(b){displayBook(b);if(!exact&&b.summary&&b.topicTitle){const update=el('button','Darslikdagi mavzuni doskada ko‘rish');update.type='button';update.onclick=()=>{stop();const paras=b.summary.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[b.summary];const outline=paras.map(v=>v.trim()).filter(Boolean).slice(0,4).map((v,k)=>[k?'Mavzu davomi':b.topicTitle,v]);board=solutionBoard(outline,b,'','',{topicOnly:true,title:'Elektron doska · Darslik sharhi'});if(board){boardSlot.replaceChildren(board);board.scrollIntoView({block:'start'});}};slot.append(update);}}else{slot.textContent=missing;offerWeb()}}).catch(()=>{if(slot.isConnected){slot.textContent=missing;offerWeb()}})}
+        if(lesson?.more){const more=qizilSource469(lesson.more);const reader=inAppBook(more,'Qizilqumda suvlar va tranzit Amudaryo');if(reader)slot.append(reader);}}
       else {slot.textContent=missing;offerWeb()}
       const search=topicPick(x);if(search)bk.append(search);
       listen.onclick=()=>say('To‘g‘ri javob. '+ans+'. '+(steps?.length?steps.join('. '):(sample?.ex||rule||'Tasdiqlangan batafsil yechim hali qo‘shilmagan.'))+(src?' '+src.label+'. '+src.book+'. '+src.edition+'. '+src.page+' bet.':''),listen,st);
