@@ -49,7 +49,7 @@ window.tzBot={eski:botEski,holat:botHolatHtml,id:apiId};
 /* natijalar navbati: internet bo'lmasa keyin yuboriladi */
 function qGet(){try{return JSON.parse(LS.get('tz_q')||'[]')}catch(e){return[]}}
 async function flush(){const L=qGet();if(!L.length||!API)return null;let last=null;const keep=[];
-  for(const it of L){let r=null;for(let k=0;k<3;k++){r=await call('res',it,30000);if(r.err!=='net')break;await sleep(2000*(k+1))}
+  for(const entry of L){const it=entry?.tur==='milliy'&&(entry.raw===0||entry.raw==='0')?{...entry,ball:0,pct:0,gr:''}:entry;let r=null;for(let k=0;k<3;k++){r=await call('res',it,30000);if(r.err!=='net')break;await sleep(2000*(k+1))}
     if(r.err==='net')keep.push(it);else last={it,r}}
   LS.set('tz_q',JSON.stringify(keep));return last}
 function enqueue(it){if(it&&it.sid)it.kv='1';const L=qGet();L.push(it);LS.set('tz_q',JSON.stringify(L.slice(-20)));return flush()}
@@ -122,14 +122,18 @@ $('kc').addEventListener('input',()=>{const v=$('kc').value.trim();if(v.length>=
 /* ===== 2) natijalar serverga: reyting va kabinet uchun ===== */
 function ansVec(){const a=[],bs=[];
   EQ.forEach((e,i)=>{a.push(ST.a[i]===e.q[2]?'1':'0');bs.push(e.b)});
-  EW.forEach((e,j)=>{const w=ST.w[35+j]||['',''];e.w[1].forEach((x,k)=>{a.push(x[1].test(norm(w[k]||''))?'1':'0');bs.push(e.b[k])})});
+  EW.forEach((e,j)=>{const w=ST.w[35+j]||['',''];e.w[1].forEach((x,k)=>{a.push(milliyWrittenCorrect(x,w[k])?'1':'0');bs.push(e.b[k])})});
   return{ans:a.join(''),bs:bs.map(x=>Math.round(x*1000)/1000).join(',')}}
 function resBox(html){const R=$('res');if(!R)return;let b=$('tzResBox');if(!b){R.insertAdjacentHTML('afterbegin','<div class="tzbox" id="tzResBox"></div>');b=$('tzResBox')}b.innerHTML=html}
 let AUD=null,AUDA=null,KRT=null,AUDTUR=LS.get('tz_audtur')==='att'?'att':'milliy';const GR=5*60000;
 const som=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';
 const bF=(s,b)=>s&&s.tur==='att'?(Math.round(b*10)/10)+'%':(+b).toFixed(2); // test tugagach javoblar qabul qilinadigan qo'shimcha vaqt (bot bilan bir xil)
-const _fin=finish;finish=function(){const aud=AUD;let v=null;try{v=ansVec()}catch(e){}const r=_fin.apply(this,arguments);try{afterMilliy(aud,v)}catch(e){}return r};
+const _fin=finish;finish=function(){const aud=AUD;let v=null;try{v=ansVec()}catch(e){}const r=_fin.call(this,!!aud);try{afterMilliy(aud,v)}catch(e){}return r};
 function afterMilliy(aud,v){const L=window.LASTRES;if(!L)return;
+  if(!aud&&!EQ.some((e,i)=>Number.isInteger(ST.a[i])&&ST.a[i]>=0&&ST.a[i]<e.q[1].length)&&!EW.some((e,j)=>e.w[1].some((_,k)=>String(ST.w[35+j]?.[k]??'').trim()))){
+    resBox('Javob berilmadi: <b>0 ball</b>. Bo‘sh urinish reytingga yuborilmadi.<br><button class="tzbtn g" id="tzResCab">👤 Kabinetim</button>');
+    const c=$('tzResCab');if(c)c.onclick=()=>openCab();return;
+  }
   const it={uid:UID,fan:'geo',tur:aud?'aud':'milliy',raw:L.raw,max:(v&&v.ans.length)||L.raw,th:Math.round(L.theta*1000)/1000,ball:L.ball,gr:L.gr||'',pct:L.pct,dev:isDev()?'1':'0'};
   if(v)it.ans=v.ans;if(aud){it.sid=aud.sid;if(v)it.bs=v.bs;LS.set('tz_done_'+aud.sid,'1');AUD=null;$('exback').style.display=''}
   if(!API){resBox(aud?'✅ Test yakunlandi.':'📊 '+noApi());return}
@@ -1648,7 +1652,7 @@ function thResBtn(xn){if(!xn)return;setTimeout(()=>{const R=$('res');if(!R||R.qu
 function thMilliy(aud){if(typeof EQ==='undefined'||!EQ||!EQ.length)return 0;const items=[];
   EQ.forEach((e,i)=>{const q=e.q,sp=e.o>=32&&e.o<35,u=ST.a[i];let t=String(q[0]);if(sp&&typeof LB!=='undefined')t=t.split('<br>33')[0]+'<br><b>'+LB[e.o-32]+'</b>';
     items.push({id:'m'+e.o,t:'m',q:t.slice(0,4000),o:(q[1]||[]).map(String),c:q[2],u:u==null?-1:u,img:q[3]||'',ok:u===q[2],ref:q[4]})});
-  (typeof EW!=='undefined'?EW:[]).forEach((e,j)=>{const a=ST.w[35+j]||['',''],partsOk=e.w[1].map((x,k)=>x[1].test(norm(a[k]))),ok=partsOk.every(Boolean);
+  (typeof EW!=='undefined'?EW:[]).forEach((e,j)=>{const a=ST.w[35+j]||['',''],partsOk=e.w[1].map((x,k)=>milliyWrittenCorrect(x,a[k])),ok=partsOk.every(Boolean);
     items.push({id:'w'+e.o,t:'w',q:String(e.w[0]).slice(0,4000),o:e.w[1].map(x=>thTxt(x[0])),c:String(e.k||''),u:a.map(x=>String(x||'')),img:e.w[2]||'',ok,partsOk,ref:e.w[3]})});
   if(!aud)TZExamReview.show('ms',items);
   const L=window.LASTRES||{};return thLog('ms',items,{pct:L.pct,ball:L.ball,gr:L.gr||'',aud:aud?1:0})}
@@ -8696,7 +8700,7 @@ function fzBor(i){const X=FZX;if(!X)return;i=Math.max(0,Math.min(X.ids.length-1,
   bd.querySelectorAll('.fz-wt').forEach(t=>t.oninput=()=>{const W=X.w[id]=X.w[id]||['',''];W[+t.dataset.w]=t.value.slice(0,300);fzSaqla();fzHol()});
   const kb=$('fzKor');if(kb)kb.onclick=()=>{X.ko=X.ko||{};X.ko[id]=1;fzBor(i)};
   fzHol()}
-function fzWok(X,id,k){const o=X.wo&&X.wo[id+'_'+k];if(o!=null)return o;const Q=fzSavol(X,id);return fzTogri((X.w[id]||[])[k],Q.p[k][1])}
+function fzWok(X,id,k){const value=(X.w[id]||[])[k];if(X.m==='ms'&&!String(value??'').trim())return false;const o=X.wo&&X.wo[id+'_'+k];if(o!=null)return o;const Q=fzSavol(X,id);return fzTogri(value,Q.p[k][1])}
 function fzJav(X,id){return id[0]==='w'?(X.w[id]||[]).some(x=>String(x||'').trim()):X.a[id]!=null}
 function fzHol(){const X=FZX;if(!X)return;const n=X.ids.length,j=X.ids.filter(id=>fzJav(X,id)).length;
   $('fzPg').style.width=(X.m==='pr'?(X.cur+1)/n:j/n)*100+'%';$('fzGr').innerHTML=`☰ <b>${X.cur+1}</b>/${n}`;
@@ -8740,7 +8744,7 @@ function fzNatija(yangi){const X=FZX;if(!X)return;const R=fzHisob(X),F=FZ[X.f];
     <div class="fz-rst"><span><b>${R.tq}/${R.nq}</b>${esc(F.nom)}</span>${X.m==='ms'&&R.nw?`<span><b>${R.tw}/${R.nw}</b>yozma (a/b)</span>`:''}${X.m==='at'?`<span><b>${R.tp}/${R.np}</b>pedagogik mahorat</span>`:''}</div>
     ${X.m==='ms'?'<p class="fz-rnote">Ball Rasch modeli bo‘yicha hisoblandi: qiyin savollarga to‘g‘ri javob ko‘proq ball beradi. Bu — mashq natijasi, rasmiy sertifikat emas.</p>':'<p class="fz-rnote">Toifa: 80% — Oliy, 70% — 1-toifa, 60% — 2-toifa, 55% — Mutaxassis. Bu — mashq natijasi, rasmiy attestatsiya emas.</p>'}
     ${ws.length?`<div class="fz-wr"><h4>✍️ Yozma javoblaringiz</h4><p>Javobingiz to‘g‘ri bo‘lsa-yu, boshqacha yozilgani uchun hisoblanmagan bo‘lsa — belgini bosib to‘g‘rilang, ball qayta hisoblanadi.</p>${ws.map(id=>{const Q=fzSavol(X,id),i=X.ids.indexOf(id);
-      return `<div class="fz-wi"><b>${i+1}-savol</b>${Q.p.map((p,k)=>{const ok=fzWok(X,id,k);return `<div class="fz-wrow"><span>${'ab'[k]}) ${esc((X.w[id]||[])[k]||'—')}<small>✔ ${esc(p[1])}</small></span><button class="${ok?'ok':'no'}" data-wo="${id}_${k}">${ok?'✓':'✗'}</button></div>`}).join('')}</div>`}).join('')}</div>`:''}
+      return `<div class="fz-wi"><b>${i+1}-savol</b>${Q.p.map((p,k)=>{const ok=fzWok(X,id,k);return `<div class="fz-wrow"><span>${'ab'[k]}) ${esc((X.w[id]||[])[k]||'—')}<small>✔ ${esc(p[1])}</small></span><button class="${ok?'ok':'no'}" data-wo="${id}_${k}" ${X.m==='ms'&&!String(X.w[id]?.[k]??'').trim()?'disabled aria-label="Javob yozilmagan"':''}>${ok?'✓':'✗'}</button></div>`}).join('')}</div>`}).join('')}</div>`:''}
     <button class="pf-pb in" id="fzKo">📋 SAVOLLAR VA JAVOBLARNI KO‘RISH</button><button class="pf-lk" id="fzTg">Bo‘limga qaytish</button></div>`;
   bd.scrollTop=0;
   bd.querySelectorAll('[data-wo]').forEach(b=>b.onclick=()=>{X.wo=X.wo||{};const k=b.dataset.wo;X.wo[k]=!fzWok(X,...k.split('_').map((v,j)=>j?+v:v));fzNatija(false)});

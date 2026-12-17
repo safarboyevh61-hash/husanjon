@@ -144,11 +144,12 @@ $('sub').onclick=()=>{const un=45-[...$('gd').children].filter(b=>b.classList.co
  if(un)ask(`${un} ta savol javobsiz qoldi. Baribir yuborasizmi?`,finish);else finish()};
 function ask(m,cb){const o=document.createElement('div');o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';o.innerHTML='<div class="card" style="max-width:380px;text-align:center"><p>'+m+'</p><div class="nav"><button class="btn s" id="cy">'+(cb?'Yuborish':'OK')+'</button>'+(cb?'<button class="btn s" id="cn" style="background:#444;box-shadow:none">Bekor</button>':'')+'</div></div>';document.body.appendChild(o);o.querySelector('#cy').onclick=function(){o.remove();if(cb)cb()};var n=o.querySelector('#cn');if(n)n.onclick=function(){o.remove()}}
 const norm=s=>(s||'').toLowerCase().replace(/[’'`‘]/g,'').replace(/,/g,'.').replace(/\s+/g,' ').trim();
-function finish(){clearInterval(tid);let tp=0,wp=0;const wr=[],it=[];
+function milliyWrittenCorrect(part,value){const v=norm(value);return !!v&&part[1].test(v)}
+function finish(auditorium=false){clearInterval(tid);let tp=0,wp=0;const wr=[],it=[];
  EQ.forEach((e,i)=>{const ok=ST.a[i]===e.q[2];if(ok)tp++;else wr.push(i+1);it.push({b:e.b,x:ok?1:0})});
- EW.forEach((e,j)=>{const a=ST.w[35+j]||['',''];let s=0;e.w[1].forEach((x,k)=>{const ok=x[1].test(norm(a[k]));if(ok){s++;wp++}it.push({b:e.b[k],x:ok?1:0})});if(s<e.w[1].length)wr.push(36+j)});
+ EW.forEach((e,j)=>{const a=ST.w[35+j]||['',''];let s=0;e.w[1].forEach((x,k)=>{const ok=milliyWrittenCorrect(x,a[k]);if(ok){s++;wp++}it.push({b:e.b[k],x:ok?1:0})});if(s<e.w[1].length)wr.push(36+j)});
  const wmax=EW.reduce((t,e)=>t+e.w[1].length,0),raw=tp+wp,max=EQ.length+wmax;
- const th=raschTheta(it),ball=raschBall(th,raw,max),pct=Math.round(ball/75*10000)/100;
+ const th=raschTheta(it),ball=raschBall(th,raw,max,auditorium),pct=Math.round(ball/75*10000)/100;
 const gsum='<div class="cr2"><span>Yopiq testlar (1–35):</span><b>'+tp+' / '+EQ.length+'</b></div><div class="cr2"><span>Yozma topshiriqlar (36–45):</span><b>'+wp+' / '+wmax+'</b></div>';
 const gr=raschGrade(ball);window.LASTRES={pct:pct,gr:gr,raw:raw,ball:ball,theta:th};
  const d=new Date(),f=n=>String(n).padStart(2,'0'),ds=`${f(d.getDate())}.${f(d.getMonth()+1)}.${d.getFullYear()}`;
@@ -197,7 +198,7 @@ ${gsum}</div></div>
 function review(){const st=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();let r='';
 EQ.forEach((e,i)=>{const t=e.q[0],o=e.q[1],c=e.q[2],u=ST.a[i],ok=u===c,q=(e.o>=32&&e.o<35)?LB[e.o-32]:st(t);
 r+=row(i+1,q,u==null?'— javob berilmagan —':LET[u]+') '+st(o[u]),LET[c]+') '+st(o[c]),ok)});
-EW.forEach((e,j)=>{const w=e.w,a=ST.w[35+j]||['',''];const ok=w[1].every((x,k)=>x[1].test(norm(a[k])));const qt=st(w[0]);
+EW.forEach((e,j)=>{const w=e.w,a=ST.w[35+j]||['',''];const ok=w[1].every((x,k)=>milliyWrittenCorrect(x,a[k]));const qt=st(w[0]);
 r+=row(36+j,w[1].every(x=>qt.includes(st(x[0])))?qt:qt+' '+w[1].map(x=>x[0]).join(' '),'a) '+esc(a[0]||'—')+' ; b) '+esc(a[1]||'—'),e.k,ok)});
 return '<div class="card"><h1>IMTIHON NATIJALARI TAHLILI</h1><div id="rv"><table><tr><th>№</th><th>Savol</th><th>Sizning javobingiz</th><th>To‘g‘ri javob</th></tr>'+r+'</table></div></div>'}
 function row(n,q,u,c,ok){return '<tr style="background:'+(ok?'rgba(44,255,138,.16)':'rgba(255,77,109,.18)')+'"><td><b>'+n+'</b><br>'+(ok?'✅':'❌')+'</td><td>'+q+'</td><td style="color:'+(ok?'#2cff8a':'#ff6b86')+';font-weight:700">'+u+'</td><td style="color:#2cff8a;font-weight:700">'+c+'</td></tr>'}
@@ -347,7 +348,7 @@ function bOpen(q){const t=_st(q[0]),o=q[1].map(_st),avg=o.join('').length/o.leng
 function bWrit(w,k){return 0.8+(w[2]?0.3:0)+(k?0.15:0)+(_hs(String(w[0])+'|w'+k)-0.5)*0.7}
 /* Rash modeli: P(to'g'ri)=1/(1+e^-(θ-b)); θ — Nyuton usulida (MAP, N(0;2²)) baholanadi */
 function raschTheta(it){let th=0;for(let n=0;n<200;n++){let g=-th/4,hh=-1/4;for(const r of it){const p=1/(1+Math.exp(-(th-r.b)));g+=r.x-p;hh-=p*(1-p)}const d=g/hh;th-=Math.max(-1,Math.min(1,d));if(Math.abs(d)<1e-7)break}return Math.max(-6,Math.min(6,th))}
-function raschBall(th,raw,max){if(raw>=max)return 75;let L=48+10.5*th;if(L>70)L=70+5*(1-Math.exp(-(L-70)/5));return Math.round(Math.max(0,Math.min(75,L))*100)/100}
+function raschBall(th,raw,max,auditorium=false){if(!Number.isFinite(raw)||!Number.isFinite(max)||max<=0||(!auditorium&&raw<=0))return 0;if(raw>=max)return 75;let L=48+10.5*th;if(L>70)L=70+5*(1-Math.exp(-(L-70)/5));return Math.round(Math.max(0,Math.min(75,L))*100)/100}
 function raschGrade(b){return b>=70?'A+':b>=65?'A':b>=60?'B+':b>=55?'B':b>=50?'C+':b>=45?'C':null}
 function raschLvl(){const all=EQ.map(e=>e.b).concat(...EW.map(e=>e.b)),m=all.reduce((a,b)=>a+b,0)/Math.max(1,all.length);return m<0.034?'osonroq':m<0.071?'o‘rtacha':'qiyinroq'}
 function pickExam(){
