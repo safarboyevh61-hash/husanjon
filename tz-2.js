@@ -10162,7 +10162,30 @@ const TZExamReview=(()=>{
     if(src.page===30)return 'Soat mintaqalari soni bo‘yicha vaqt farqini topamiz. Sharq tomonga o‘tganda farqni qo‘shamiz, g‘arb tomonga o‘tganda ayiramiz.';
     return '';
   }
+  // Match numeric local-solar-time differences, not civil time zones.
+  function longitudeTime(x){
+    if(x.t==='p'||(x.fan&&x.fan!=='geo')||x.t==='w')return null;
+    const q=clean(x.q).toLowerCase();
+    if(!/mahalliy vaqt/.test(q)||!/farq/.test(q)||/mintaqa|rasmiy vaqt/.test(q))return null;
+    const nums=[...q.matchAll(/(\d{1,3})\s*°\s*(sharqiy|g[‘’'ʻʼ]arbiy)\s+uzunlik/gu)];
+    if(nums.length!==2)return null;
+    const [a,b]=nums.map(z=>Number(z[1])*(z[2]==='sharqiy'?1:-1));
+    if(Math.max(Math.abs(a),Math.abs(b))>180)return null;
+    const delta=Math.abs(b-a);if(delta>180)return null;
+    const total=delta*4,h=Math.floor(total/60),m=total%60;
+    const key=clean(x.o?.[x.c]).toLowerCase();
+    const t=key.match(/^(?:(\d+)\s*soat(?:\s*(\d+)\s*daqiqa)?)$|^(\d+)\s*daqiqa$/u);
+    if(!t||Number(t[1]||0)*60+Number(t[2]||t[3]||0)!==total)return null;
+    const same=Math.sign(a)===Math.sign(b)||!a||!b;
+    const deg=same?Math.max(Math.abs(a),Math.abs(b))+'° − '+Math.min(Math.abs(a),Math.abs(b))+'°':Math.abs(a)+'° + '+Math.abs(b)+'°';
+    return [
+      (same?'Ikkala nuqta bir tomonda. Uzunliklarning kattasidan kichigini ayiramiz: ':'Nuqtalar bosh meridianning ikki tomonida. Uzunliklarni qo‘shamiz: ')+deg+' = '+delta+'°.',
+      'Mahalliy vaqtda 1° farq 4 daqiqaga teng: '+delta+' × 4 = '+total+' daqiqa.',
+      'Daqiqani soatga aylantiramiz: '+total+' = '+(h?h+' × 60 + ':'')+m+' daqiqa. Vaqt farqi: '+(h?h+' soat ':'')+(m?m+' daqiqa':(h?'':'0 daqiqa'))+'.'
+    ];
+  }
   function solve(x){
+    const localTime=longitudeTime(x);if(localTime)return localTime;
     const ref=x.ref;
     if(ref?.solutionVerified===true&&Array.isArray(ref.steps)&&ref.steps.length&&ref.steps.length<=12&&ref.steps.every(s=>typeof s==='string'&&s.trim()&&s.length<=480))return ref.steps.map(s=>s.trim());
     const wr=(!x.fan||x.fan==='geo')&&writtenAltitude(x);if(wr)return wr;
@@ -10383,6 +10406,26 @@ const TZExamReview=(()=>{
     return box;
   }
 
+  const videoReview=[
+    [/^jizzax viloyatiga oid ma'lumotlarni toping\. qaysi shaharda tog'-kon sanoati rivojlangan$/u,"Qo‘ytosh",8,2019,126,'O‘zbekiston iqtisodiy va ijtimoiy geografiyasi','Qo‘ytosh G‘allaorol tumanida joylashgan. Bu variantni tanlashga asos: Qo‘ytoshda volfram koni bor, darslikda esa shu shaharchada tog‘-kon sanoati rivojlangani aytilgan.',[['O‘zbekiston hukumat portali · konlar ro‘yxati','https://api-portal.gov.uz/uploads/34/2025/10/09/855b1e07-0d75-cd96-b4ed-cb16a9b4f359_media_.pdf#page=2']]],
+    [/^harbiy-strategik yondashuv tarafdorlari berilgan javobni aniqlang$/u,"Makiavelli, fon Klauzes, A. Mexen",10,2017,83,'Amaliy geografiya','Darslik Makiavelli, fon Klauzes va Alfred Mexenni shu yondashuv vakillari qatorida sanaydi. Yondashuv davlat qudratini hududiy joylashuv va dengizga chiqish kabi strategik omillar bilan bog‘laydi. Shu uchala ism birga kelgan variant mos.',[]],
+    [/^meksikaga tegishli tabiiy geografik obyektlarni nomini ajrating\./u,"2, 5, 7, 8, 10, 13",6,2017,100,'Materiklar va okeanlar tabiiy geografiyasi','Kolima va Orisaba vulqonlari, Meksika Kordilyerasi, Kaliforniya yarimoroli va Gvadelupe oroli mos keladi. Rio-Grande, Meksikada Rio-Bravo deb ham ataladi, AQSH bilan chegaraning bir qismini hosil qiladi. Missisipi esa Meksikaga tegishli emas: Meksika qo‘ltig‘iga quyilishi daryo Meksika hududidan oqadi degani emas.',[['Meksika Geologiya xizmati · vulqonlar','https://www.sgm.gob.mx/Web/MuseoVirtual/Riesgos-geologicos/Volcanes-de-Mexico.html'],['AQSH Geologiya xizmati · Rio-Grande','https://www.usgs.gov/publications/a-river-change-rio-grande-big-bend-region'],['Meksikaning qo‘riqlanadigan hududlar komissiyasi','https://www.gob.mx/conanp/documentos/region-peninsula-de-baja-california-y-pacifico-norte?idiom=es']]],
+    [/^qaysi sanada shimoliy yarimsharda kunduz eng qisqa, tun esa eng uzun bo'ladi$/u,"22-dekabrda",5,2020,20,'Tabiiy geografiya boshlang‘ich kursi','Berilgan variantlardan 22-dekabr mos. Qishki Quyosh turishida Shimoliy yarimshar Quyoshdan teskari tomonga eng ko‘p og‘gan bo‘ladi. Shuning uchun kunduz eng qisqa, tun eng uzun. Aniq astronomik sana yil va vaqt mintaqasiga bog‘liq.',[['AQSH Milliy ob-havo xizmati · Quyosh turishi','https://forecast.weather.gov/glossary.php?word=solstice']]]
+  ];
+  function reviewVideo(x){
+    if(x.t==='p'||x.t==='w'||(x.fan&&x.fan!=='geo'))return null;
+    const q=cmp(x.q),ans=clean(x.o?.[x.c]);
+    const m=videoReview.find(r=>r[0].test(q)&&matches(ans,r[1]));
+    if(!m)return null;
+    const [, ,g,year,page,book,ex,links]=m;
+    const ref=trusted({source:{verified:true,kind:'related',book,edition:g+'-sinf, '+year+'-yil',page,url:'darslik-geo-'+g+'.pdf#page='+page}});
+    return {ref,ex,links};
+  }
+  function videoSourceLinks(links){
+    const box=el('div');box.className='tzxr-box';box.append(el('h4','Tekshirilgan internet manbalari'));
+    const ul=el('ul');for(const [label,href] of links){const a=el('a',label),li=el('li');a.href=href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li)}box.append(ul);return box;
+  }
+
   function open(res,opener){
     if(result!==res||!opener.isConnected||res.host.classList.contains('hid'))return;
     close();w=el('dialog');w.className='tz-exam-review';w.setAttribute('aria-label','AL qiz tahlili');const root=w;
@@ -10395,22 +10438,23 @@ const TZExamReview=(()=>{
       if(x.fzimg&&x.fan){const pic=el('div');body.append(pic);fzRasm(x.fan,x.fzimg).then(url=>{if(pic.isConnected){const im=el('img');im.alt='Savolga oid rasm';im.src=url;pic.append(im)}}).catch(()=>{if(pic.isConnected)pic.textContent='Savol rasmi yuklanmadi.'})}
       if(x.o.length){const opts=el('details'),sum=el('summary',x.t==='w'?'Savol bandlari':'Javob variantlari'),ls=el('ul');x.o.forEach((v,k)=>ls.append(el('li',(x.t==='w'?String.fromCharCode(97+k):String.fromCharCode(65+k))+') '+clean(v))));opts.append(sum,ls);body.append(opts)}
       const ans=x.t==='w'?plain(x.c)||'Javob kaliti kiritilmagan':option(x,x.c), own=x.t==='w'?(x.u||[]).filter(Boolean).join('; ')||'Javob berilmagan':option(x,x.u);
-      const steps=solve(x),src=trusted(x.ref)||related(x),rule=topicRule(src);const ex=el('div'), listen=el('button','🔊 Eshitish'), st=el('small');listen.type='button';st.setAttribute('role','status');ex.className='tzxr-box';
+      const sample=reviewVideo(x),steps=solve(x),src=trusted(x.ref)||sample?.ref||related(x),rule=topicRule(src);const ex=el('div'), listen=el('button','🔊 Eshitish'), st=el('small');listen.type='button';st.setAttribute('role','status');ex.className='tzxr-box';
       ex.append(el('p','Sizning javobingiz: '+own),el('p','To‘g‘ri javob: '+ans));
       const board=solutionBoard(steps,related(x)||src,rule,ans);
       if(board)ex.append(board);
+      else if(sample)ex.append(el('p',sample.ex));
       else {ex.append(el('p','Bosqichma-bosqich yechim hali tekshirilmagan.'));const hint=typeof MZTIP!=='undefined'&&(!x.fan||x.fan==='geo'||x.t==='p')?MZTIP[mzAniq(x.q,x.o,x.t==='p')]:null;if(hint)ex.append(el('p','Mavzuni takrorlash uchun: '+hint));}
       const bk=el('div');bk.className='tzxr-box';bk.append(el('h4','📚 Kitob va bet'));
       if(!src||src.kind!=='original')bk.append(el('p','Savolning asl manbasi tasdiqlanmagan.'));
-      const slot=el('div');bk.append(slot);const displayBook=b=>{if(b.topicTitle)slot.append(el('p','Mavzu: '+b.topicTitle));slot.append(el('p',(b.lessonStart?'Mavzu boshlanadigan bet':b.label)+': '+b.book+' · '+b.edition+' · '+b.page+'-bet'));const reader=inAppBook(b,rule||b.summary||'');if(reader)slot.append(reader);else{const a=safeBook(b);if(a)slot.append(a)}};
+      const slot=el('div');bk.append(slot);const displayBook=b=>{if(b.topicTitle)slot.append(el('p','Mavzu: '+b.topicTitle));slot.append(el('p',(b.lessonStart?'Mavzu boshlanadigan bet':b.label)+': '+b.book+' · '+b.edition+' · '+b.page+'-bet'));const reader=inAppBook(b,sample?.ex||rule||b.summary||'');if(reader)slot.append(reader);else{const a=safeBook(b);if(a)slot.append(a)}};
       const missing='Mazkur savolga mos darslik beti hali biriktirilmagan.';
       const offerWeb=()=>{if(!bk.querySelector('.tzxr-web'))bk.append(webFallback(x));};
       if(src)displayBook(src);
       else if(x.t!=='p'&&(!x.fan||x.fan==='geo')){slot.textContent='Darslik mavzusi tekshirilmoqda…';findGeoTopic(x).then(b=>{if(!slot.isConnected)return;slot.textContent='';if(b)displayBook(b);else{slot.textContent=missing;offerWeb()}}).catch(()=>{if(slot.isConnected){slot.textContent=missing;offerWeb()}})}
       else {slot.textContent=missing;offerWeb()}
       const search=topicPick(x);if(search)bk.append(search);
-      listen.onclick=()=>say('To‘g‘ri javob. '+ans+'. '+(steps?.length?steps.join('. '):(rule||'Tasdiqlangan batafsil yechim hali qo‘shilmagan.'))+(src?' '+src.label+'. '+src.book+'. '+src.edition+'. '+src.page+' bet.':''),listen,st);
-      body.append(ex,bk);if(!board)body.append(listen,st);body.dataset.num=i+1;};
+      listen.onclick=()=>say('To‘g‘ri javob. '+ans+'. '+(steps?.length?steps.join('. '):(sample?.ex||rule||'Tasdiqlangan batafsil yechim hali qo‘shilmagan.'))+(src?' '+src.label+'. '+src.book+'. '+src.edition+'. '+src.page+' bet.':''),listen,st);
+      body.append(ex,bk);if(sample?.links.length)body.append(videoSourceLinks(sample.links));if(!board)body.append(listen,st);body.dataset.num=i+1;};
     pr.onclick=()=>{if(i>0){i--;draw();root.scrollTop=0}};nx.onclick=()=>{if(i+1<res.items.length){i++;draw();root.scrollTop=0}};nav.onchange=()=>{i=Number(nav.value);draw();root.scrollTop=0};
     root.addEventListener('close',()=>{if(w===root){closeReader();closeReader=()=>{};stop();w=null}root.remove();if(opener.isConnected)opener.focus()},{once:true});
     root.append(head,intro,controls,body);document.body.append(root);root.showModal();draw();
