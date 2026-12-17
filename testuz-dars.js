@@ -683,6 +683,7 @@ const setupVoice = () => {
  })().catch(e=>{voiceEngine=null;throw e;});
  return voiceEngine;
 };
+window.tzExamLocalVoice = async text => (await setupVoice())(text);
 // Mood follows today's actual lesson activity, not whether someone looked at the helper.
 const cloudDay=()=>new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
 function cloudAccount(){

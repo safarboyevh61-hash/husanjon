@@ -1611,16 +1611,18 @@ function thUzl(id){const X=xL(),e=X.find(x=>x.id===id);if(e&&!e.ok){e.ok=1;e.ts=
 function thXatoQosh(x,u){const X=xL();let e=X.find(z=>z.id===x.id);if(e){e.n=(e.n||1)+1;e.u=u;e.ok=0;e.ts=Date.now()}else X.push({id:x.id,t:x.t,q:x.q,o:x.o,c:x.c,u,img:x.img||'',mz:x.mz,n:1,ts:Date.now(),ok:0});xSet(X)}
 // 🎓 Milliy sertifikat testi tugaganda — har bir savol
 function thResBtn(xn){if(!xn)return;setTimeout(()=>{const R=$('res');if(!R||R.querySelector('.th-resb'))return;R.insertAdjacentHTML('afterbegin',`<button class="th-resb" id="thResB">📊 <span><b>${xn} ta xato savol</b> — qaysi savollarda qiynalganingiz va ularning tahlili</span><em>›</em></button>`);$('thResB').onclick=()=>openTahlil()},60)}
-{const f1=finish;finish=function(){const aud=AUD,r=f1.apply(this,arguments);try{thResBtn(thMilliy(aud))}catch(e){}return r}}
+{const f1=finish;finish=function(){const aud=AUD,r=f1.apply(this,arguments);try{const n=thMilliy(aud);if(aud)thResBtn(n)}catch(e){}return r}}
 function thMilliy(aud){if(typeof EQ==='undefined'||!EQ||!EQ.length)return 0;const items=[];
   EQ.forEach((e,i)=>{const q=e.q,sp=e.o>=32&&e.o<35,u=ST.a[i];let t=String(q[0]);if(sp&&typeof LB!=='undefined')t=t.split('<br>33')[0]+'<br><b>'+LB[e.o-32]+'</b>';
-    items.push({id:'m'+e.o,t:'m',q:t.slice(0,4000),o:(q[1]||[]).map(String),c:q[2],u:u==null?-1:u,img:q[3]||'',ok:u===q[2]})});
+    items.push({id:'m'+e.o,t:'m',q:t.slice(0,4000),o:(q[1]||[]).map(String),c:q[2],u:u==null?-1:u,img:q[3]||'',ok:u===q[2],ref:q[4]})});
   (typeof EW!=='undefined'?EW:[]).forEach((e,j)=>{const a=ST.w[35+j]||['',''],ok=e.w[1].every((x,k)=>x[1].test(norm(a[k])));
-    items.push({id:'w'+e.o,t:'w',q:String(e.w[0]).slice(0,4000),o:e.w[1].map(x=>thTxt(x[0])),c:String(e.k||''),u:a.map(x=>String(x||'')),img:e.w[2]||'',ok})});
+    items.push({id:'w'+e.o,t:'w',q:String(e.w[0]).slice(0,4000),o:e.w[1].map(x=>thTxt(x[0])),c:String(e.k||''),u:a.map(x=>String(x||'')),img:e.w[2]||'',ok,ref:e.w[3]})});
+  if(!aud)TZExamReview.show('ms',items);
   const L=window.LASTRES||{};return thLog('ms',items,{pct:L.pct,ball:L.ball,gr:L.gr||'',aud:aud?1:0})}
 // 👩‍🏫 Attestatsiya testi tugaganda
-{const a1=window.tzAfterAtt;window.tzAfterAtt=function(a){try{if(a&&a.v)thResBtn(thAtt(a))}catch(e){}return a1?a1.apply(this,arguments):undefined}}
-function thAtt(a){const items=a.v.map(x=>({id:'a'+x.id,t:x.f==='p'?'p':'a',q:String(x.q[0]).slice(0,4000),o:(x.q[1]||[]).map(String),c:x.q[2],u:x.u==null?-1:x.u,img:x.q[3]||'',ok:x.u===x.q[2]}));
+{const a1=window.tzAfterAtt;window.tzAfterAtt=function(a){try{if(a&&a.v){const n=thAtt(a);if(AUDA)thResBtn(n)}}catch(e){}return a1?a1.apply(this,arguments):undefined}}
+function thAtt(a){const items=a.v.map(x=>({id:'a'+x.id,t:x.f==='p'?'p':'a',q:String(x.q[0]).slice(0,4000),o:(x.q[1]||[]).map(String),c:x.q[2],u:x.u==null?-1:x.u,img:x.q[3]||'',ok:x.u===x.q[2],ref:x.q[4]}));
+  if(!AUDA)TZExamReview.show('at',items);
   return thLog('at',items,{pct:a.pct,aud:AUDA?1:0})}
 
 // ---------- 🎓 daraja ----------
@@ -8709,6 +8711,10 @@ function fzNatija(yangi){const X=FZX;if(!X)return;const R=fzHisob(X),F=FZ[X.f];
   bd.scrollTop=0;
   bd.querySelectorAll('[data-wo]').forEach(b=>b.onclick=()=>{X.wo=X.wo||{};const k=b.dataset.wo;X.wo[k]=!fzWok(X,...k.split('_').map((v,j)=>j?+v:v));fzNatija(false)});
   $('fzKo').onclick=()=>fzBor(0);$('fzTg').onclick=()=>fzYopil();
+  if(X.fin&&(X.m==='ms'||X.m==='at'))try{TZExamReview.show(X.m,X.ids.map(id=>{const q=fzSavol(X,id),w=id[0]==='w',p=q.p||[];
+    return {t:w?'w':id[0]==='p'?'p':X.m==='at'?'a':'m',q:q.t,o:w?p.map(z=>z[0]):q.v,c:w?p.map((z,i)=>String.fromCharCode(97+i)+') '+z[1]).join('; '):q.a,
+      u:w?X.w[id]||[]:X.a[id],ok:w?p.every((_,i)=>fzWok(X,id,i)):X.a[id]===q.a,fan:X.f,fzimg:q.img};
+  }),bd.querySelector('.fz-res'));}catch(_){}
   $('fzGr').innerHTML='☰ Savollar';$('fzKey').textContent='▶';$('fzKey').classList.remove('fin');$('fzKey').disabled=false;$('fzOld').disabled=true;
   $('fzKey').onclick=()=>{if(X.cur<X.ids.length-1&&bd.querySelector('.fz-res')==null)fzBor(X.cur+1);else if(bd.querySelector('.fz-res'))fzBor(0)};
   if(yangi&&X.m==='ms'&&R.dr)try{salyut(bd.querySelector('.fz-res'))}catch(e){}}
@@ -10092,4 +10098,299 @@ window.tzIsm={tek:ismTek,men:ismMen,so:ismSo};
   });
   setInterval(refresh,10000);refresh();
 })();
+
+/* TestUz 463: post-submit study, without remote AI or question uploads. */
+const TZExamReview=(()=>{
+  let result=null,gen=0,w=null,audio=null,ac=null,spoken=false,resetVoiceUI=()=>{};
+  const clean=v=>{const t=document.createElement('template');t.innerHTML=String(v??'').replace(/<\s*br\b[^>]*>/gi,' ').replace(/<\/(?:div|p|li|tr)>/gi,' ');return(t.content.textContent||'').replace(/\s+/g,' ').trim()};
+  const plain=v=>String(v??'').trim();
+  const cmp=v=>clean(v).toLocaleLowerCase('uz').replace(/[‘’ʻʼ‘`]/g,"'").replace(/[?.!]+$/u,'');
+  const option=(x,k)=>Number.isInteger(k)&&k>=0&&k<x.o.length?String.fromCharCode(65+k)+') '+clean(x.o[k]):'Javob berilmagan';
+  function trusted(raw){
+    const s=raw?.source;if(!s||s.verified!==true||typeof s.book!=='string'||typeof s.edition!=='string'||!s.book.trim()||!s.edition.trim()||!Number.isInteger(s.page)||s.page<1||s.page>3000||!['original','related'].includes(s.kind))return null;
+    let url=null;try{const u=new URL(s.url,location.href);if(u.origin===location.origin&&!u.username&&!u.password&&typeof s.url==='string'&&s.url.trim()&&/\.pdf$/i.test(u.pathname)&&u.pathname.startsWith(new URL('.',location.href).pathname)&&u.hash==='#page='+(Number.isInteger(s.pdfPage)?s.pdfPage:s.page))url=u.href}catch(_){}
+    return {kind:s.kind,label:s.kind==='original'?'Savolning tasdiqlangan manbasi':'Mavzuga oid darslik',book:s.book.trim().slice(0,160),edition:s.edition.trim().slice(0,80),page:s.page,url};
+  }
+  function numeric(v){const s=cmp(v).replace(/^[a-d][.)]\s*/,'').replace(/[−–]/g,'-').replace(/(\d)[ \u00a0](?=\d{3}\b)/g,'$1');const m=s.match(/^(-?\d+(?:[.,]\d+)?)(?:\s*(?:%|km|sm|m|gradus|°|kishi|kg|ball|minut|daqiqa))?$/u);return m?Number(m[1].replace(',','.')):null}
+  function matches(expected,actual){const a=numeric(expected),b=numeric(actual);return a!==null&&b!==null?Math.abs(a-b)<1e-8:cmp(expected)!==''&&cmp(expected)===cmp(actual)}
+
+  const fnum=n=>String(Math.round(n*10000000)/10000000).replace('.',',');
+  function writtenAltitude(x){
+    if(x.t!=='w'||x.img||x.o.length!==2)return null;
+    const q=cmp(x.q),k=cmp(x.c);
+    if(!q.includes("tog' etagidan tog' cho'qqisigacha bo'lgan nisbiy balandlikni toping")||!q.includes("alpinistlar qarorgohi bilan tog' cho'qqisi orasidagi harorat necha gradusga farq qilishini aniqlang"))return null;
+    const h=q.match(/qarorgohi bilan tog' cho'qqisi orasidagi nisbiy balandlik\s+([\d ]+)\s*m\b/u),p=q.match(/tog' etagi va alpinistlar qarorgohi orasidagi me'yoriy bosim\s+([\d ]+)\s*mm\b/u),g=q.match(/tog' etagi va alpinistlar qarorgohi orasidagi havo harorati farqi\s+([\d.,]+)\s*°\s*c\b/u);
+    const ka=k.match(/\ba\)\s*([\d ]+)\s*m\b/u),kb=k.match(/\bb\)\s*([\d.,]+)\s*°\s*c\b/u);
+    if(!h||(!p&&!g)||!ka||!kb)return null;
+    const n=s=>Number(s.replace(/\s+/g,'').replace(',','.')),a=n(h[1]),b=p?n(p[1])*10:n(g[1])/.006,dt=a*.006;
+    if(!Number.isFinite(a+b)||a<=0||b<=0||Math.abs(a+b-n(ka[1]))>1e-7||Math.abs(dt-n(kb[1]))>1e-7)return null;
+    return [p?'a) Bu masalada bosimning har 1 mm simob ustuni farqi uchun 10 m olamiz: '+p[1]+' × 10 = '+fnum(b)+' m.':'a) Harorat 100 m da o‘rtacha 0,6 °C pasayadi. Etakdan qarorgohgacha: '+g[1]+' ÷ 0,6 × 100 = '+fnum(b)+' m.', 'Etakdan cho‘qqigacha: '+fnum(b)+' + '+fnum(a)+' = '+fnum(a+b)+' m.', 'b) Qarorgohdan cho‘qqigacha harorat '+fnum(a)+' ÷ 100 × 0,6 = '+fnum(dt)+' °C ga farq qiladi.'];
+  }
+  function geography(x){
+    const q=cmp(x.q),key=x.t==='w'?x.c:clean(x.o[x.c]);
+    if(x.t==='w'&&x.o.length!==1)return null;
+    if(x.t!=='w'&&/\b(?:yirik|mayda) masshtab/u.test(q)&&x.o.length>=2&&Number.isInteger(x.c)){
+      const list=x.o.map(s=>{const a=cmp(s).match(/^1\s*(?:sm|cm)\s*da\s*([\d.,]+(?:\s\d{3})*)\s*(km|m|sm|cm)$/u);if(a){const v=Number(a[1].replace(/\s+/g,'').replace(',','.'))*({km:100000,m:100,sm:1,cm:1}[a[2]]);return Number.isFinite(v)&&v>0?v:null}const b=cmp(s).match(/^1\s*:\s*([\d ]+)$/u);return b?Number(b[1].replace(/ /g,'')):null});
+      if(list.every(v=>v!=null&&v>=1)){
+        const big=q.includes('yirik masshtab'),val=big?Math.min(...list):Math.max(...list);
+        if(list[x.c]===val&&list.filter(v=>v===val).length===1)return ['Variantlardagi masofalarni santimetrga aylantiramiz: 1 km = 100 000 sm, 1 m = 100 sm.',...list.map((v,i)=>String.fromCharCode(65+i)+') 1 : '+fnum(v)+'.'),'Maxraji '+(big?'eng kichik':'eng katta')+' masshtab '+(big?'eng yirik':'eng mayda')+' bo‘ladi. Javob: '+String.fromCharCode(65+x.c)+'.'];
+      }
+    }
+    const angle=[...q.matchAll(/(\d+)\s*°/gu)];
+    if(angle.length===1&&/\bazimut(?:i(?:ni|da)?|ga|ning)?\b/u.test(q)&&/(?:orqaga qayt|uyiga.+qayt|teskari azimut)/u.test(q)&&!/(?:rasm|chizma|xarita|jadval).*foydalan/u.test(q)){
+      const a=+angle[0][1],v=(a+180)%360;if(a<360&&matches(key,String(v)))return ['Qaytish yo‘nalishi borish yo‘nalishiga qarama-qarshi, ya’ni orasi 180°.',''+a+'° + 180° = '+(a+180)+'°.'+(a+180>=360?' Bir to‘liq aylana, 360° ni ayiramiz: '+v+'°.':' Javob: '+v+'°.')]
+    }
+    if(!/\b(?:km|kilometr)\b/u.test(key)||!q.includes('masshtab')||!/haqi[qk]iy|joydagi|necha\s*(?:km|kilometr)|to'g'ri chiziq masofasi|tabiiy masofa/u.test(q))return null;
+    const scales=[...q.matchAll(/\b1\s*:\s*(\d+(?:[ .]\d{3})*)/gu)], lengths=[...q.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(?:sm|cm)\b/gu)];
+    if(scales.length!==1||lengths.length!==1)return null;
+    const den=Number(scales[0][1].replace(/[ .]/g,'')),len=Number(lengths[0][1].replace(',','.')),km=den*len/100000;
+    if(!(den>1)||!(len>0)||!Number.isFinite(km)||!matches(key,String(km)))return null;
+    return ['Masshtab 1 : '+den+' bo‘lsa, xaritadagi 1 sm joyda '+den+' sm ga teng.','Xaritadagi '+fnum(len)+' sm ni maxrajga ko‘paytiramiz: '+fnum(len)+' × '+den+' = '+fnum(len*den)+' sm.','Santimetrni kilometrga o‘tkazamiz: '+fnum(len*den)+' ÷ 100 000 = '+fnum(km)+' km.'];
+  }
+  function related(x){
+    if(x.t==='p'||(x.fan&&x.fan!=='geo'))return null;
+    if(writtenAltitude(x))return trusted({source:{verified:true,kind:'related',book:'Materiklar va okeanlar tabiiy geografiyasi (harorat hisobi)',edition:'6-sinf, 6-nashr, 2017',page:24,url:'darslik-geo-6.pdf#page=24'}});
+    const q=cmp(x.q),page=/masshtab/u.test(q)?19:/\bazimut(?:i(?:ni|da)?|ga|ning)?\b/u.test(q)?26:/(?:soat mintaqasi|vaqt mintaqasi)/u.test(q)?30:/(?:mahalliy vaqt|quyosh vaqti)/u.test(q)&&/(?:uzunlik|meridian|gradus)/u.test(q)?27:null;
+    return page?trusted({source:{verified:true,kind:'related',book:'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi',edition:'7-sinf, 5-nashr, 2017',page,url:'darslik-geo-7.pdf#page='+page}}):null;
+  }
+  function topicRule(src){
+    if(!src||src.kind!=='related')return '';
+    if(src.page===24&&src.url?.includes('darslik-geo-6.pdf'))return 'Darslikdagi o‘rtacha qoida: balandlik har 100 metrga ortganida havo harorati 0,6 darajaga pasayadi. Avval balandlik farqini topamiz, so‘ng uni 100 ga bo‘lib, 0,6 ga ko‘paytiramiz.';
+    if(src.page===19)return 'Sonli masshtab 1 : N bo‘lsa, xaritadagi 1 sm joyda N sm ga teng. Haqiqiy masofani topish uchun xaritadagi masofani N ga ko‘paytiring va birlikni almashtiring.';
+    if(src.page===26)return 'Azimut shimol yo‘nalishidan boshlab, soat mili bo‘ylab gradusda o‘lchanadi. Sharq 90°, janub 180°, g‘arb 270° ga to‘g‘ri keladi.';
+    if(src.page===27)return 'Yer 1 soatda 15° aylanadi. Demak, geografik uzunlikdagi 1° farq mahalliy vaqtda 4 daqiqaga teng.';
+    if(src.page===30)return 'Soat mintaqalari soni bo‘yicha vaqt farqini topamiz. Sharq tomonga o‘tganda farqni qo‘shamiz, g‘arb tomonga o‘tganda ayiramiz.';
+    return '';
+  }
+  function solve(x){
+    const ref=x.ref;
+    if(ref?.solutionVerified===true&&Array.isArray(ref.steps)&&ref.steps.length&&ref.steps.length<=12&&ref.steps.every(s=>typeof s==='string'&&s.trim()&&s.length<=480))return ref.steps.map(s=>s.trim());
+    const wr=(!x.fan||x.fan==='geo')&&writtenAltitude(x);if(wr)return wr;
+    if(x.t==='w'){
+      const curated=clean(x.c).split(/;\s*(?=[a-f]\))/i).filter(s=>s.includes('=')&&/\d\s*[×÷−+*\/]\s*\d/u.test(s));
+      if(curated.length)return curated.map(s=>'Javob kalitidagi hisob: '+s.trim());
+    }
+    const geo=!x.fan||x.fan==='geo'?geography(x):null;if(geo)return geo;
+    const key=x.t==='w'?x.c:clean(x.o[x.c]);
+    if(x.t==='w'&&x.o.length!==1)return null;
+    const q=cmp(x.q);
+    if((!x.fan||x.fan==='geo')&&typeof MS_BOB!=='undefined')for(const b of MS_BOB)for(const m of b.m){
+      const ex=(m.m||[]).find(v=>cmp(v[0])===q&&matches(key,v[2])&&Array.isArray(v[1]));
+      if(ex)return ex[1].map(plain).filter(Boolean);
+      const pr=(m.v||[]).find(v=>cmp(v[0])===q&&!Array.isArray(v[1])&&matches(key,v[1])&&typeof v[4]==='string');
+      if(pr)return [pr[4]];
+    }
+    let m=q.match(/^([\d.,]+)\s+ning\s+([\d.,]+)\s*(?:%|foiz(?:i)?)\s+(?:necha|qancha|nechaga teng)$/u);
+    if(m){const a=Number(m[1].replace(',','.')),b=Number(m[2].replace(',','.')),r=a*b/100;if(Number.isFinite(r)&&matches(key,String(r)))return ['Foizni kasrga aylantiramiz: '+m[2]+' ÷ 100.','Qiymatni shu kasrga ko‘paytiramiz: '+m[1]+' × '+m[2]+' ÷ 100 = '+r.toLocaleString('uz-UZ')+'.'];}
+    return null;
+  }
+  function stop(){resetVoiceUI();resetVoiceUI=()=>{};gen++;spoken=false;if(audio){try{audio.stop()}catch(_){}audio=null}try{window.speechSynthesis?.cancel()}catch(_){}if(ac){try{ac.close().catch(()=>{})}catch(_){}ac=null}}
+  async function say(text,btn,st){
+    if(spoken&&btn.dataset.voiceActive==='1'){stop();return}
+    stop();const id=gen,idle=btn.textContent;spoken=true;btn.dataset.voiceActive='1';btn.textContent='■ To‘xtatish';st.textContent='Ovoz tayyorlanmoqda…';resetVoiceUI=()=>{delete btn.dataset.voiceActive;btn.textContent=idle;st.textContent=''};
+    const valid=()=>id===gen&&w?.open&&btn.isConnected&&result?.host?.isConnected;
+    const done=msg=>{if(valid()){spoken=false;resetVoiceUI();resetVoiceUI=()=>{};st.textContent=msg||''}};
+    const str=typeof msOv!=='undefined'?msOv.sozla(text):text;
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(window.tzExamLocalVoice&&Audio){ac=new Audio();const session=ac;await session.resume();const parts=(str.match(/.{1,145}(?:\s+|$)|\S+/gu)||[]).filter(s=>s.trim());
+        for(const chunk of parts){if(!valid())return;const pcm=await window.tzExamLocalVoice(chunk);if(!valid())return;if(!pcm.length)continue;const buf=session.createBuffer(1,pcm.length,24000);buf.copyToChannel(pcm,0);audio=session.createBufferSource();audio.buffer=buf;audio.connect(session.destination);st.textContent='AL qiz tushuntiryapti…';await new Promise((ok,no)=>{audio.onended=ok;try{audio.start()}catch(e){no(e)}})}done('');return}
+    }catch(_){}
+    if(!valid())return;
+    const local=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^uz(?:[-_]|$)/i.test(v.lang));
+    if(local){const u=new SpeechSynthesisUtterance(str);u.voice=local;u.lang=local.lang;u.onend=()=>done('');u.onerror=()=>done('Ovoz hozir ishlamadi. Matn shu oynada qoladi.');st.textContent='AL qiz tushuntiryapti…';window.speechSynthesis.speak(u)}else done('O‘zbekcha ovoz hozir yuklanmadi. Tahlilni matnda o‘qishingiz mumkin.');
+  }
+  function el(tag,txt){const e=document.createElement(tag);if(txt)e.textContent=txt;return e}
+  function safeBook(a){return a.url?Object.assign(el('a','📖 '+a.page+'-betni ochish'),{href:a.url,target:'_blank',rel:'noopener noreferrer'}):null}
+  function close(){closeReader();closeReader=()=>{};if(w?.open)w.close();stop()}
+  const localBooks=/^(?:darslik-geo-[5-9]|darslik-geo-10|darslik-geo-7-2022-[12]|darslik-geo-9-2026-[123]|darslik-geo-10-2022-[123]|avezov-masalalar-2022)\.pdf$/i;
+  let closeReader=()=>{};
+  function readerPage(ref){
+    if(!ref?.url)return null;
+    try{
+      const url=new URL(ref.url,location.href),base=new URL('.',location.href),page=Number(url.hash.match(/^#page=(\d{1,4})$/)?.[1]),file=url.pathname.slice(base.pathname.length);
+      if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname)||!localBooks.test(file)||page<1||page>500||!Number.isInteger(page))return null;
+      url.hash='';url.search='';return{url:url.href,page};
+    }catch(_){return null}
+  }
+  function inAppBook(ref,explain){
+    const link=readerPage(ref);if(!link)return null;
+    const area=el('div'),show=el('button','📖 Darslikning '+ref.page+'-betini ochish'),stage=el('div'),status=el('p'),actions=el('div');show.type='button';
+    area.className='tzxr-reader';stage.className='tzxr-reader-canvas';actions.className='tzxr-reader-actions';status.setAttribute('role','status');
+    show.setAttribute('aria-expanded','false');stage.hidden=true;actions.hidden=true;
+    let task=null,render=null,active=false,serial=0,zoom=1,canvas=null;
+    const dispose=()=>{active=false;serial++;render?.cancel();if(task)Promise.resolve(task.destroy()).catch(()=>{});task=null;render=null;canvas=null;stage.replaceChildren();stage.hidden=true;actions.hidden=true;note.hidden=true;status.textContent='';show.setAttribute('aria-expanded','false');show.textContent='📖 Darslikning '+ref.page+'-betini ochish'};
+    closeReader=dispose;
+    const note=el('div');note.className='tzxr-reader-note';note.hidden=true;if(explain)note.append(el('h4','Bet bo‘yicha tushuntirish'),el('p',explain));
+    const plus=el('button','Kattalashtirish'),audioBtn=el('button','🔊 Betni tushuntirish'),audioStatus=el('small');plus.type=audioBtn.type='button';
+    audioStatus.setAttribute('role','status');plus.onclick=()=>{if(!canvas)return;zoom=zoom>=1.8?1:zoom+0.4;canvas.style.width=Math.round(zoom*100)+'%';plus.textContent=zoom>1?'Kichraytirish':'Kattalashtirish'};
+    if(explain)audioBtn.onclick=()=>say(explain,audioBtn,audioStatus);
+    actions.append(plus);if(explain)actions.append(audioBtn,audioStatus);
+    show.onclick=async()=>{
+      if(active){dispose();stop();return}active=true;const id=++serial;zoom=1;plus.textContent='Kattalashtirish';status.textContent='Darslik beti yuklanmoqda…';
+      show.setAttribute('aria-expanded','true');show.textContent=ref.page+'-betni yopish';
+      const ok=()=>active&&id===serial&&area.isConnected&&w?.open;
+      try{
+        const lib=await orPdfJs();if(!ok())return;
+        task=lib.getDocument({url:link.url,isEvalSupported:false,disableAutoFetch:true,disableStream:true,useSystemFonts:true});
+        const pdf=await task.promise;if(!ok())return;
+        if(link.page>pdf.numPages)throw new Error('page');
+        const pg=await pdf.getPage(link.page);if(!ok())return;
+        const original=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,1100/original.width)});
+        const cv=el('canvas');cv.width=Math.ceil(v.width);cv.height=Math.ceil(v.height);cv.style.width='100%';cv.setAttribute('role','img');cv.setAttribute('aria-label',ref.book+', '+ref.page+'-bet');
+        const ctx=cv.getContext('2d',{alpha:false});if(!ctx)throw new Error('canvas');
+        render=pg.render({canvasContext:ctx,viewport:v});await render.promise;if(!ok())return;
+        canvas=cv;stage.replaceChildren(cv);stage.hidden=false;actions.hidden=false;note.hidden=!explain;status.textContent='';
+      }catch(_){
+        if(!ok())return;dispose();status.textContent='Bet ilova ichida ochilmadi. Internetni tekshirib qayta bosing yoki PDFni alohida oching.';
+        const fallback=safeBook(ref);if(fallback)status.append(' ',fallback);
+      }
+    };
+    area.append(show,status,stage,note,actions);return area;
+  }
+
+  let lessonCatalogPromise=null;
+  const kNorm=t=>clean(t).toLocaleLowerCase('uz').replace(/[‘’ʻʼ'\x60]/g,'').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  async function lessonCatalog(){
+    if(lessonCatalogPromise)return lessonCatalogPromise;
+    lessonCatalogPromise=(async()=>{const r=await fetch(new URL('testuz-geo446-books.json',location.href));
+      if(!r.ok)throw Error('catalog');const books=await r.json();
+      return Object.entries(books).filter(([id,b])=>/^g(?:[5-9]|10)y?$/.test(id)&&Number.isInteger(b.grade)&&Array.isArray(b.parts)&&Array.isArray(b.topics)).map(([id,b])=>Object.assign({id},b));
+    })().catch(e=>{lessonCatalogPromise=null;throw e});
+    return lessonCatalogPromise;
+  }
+  function catalogRef(book,topic){
+    if(!book||!topic||!Number.isInteger(topic.page)||!localBooks||!Array.isArray(book.parts))return null;
+    let page=topic.page,file='';
+    for(const [path,n] of book.parts){
+      if(!Number.isInteger(n)||n<1||!localBooks.test(path))return null;
+      if(page<=n){file=path;break}page-=n;
+    }
+    if(!file)return null;
+    const ref=trusted({source:{verified:true,kind:'related',book:String(book.title),edition:book.grade+'-sinf, '+book.year+'-yil',page:topic.page,pdfPage:page,url:file+'#page='+page}});
+    if(!ref)return null;
+    ref.lessonStart=true;ref.topicTitle=clean(topic.title).slice(0,180);ref.summary=clean(topic.text).slice(0,1800);return ref;
+  }
+  function topicPick(x){
+    if(x.t==='p'||(x.fan&&x.fan!=='geo'))return null;
+    const more=el('details'),sum=el('summary','🔎 Geografiya darsliklaridan mavzu izlash'),body=el('div'),input=el('input'),grade=el('select'),out=el('div'),chosen=el('div');
+    more.className='tzxr-topic-find';input.type='search';input.placeholder='Masalan: suv, masshtab yoki azimut';input.setAttribute('aria-label','Darslik mavzusini izlash');grade.setAttribute('aria-label','Darslik sinfi yoki nashri');out.setAttribute('aria-live','polite');chosen.className='tzxr-manual-book';let initialized=false,books=[];
+    const opt=(val,label)=>Object.assign(el('option',label),{value:val});
+    grade.append(opt('','Barcha sinflar'));
+    const render=()=>{
+      const query=kNorm(input.value).split(' ').filter(t=>t.length>=2),chosenId=grade.value;
+      out.replaceChildren();
+      if(!query.length&&!chosenId){out.append(el('p','Mavzu nomini yozing yoki sinf va nashrni tanlang.'));return}
+      const hits=[];for(const book of books){if(chosenId&&book.id!==chosenId)continue;for(const topic of book.topics){const name=kNorm(topic.title);if(!query.every(q=>name.includes(q)))continue;
+        hits.push({book,topic,rank:(query.length&&name.includes(query.join(' '))?2:0)+(query.length&&name.startsWith(query[0])?1:0)});
+      }}
+      hits.sort((a,b)=>b.rank-a.rank||a.book.grade-b.book.grade||a.topic.page-b.topic.page);
+      if(!hits.length){out.append(el('p','Mos nom topilmadi. Qisqaroq so‘z bilan izlab ko‘ring.'));return}
+      if(hits.length>12)out.append(el('small','Birinchi 12 ta mavzu. Ro‘yxatni qisqartirish uchun yana bir so‘z yozing.'));
+      for(const {book,topic} of hits.slice(0,12)){
+        const btn=el('button',topic.title+' · '+book.grade+'-sinf, '+book.year+' · '+topic.page+'-bet');btn.type='button';btn.onclick=()=>{
+          const ref=catalogRef(book,topic);if(!ref)return;
+          closeReader();closeReader=()=>{};stop();chosen.replaceChildren(el('p','Siz tanlagan mavzu: '+ref.topicTitle),el('p',ref.book+' · '+ref.edition+' · '+ref.page+'-bet'));
+          const inline=inAppBook(ref,ref.summary);if(inline)chosen.append(inline);
+        };out.append(btn);
+      }
+    };
+    more.append(sum,body);body.append(input,grade,out,chosen);input.addEventListener('input',render);grade.onchange=render;
+    more.addEventListener('toggle',async()=>{if(!more.open||initialized)return;initialized=true;out.replaceChildren(el('p','Darslik mavzulari yuklanmoqda…'));try{
+      books=await lessonCatalog();if(!more.isConnected)return;books.forEach(b=>grade.append(opt(b.id,b.grade+'-sinf · '+b.year+'-yil')));render();
+    }catch(_){initialized=false;out.replaceChildren(el('p','Ro‘yxat yuklanmadi. Internetni tekshirib, bo‘limni qayta oching.'))}});
+    return more;
+  }
+  const lessonAnchors={g6:{t5:['litosfera'],t7:['gidrosfera'],t13:['okean suvining shorligi','okean suvi shorligi'],t25:['atlantika okeani','atlantika okeanini','atlantika okeaniga','atlantika okeanidan','atlantika okeanining','atlantika okeanida'],t26:['hind okeani','hind okeanini','hind okeaniga','hind okeanidan','hind okeanining','hind okeanida'],t31:['tinch okean','tinch okeani','tinch okeanini','tinch okeaniga','tinch okeanidan','tinch okeanining','tinch okeanida'],t46:['shimoliy muz okeani','shimoliy muz okeanini','shimoliy muz okeaniga','shimoliy muz okeanidan','shimoliy muz okeanining','shimoliy muz okeanida'],t49:['yevrosiyo iqlimi','yevrosiyoning iqlimi']},g7:{t16:['siklon','siklonlar','antisiklon','antisiklonlar','havo massalari'],t21:['orta osiyo daryolari'],t25:['orta osiyo tuproqlari'],t38:['ozbekiston iqlimi','ozbekistonning iqlimi'],t40:['ozbekiston daryolari','ozbekistonning ichki suvlari'],t46:['chirchiq ohangaron okrugi'],t48:['fargona okrugi'],t50:['mirzachol okrugi'],t52:['orta zarafshon okrugi'],t54:['qashqadaryo okrugi'],t56:['surxondaryo okrugi'],t58:['quyi zarafshon okrugi'],t60:['qizilqum okrugi'],t62:['quyi amudaryo okrugi'],t64:['ustyurt okrugi'],t66:['orol dengizi','orol dengizining','orol tabiiy geografik okrugi']}};
+  Object.assign(lessonAnchors,{"g8":{"t3":["ozbekistonning mamuriy hududiy tuzilishi"],"t39":["toshkent iqtisodiy rayonida","toshkent iqtisodiy rayonining"],"t42":["mirzachol iqtisodiy rayonida","mirzachol iqtisodiy rayonining"],"t45":["fargona iqtisodiy rayonida","fargona iqtisodiy rayonining"],"t49":["zarafshon iqtisodiy rayonida","zarafshon iqtisodiy rayonining"],"t53":["janubiy iqtisodiy rayonida","janubiy iqtisodiy rayonining"],"t56":["quyi amudaryo iqtisodiy rayonida","quyi amudaryo iqtisodiy rayonining"]},"g9":{"t3":["davlat boshqaruv shakli","davlat boshqaruvi shakli","boshqaruv shakliga kora"],"t13":["xalqaro mehnat taqsimoti","xalqaro geografik mehnat taqsimoti"],"t26":["germaniyaning federal yerlari","germaniya federativ respublikasining"],"t27":["birlashgan qirollik"],"t42":["xitoy xalq respublikasining"],"t45":["yaponiya orollari","yaponiyaning asosiy orollari"],"t46":["hindiston respublikasining"],"t54":["avstraliya ittifoqining"]},"g10":{"t7":["kenglik zonalligi"],"t8":["balandlik mintaqalanishi"],"t9":["geotizimlar"],"t11":["antropogen landshaftlari","antropogen landshaftlar"],"t14":["geografik baholash"],"t15":["geografik prognoz"],"t33":["ozbekistonning geoekologik muammolari"]}});
+  async function findGeoTopic(x){
+    if(x.t==='p'||(x.fan&&x.fan!=='geo'))return null;
+    const q=' '+kNorm(x.q)+' ';if(q.length<15)return null;
+    const hits=[],books=await lessonCatalog();
+    for(const book of books){
+      const aliases=lessonAnchors[book.id];if(!aliases)continue;
+      for(const topic of book.topics){
+        const names=aliases[topic.id]||[],title=kNorm(topic.title);
+        const exact=title.length>=14&&title.includes(' ')&&!/^(?:kirish|amaliy mashgulot|takrorlash|umumlashtiruvchi|ichki suvlari|iqlimi va|materik aholisi|geologik tuzilishi)/.test(title);
+        if([...names,...(exact?[title]:[])].some(k=>q.includes(' '+k+' ')))hits.push({book,topic});
+      }
+    }
+    if(hits.length!==1)return null;
+    const {book,topic}=hits[0];
+    if(book.id==='g7'&&topic.id==='t16'&&/\b(?:siklon|siklonlar|siklonning|antisiklon|antisiklonlar|antisiklonning)\b/.test(q)){
+      const weather=/ob havo|yogingarchilik|bulut/.test(q),page=weather?43:42;
+      const ref=catalogRef(book,Object.assign({},topic,{page,text:weather
+        ?'Siklon markazida havo yuqoriga ko‘tariladi. Sovigan havo namlikka to‘yinib, bulut va yog‘in paydo bo‘lishi mumkin. Antisiklon markazida havo pastga tushadi, ko‘pincha ochiq ob-havo kuzatiladi.'
+        :'Siklon markazida havo bosimi past, antisiklon markazida yuqori bo‘ladi. Chizmada Shimoliy yarimsharda havo siklonda markazga, antisiklonda markazdan chetga qarab aylanishini ko‘rasiz.'}));if(ref)ref.lessonStart=false;return ref;
+    }
+    return catalogRef(book,topic);
+  }
+
+  function boardDiagram(src){
+    let file='';try{file=new URL(src?.url).pathname.split('/').pop()}catch(_){}
+    const page=src?.page,type=file==='darslik-geo-7.pdf'?({19:'scale',26:'azimuth',27:'time',30:'zone'}[page]):file==='darslik-geo-6.pdf'&&page===24?'altitude':null;
+    const visual={
+      scale:['Masshtab','<path d="M53 56h214 M53 44v24m214-24v24 M53 114h214 M53 102v24m214-24v24"/><text x="160" y="38">Xaritada: 1 sm</text><text x="160" y="97">Joyda: N sm</text>'],
+      azimuth:['Azimut shimoldan soat mili bo‘ylab o‘lchanadi','<circle cx="160" cy="78" r="43"/><path d="M160 35v86m-43-43h86 M160 47a31 31 0 0 1 31 31m-6-8 6 8 6-8"/><text x="160" y="25">0° · Shimol</text><text x="245" y="84">90°</text><text x="160" y="144">180° · Janub</text><text x="75" y="84">270°</text>'],
+      time:['Mahalliy vaqt va geografik uzunlik','<circle cx="83" cy="76" r="41"/><path d="M83 49v27l19 12 M146 76h113m-12-8 12 8-12 8"/><text x="204" y="51">15° = 1 soat</text><text x="204" y="113">1° = 4 daqiqa</text>'],
+      zone:['Soat mintaqalari','<path d="M42 75h236 M53 67l-11 8 11 8 M267 67l11 8-11 8 M160 55v41"/><text x="78" y="47">G‘arb</text><text x="241" y="47">Sharq</text><text x="78" y="112">Ayiramiz</text><text x="241" y="112">Qo‘shamiz</text>'],
+      altitude:['Tog‘ etagi, qarorgoh va cho‘qqi','<path d="M28 126l46-28 34 9 59-64 88 83z M167 43h100m-148 52h148"/><text x="61" y="149">Etak</text><text x="244" y="88">Qarorgoh</text><text x="245" y="33">Cho‘qqi</text>']
+    }[type];
+    if(!visual)return null;
+    const fig=el('figure'),host=el('div'),caption=el('figcaption','Shartli chizma: '+visual[0]);
+    host.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" aria-hidden="true" focusable="false">'+visual[1]+'</svg>';
+    fig.append(host,caption);return fig;
+  }
+  function solutionBoard(steps,src,rule,ans){
+    const full=Array.isArray(steps)&&steps.length>0;if(!full&&!rule)return null;
+    const lines=full?steps:[rule],b=el('section'),title=el('h4','Elektron doska'),list=el('ol'),nav=el('div'),prev=el('button','‹ Oldingi'),next=el('button','Keyingi ›'),listen=el('button','🔊 Qadamni eshitish'),status=el('small'),count=el('small');
+    b.className='tzxr-board';b.setAttribute('aria-label','Elektron doska');list.setAttribute('aria-live','polite');status.setAttribute('role','status');nav.className='tzxr-board-nav';
+    b.append(title,el('p',full?'Shart yuqorida. Doskada yechimni qadam-baqadam ko‘ring.':'Darslikdagi qoida. Bu savolning to‘liq yechimi hali tekshirilmagan.'));const fig=boardDiagram(src);if(fig)b.append(fig);
+    b.append(count,list,nav,status);prev.type=next.type=listen.type='button';if(lines.length>1)nav.append(prev,next);nav.append(listen);
+    listen.dataset.listenLabel=listen.textContent;let cursor=0;
+    const update=()=>{stop();status.textContent='';listen.textContent=listen.dataset.listenLabel;prev.disabled=cursor===0;next.disabled=cursor===lines.length-1;count.textContent=full?'Qadam '+(cursor+1)+' / '+lines.length:'Qoida';list.replaceChildren(...lines.slice(0,cursor+1).map((line,j)=>{const li=el('li',line);if(j===cursor)li.setAttribute('aria-current','step');return li}));};
+    prev.onclick=()=>{if(cursor>0){cursor--;update()}};next.onclick=()=>{if(cursor<lines.length-1){cursor++;update()}};listen.onclick=()=>say(lines[cursor]+(full&&cursor===lines.length-1&&ans?'. Javob: '+ans:''),listen,status);update();return b;
+  }
+
+  function open(res,opener){
+    if(result!==res||!opener.isConnected||res.host.classList.contains('hid'))return;
+    close();w=el('dialog');w.className='tz-exam-review';w.setAttribute('aria-label','AL qiz tahlili');const root=w;
+    const head=el('header'), title=el('h2','AL qiz tahlili'), exit=el('button','✕');exit.type='button';exit.setAttribute('aria-label','Tahlilni yopish');const avatar=el('span');avatar.className='tzxr-teacher';avatar.setAttribute('aria-hidden','true');head.append(avatar,title,exit);exit.onclick=close;
+    const intro=el('p',(res.kind==='at'?'Attestatsiya':'Milliy sertifikat')+' · '+res.items.length+' ta savol');
+    const nav=el('select');nav.setAttribute('aria-label','Savolni tanlash');res.items.forEach((x,i)=>{const o=el('option',(i+1)+'-savol'+(x.ok?' · to‘g‘ri':' · ko‘rib chiqing'));o.value=String(i);nav.append(o)});
+    const controls=el('div'),pr=el('button','‹ Oldingi'),nx=el('button','Keyingi ›'),body=el('section');controls.className='tzxr-nav';pr.type=nx.type='button';controls.append(pr,nav,nx);let i=0;
+    const draw=()=>{closeReader();closeReader=()=>{};stop();body.replaceChildren();const x=res.items[i];nav.value=String(i);pr.disabled=i===0;nx.disabled=i===res.items.length-1;
+      body.append(el('h3',clean(x.q)));if(x.img){const pic=el('div');pic.innerHTML=thImg(x.img);body.append(pic)}
+      if(x.fzimg&&x.fan){const pic=el('div');body.append(pic);fzRasm(x.fan,x.fzimg).then(url=>{if(pic.isConnected){const im=el('img');im.alt='Savolga oid rasm';im.src=url;pic.append(im)}}).catch(()=>{if(pic.isConnected)pic.textContent='Savol rasmi yuklanmadi.'})}
+      if(x.o.length){const opts=el('details'),sum=el('summary',x.t==='w'?'Savol bandlari':'Javob variantlari'),ls=el('ul');x.o.forEach((v,k)=>ls.append(el('li',(x.t==='w'?String.fromCharCode(97+k):String.fromCharCode(65+k))+') '+clean(v))));opts.append(sum,ls);body.append(opts)}
+      const ans=x.t==='w'?plain(x.c)||'Javob kaliti kiritilmagan':option(x,x.c), own=x.t==='w'?(x.u||[]).filter(Boolean).join('; ')||'Javob berilmagan':option(x,x.u);
+      const steps=solve(x),src=trusted(x.ref)||related(x),rule=topicRule(src);const ex=el('div'), listen=el('button','🔊 Eshitish'), st=el('small');listen.type='button';st.setAttribute('role','status');ex.className='tzxr-box';
+      ex.append(el('p','Sizning javobingiz: '+own),el('p','To‘g‘ri javob: '+ans));
+      const board=solutionBoard(steps,related(x)||src,rule,ans);
+      if(board)ex.append(board);
+      else {ex.append(el('p','Bosqichma-bosqich yechim hali tekshirilmagan.'));const hint=typeof MZTIP!=='undefined'&&(!x.fan||x.fan==='geo'||x.t==='p')?MZTIP[mzAniq(x.q,x.o,x.t==='p')]:null;if(hint)ex.append(el('p','Mavzuni takrorlash uchun: '+hint));}
+      const bk=el('div');bk.className='tzxr-box';bk.append(el('h4','📚 Kitob va bet'));
+      if(!src||src.kind!=='original')bk.append(el('p','Savolning asl manbasi tasdiqlanmagan.'));
+      const slot=el('div');bk.append(slot);const displayBook=b=>{if(b.topicTitle)slot.append(el('p','Mavzu: '+b.topicTitle));slot.append(el('p',(b.lessonStart?'Mavzu boshlanadigan bet':b.label)+': '+b.book+' · '+b.edition+' · '+b.page+'-bet'));const reader=inAppBook(b,rule||b.summary||'');if(reader)slot.append(reader);else{const a=safeBook(b);if(a)slot.append(a)}};
+      const missing='Mazkur savolga mos darslik beti hali biriktirilmagan.';
+      if(src)displayBook(src);
+      else if(x.t!=='p'&&(!x.fan||x.fan==='geo')){slot.textContent='Darslik mavzusi tekshirilmoqda…';findGeoTopic(x).then(b=>{if(!slot.isConnected)return;slot.textContent='';if(b)displayBook(b);else slot.textContent=missing}).catch(()=>{if(slot.isConnected)slot.textContent=missing})}
+      else slot.textContent=missing;
+      const search=topicPick(x);if(search)bk.append(search);
+      listen.onclick=()=>say('To‘g‘ri javob. '+ans+'. '+(steps?.length?steps.join('. '):(rule||'Tasdiqlangan batafsil yechim hali qo‘shilmagan.'))+(src?' '+src.label+'. '+src.book+'. '+src.edition+'. '+src.page+' bet.':''),listen,st);
+      body.append(ex,bk);if(!board)body.append(listen,st);body.dataset.num=i+1;};
+    pr.onclick=()=>{if(i>0){i--;draw();root.scrollTop=0}};nx.onclick=()=>{if(i+1<res.items.length){i++;draw();root.scrollTop=0}};nav.onchange=()=>{i=Number(nav.value);draw();root.scrollTop=0};
+    root.addEventListener('close',()=>{if(w===root){closeReader();closeReader=()=>{};stop();w=null}root.remove();if(opener.isConnected)opener.focus()},{once:true});
+    root.append(head,intro,controls,body);document.body.append(root);root.showModal();draw();
+  }
+  const style=el('style');style.textContent='.tz-exam-review{color:#1c1732;background:#faf8ff;border:1px solid #c5b6ec;border-radius:18px;width:min(92vw,34rem);max-height:85dvh;padding:14px;overscroll-behavior:contain}.tz-exam-review::backdrop{background:#180a37a6}.tz-exam-review header,.tzxr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.tzxr-teacher{flex:none;width:44px;height:44px;border-radius:50%;background:#ddd0fa url(testuz-ustoz447.webp) 16% 10%/500% auto no-repeat}.tz-exam-review h2{flex:1;font-size:1.15rem;margin:0}.tz-exam-review h3,.tz-exam-review h4{color:#29155f;overflow-wrap:anywhere}.tz-exam-review button,.tz-exam-review select{font:inherit;border:1px solid #b5a4dc;background:#fff;color:#2f1566;padding:8px;border-radius:9px;min-height:44px;max-width:100%}.tzxr-nav select{min-width:0;flex:1}.tzxr-nav button{white-space:nowrap}.tz-exam-review button:disabled{opacity:.5}.tz-exam-review small{display:block;padding-top:7px}.tzxr-box{background:#f1ebff;border-radius:11px;padding:7px 10px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}.tzxr-box p,.tzxr-box h4{margin:7px 0}.tzxr-box a{display:inline-block;padding:6px 0;color:#312076}.tzxr-box ol{padding-left:22px}.tz-exam-review img,.tz-exam-review svg{max-width:100%}';style.textContent+='.tzxr-reader{margin:10px 0}.tzxr-reader-canvas{width:100%;overflow:auto;background:#ded8eb;padding:2px;border-radius:8px}.tzxr-reader-canvas canvas{display:block;max-width:none;margin:0;height:auto}.tzxr-reader-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.tzxr-reader-actions[hidden],.tzxr-reader-canvas[hidden]{display:none}.tzxr-reader p:empty{display:none}\n.tzxr-topic-find{margin-top:12px}.tzxr-topic-find summary{cursor:pointer;font-weight:700}.tzxr-topic-find input,.tzxr-topic-find select{display:block;width:100%;margin:7px 0;padding:9px;border-radius:8px;border:1px solid #b5a4dc;min-height:44px;font:inherit;background:white;color:#221639}.tzxr-topic-find button{width:100%;text-align:left;margin:4px 0;white-space:normal}.tzxr-manual-book:not(:empty){border-top:1px solid #c5b6ec;padding-top:9px;margin-top:10px}\n.tzxr-board{margin:10px 0 6px;padding:12px;border:3px solid #487771;border-radius:12px;background:#123633;color:#fff;line-height:1.5;overflow-wrap:anywhere}.tzxr-board h4{color:#fff}.tzxr-board ol{padding-left:23px;margin:10px 0 13px}.tzxr-board li[aria-current]{font-weight:700;color:#affbe7;animation:tzxrWrite .22s ease-out}.tzxr-board figure{margin:8px 0 12px;padding-bottom:7px;border-bottom:1px solid #4e817f}.tzxr-board figcaption{font-size:.84rem;color:#b7e3df}.tzxr-board svg{display:block;width:100%;max-height:160px}.tzxr-board svg path,.tzxr-board svg circle{stroke:#8cf5da;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tzxr-board svg text{font:15px system-ui;fill:#fff;text-anchor:middle}.tzxr-board-nav{display:flex;gap:5px;flex-wrap:wrap}@keyframes tzxrWrite{from{opacity:.2;transform:translateX(-5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tzxr-board li[aria-current]{animation:none}}\n';document.head.append(style);
+  function show(kind,items,host=null){
+    const h=host||document.getElementById('res');if(!h||!Array.isArray(items)||!items.length)return;
+    const payload={kind,items,host:h};result=payload;
+    requestAnimationFrame(()=>{if(result!==payload||!h.isConnected||h.classList.contains('hid'))return;h.querySelector('.tz-exam-review-entry')?.remove();const b=el('button','👩🏻‍🏫 AL qiz tahlili · '+items.length+' savol');b.type='button';b.className='th-resb tz-exam-review-entry';b.onclick=()=>open(payload,b);h.prepend(b);
+      const watch=new MutationObserver(()=>{if(result!==payload||!h.isConnected||h.classList.contains('hid')||!b.isConnected){watch.disconnect();if(result===payload){result=null;close();b.remove()}}});watch.observe(h,{attributes:true,attributeFilter:['class'],childList:true});if(h.parentNode)watch.observe(h.parentNode,{childList:true});const shell=host&&h.closest('#fzRun');if(shell?.parentNode)watch.observe(shell.parentNode,{childList:true});});
+  }
+  return {show};
+})();
+
 })();
