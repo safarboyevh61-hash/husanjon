@@ -759,10 +759,13 @@ function alertBox(m){try{if(typeof ask==='function'){ask(esc(m).replace(/\n/g,'<
 let PEND=null;
 
 /* ===== ishga tushirish ===== */
+window.__tz468Returning=()=>!!returningName457();
+window.__tz468Enter=()=>returningHome457();
 async function boot(){
-  // saqlangan ma'lumotlar maydonlarga qaytariladi (avval sahifa ochilganda bo'sh qolardi)
+  // Local identity opens locally; sync must not gate the home screen.
   if(paid()&&prof()&&!$('ln').value){try{loadProf()}catch(e){}}
-  if(await restore()){}
+  try{returningHome457()}catch(e){}
+  if(!prof()){try{await restore()}catch(e){}}
   returningHome457();
   welcome();
   if(paid()&&prof()&&LS.get('tz_regd')!==UID+'|'+fullName(prof()))regProfile();
@@ -770,7 +773,7 @@ async function boot(){
   const v=Q.get('view'),aud=Q.get('aud'),sert=Q.get('sert');
   if(v==='aud'||aud||v==='cab'){const go=()=>{if(v==='cab')openCab();else openAud(aud||null,aud?(sert?'res':'room'):undefined)};
     if(paid()&&prof()&&returningHome457(true)){go()}else if(v!=='cab'||prof())go();else PEND=go}}
-if(document.readyState==='complete')setTimeout(boot,200);else addEventListener('load',()=>setTimeout(boot,200));
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else setTimeout(boot,0);
 const TZLOGO=window.TZLOGO||'';
 /* ===================== 👤 PROFIL: seriya, XP, nishonlar, marralar, haftalik faollik ===================== */
 /* Ma'lumot: telefondagi faollik jurnali (test yakunlari, o'quv daqiqalari) + bot serveridagi natijalar (boshqa telefonda ishlaganlari ham) */
