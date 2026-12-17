@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=473><link rel="preload" as="script" href="tz-2.js?v=473" fetchpriority="high"><script id="tzEntryGuard458">
+<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=474><link rel="preload" as="script" href="tz-2.js?v=473" fetchpriority="high"><script id="tzEntryGuard458">
 (function(){
   // An old cached startup can still call #ok.click() before the rest of the
   // document is initialized. It must not open a modal or start phone checks
@@ -9362,5 +9362,19 @@ html body .wrap:has(>:is(#exam,#att,#res):not(.hid))>.brand{
 html:has(body .wrap>#tzCab:not(.hid)) body::before{display:none!important}
 html body .wrap:has(>#tzCab:not(.hid)){padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
 html body .wrap:has(>#tzCab:not(.hid))>.brand{margin-block-start:0!important;margin-block-end:12px!important}
+</style>
+
+<style id="tzHubEdge474">
+/* The exam hub scrolls; never let a long subject grid compress its header. */
+html body #tzHub.on.l9on{
+  padding-bottom:calc(max(86px,var(--tz-navh,0px)) + env(safe-area-inset-bottom,0px))!important;
+}
+html body #tzHub.on.l9on>.l9-hd{
+  flex:0 0 auto;
+  position:sticky;top:0;z-index:3;
+  padding-top:calc(14px + env(safe-area-inset-top,0px))!important;
+}
+html body #tzHub.on.l9on>.l9-bd{flex:0 0 auto}
+html:has(body #tzHub.on.l9on) body::before{display:none!important}
 </style>
 </body></html>
