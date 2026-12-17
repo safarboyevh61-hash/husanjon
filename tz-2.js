@@ -10190,12 +10190,21 @@ const TZExamReview=(()=>{
     'azimuth':[7,25,'Xaritadan azimutni aniqlash',['azimutlarnianiqlash','shimol']],
     'local-time':[7,27,'Uzunlik va mahalliy vaqt',['mahalliyvaqt','meridian']],
     'zone-time':[7,27,'Soat mintaqalari',['mintaqavaqti','24soatmintaqa']],
+    'coordinates':[5,39,'Xarita va globusda geografik koordinatalarni o‘qish',['geografikkengliklar','geografikuzunliklar','xaritalarningyuqori']],
+    'polar-circles':[5,20,'Tropiklar va qutbiy doiralar',['23,5','66,5','botmaydi']],
+    'earth-rotation':[5,19,'Yerning o‘z o‘qi atrofida aylanishi',['kunduzningalmashinib','sutka24']],
     'altitude':[6,24,'Balandlik va havo harorati',['harorat','100m','0,6']]
   };
   function geoTopic470(x){
     if(x.t==='p'||(x.fan&&x.fan!=='geo'))return null;
     if(writtenAltitude(x))return 'altitude';
-    const q=cmp(x.q);
+    const q=taskStem471(x.q);
+    // A motion angle mentioned as background does not make a visibility question an azimuth task.
+    if(/(?:qancha|necha) masofadan ko'rish|quyosh atrofida aylanishining geografik oqibatlari|vaqt o'lchovini aniqlashda quyosh vaqti/u.test(q))return 'ambiguous';
+    if(/(?:geografik|geografik bo'lmagan) koordinatasini aniqlang/u.test(q)&&!/(?:vaqt|masshtab|proyeksiya)/u.test(q))return 'coordinates';
+    if(/(?:samolyot|parvoz).*(?:mintaqa vaqti|soat mintaqa|mintaqasiga)|(?:mintaqa vaqti|soat mintaqa).*(?:samolyot|parvoz)/u.test(q))return 'zone-time';
+    if(/\bsana(?:ni|sini)?\b/u.test(q)&&/(?:mahalliy vaqt|soat mintaqa)/u.test(q))return 'ambiguous';
+    if(/azimutal proyeksiya/u.test(q)&&/mahalliy vaqt/u.test(q))return 'local-time';
     const scale=/\bmasshtab\w*/u.test(q),az=/\bazimut\w*/u.test(q),local=/mahalliy vaq|quyosh vaq/u.test(q),zone=/\b(?:soat|vaqt) mintaqa\w*|\bmintaqa vaqti/u.test(q);
     if(scale){
       if(/(?:andaza|proyeksiya|shartli belgi)\w*/u.test(q))return 'ambiguous';
@@ -10203,7 +10212,7 @@ const TZExamReview=(()=>{
       if((az||local||zone)&&!/masshtabi\s+(?:necha|qancha)|masshtabini\s+(?:top|aniql)|masshtab\s+turiga/u.test(q))return 'ambiguous';
       if(/(?:yirik|mayda|o'rta) masshtab|masshtabiga ko'ra.*tur|masshtab.{0,35}(?:eng|nisbatan) (?:yirik|mayda)/u.test(q))return 'scale-size';
       if(/(?:sonli|nomli|chiziqli) masshtab|qanday masshtab|turdagi masshtab|masshtab tur|masshtab deganda|masshtab (?:nima|deb nima)|nega.*masshtab/u.test(q))return 'scale-type';
-      if(/(?:xarita|globus|chizma|plan).{0,120}masofa|masofa.{0,130}(?:xarita|globus|chizma|plan)|\b(?:km|sm|cm|kilometr|santimetr)\b|masshtabini\s+(?:top|aniql)/u.test(q))return 'scale-distance';
+      if(/(?:xarita|globus|chizma|plan).{0,120}masofa|masofa.{0,130}(?:xarita|globus|chizma|plan)|\b(?:km|sm|cm|kilometr|santimetr)\w*|masshtabini\s+(?:top|aniql)/u.test(q))return 'scale-distance';
       return 'ambiguous';
     }
     if(az){
@@ -10232,6 +10241,7 @@ const TZExamReview=(()=>{
       'scale-size':'Masshtab maxraji kichikroq bo‘lsa, masshtab yirikroq bo‘ladi. Bir xil qog‘ozda yirik masshtabli xarita kichikroq hududni batafsil ko‘rsatadi.',
       'azimuth':'Azimut shimol yo‘nalishidan soat mili bo‘ylab gradusda o‘lchanadi. Sharq 90°, janub 180°, g‘arb 270°.',
       'local-time':'Yer 1 soatda 15° aylanadi. Demak, geografik uzunlikdagi 1° farq mahalliy vaqtda 4 daqiqa.',
+      'coordinates':'Avval parallelni topib, ekvatordan shimoliy yoki janubiy kenglikni o‘qing. Keyin meridianni topib, Bosh meridiandan sharqiy yoki g‘arbiy uzunlikni o‘qing. Sonlarni savoldagi chizmadan oling.',
       'zone-time':'Mintaqa vaqti shu mintaqaning o‘rta meridiani bo‘yicha olinadi. Har bir odatiy mintaqa 15° kenglikka ega. Mintaqalar bo‘yicha vaqt hisobini mahalliy Quyosh vaqti bilan aralashtirmang.'
     })[src?.topicKey]||'';
   }
@@ -10248,14 +10258,100 @@ const TZExamReview=(()=>{
     }
     return null;
   }
+  // Inspect task stems separately from statement lists joined to them in the bank.
+  function taskStem471(s){
+    return cmp(String(s??'').split(/<br\s*\/?\s*>\s*(?=(?:\d{1,2}|[IVX]{1,4}|[a-f])\s*[.)]|[✓✔])/i)[0]);
+  }
+  function scaleCalc471(x,topic){
+    if(x.t==='w'||!['scale-distance','scale-type'].includes(topic)||!Number.isInteger(x.c))return null;
+    const q=cmp(x.q),key=cmp(x.o?.[x.c]);
+    if(/tezlig|soat|azimut|necha marta|va (?:ushbu|ular|shu).{0,50}orasidagi|katak|ekvator|qatnov/u.test(q))return null;
+    const pairs=(re)=>[...q.matchAll(re)];
+    const num=s=>Number(s.replace(/\s/g,'').replace(',','.'));
+    const denOf=s=>Number(s.replace(/[ .]/g,''));
+    const dens=pairs(/\b1\s*:\s*(\d+(?:[ .]\d{3})*)\b/gu);
+    const charts=pairs(/\b(\d+(?:[.,]\d+)?)\s*(?:sm|cm)\b/gu);
+    const grounds=pairs(/\b(\d+(?:[.,]\d+)?)\s*km\b/gu);
+    const unitAnswer=key.match(/^([\d.,]+(?:\s\d{3})*)\s*(km|m|sm|cm)$/u);
+    const nomli=key.match(/^1\s*(?:sm|cm)\s*da\s*([\d.,]+(?:\s\d{3})*)\s*(km|m|sm|cm)$/u);
+    const mult={km:100000,m:100,sm:1,cm:1};
+    const almost=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>0&&b>0&&Math.abs(a-b)<1e-7*Math.max(1,a,b);
+    if(topic==='scale-type'&&dens.length===1&&!charts.length&&/nomli masshtabga aylantir/u.test(q)&&nomli){
+      const n=denOf(dens[0][1]),value=num(nomli[1]),unit=nomli[2];if(!almost(n,value*mult[unit]))return null;
+      return [['Sonli masshtab','1 : '+n+' degani: xaritadagi 1 sm joydagi '+n+' sm ga teng.'],['Birlikni almashtiramiz',n+' sm ÷ '+mult[unit]+' = '+fnum(value)+' '+unit+'.'],['Nomli masshtab','1 sm da '+fnum(value)+' '+unit+'.']];
+    }
+    if(topic!=='scale-distance')return null;
+    if(dens.length===0&&charts.length===1&&grounds.length===1&&/masshtab\w*ni\s*(?:top|aniq)/u.test(q)){
+      const got=key.match(/^1\s*:\s*(\d+(?:[ .]\d{3})*)$/u);if(!got)return null;
+      const km=num(grounds[0][1]),sm=num(charts[0][1]),n=km*100000/sm;if(!almost(n,denOf(got[1])))return null;
+      return [['Birliklarni tenglashtiramiz',fnum(km)+' km × 100 000 = '+fnum(km*100000)+' sm (joyda).'],['Maxrajni topamiz',fnum(km*100000)+' ÷ '+fnum(sm)+' = '+fnum(n)+'. Xaritaning 1 sm iga joyda shuncha santimetr to‘g‘ri keladi.'],['Javob','1 : '+fnum(n)+'.']];
+    }
+    if(dens.length!==1||!unitAnswer)return null;
+    const n=denOf(dens[0][1]),value=num(unitAnswer[1]),unit=unitAnswer[2];
+    if(charts.length===1&&grounds.length===0&&/joyda|haqi[qk]iy|necha kilometr|necha km/u.test(q)&&!['sm','cm'].includes(unit)){
+      const sm=num(charts[0][1]),ground=sm*n;if(!almost(ground,value*mult[unit]))return null;
+      return [['Masshtab','1 : '+n+' bo‘lsa, xaritadagi 1 sm joydagi '+n+' sm ga teng.'],['Haqiqiy masofa',fnum(sm)+' × '+n+' = '+fnum(ground)+' sm.'],['Javob',fnum(ground)+' ÷ '+mult[unit]+' = '+fnum(value)+' '+unit+'.']];
+    }
+    if(charts.length===0&&grounds.length===1&&/(?:xaritada|globusda).*(?:qancha|necha)|xaritadagi masofa/u.test(q)&&['sm','cm'].includes(unit)){
+      const km=num(grounds[0][1]),ground=km*100000;if(!almost(ground/n,value))return null;
+      return [['Haqiqiy masofa',fnum(km)+' km × 100 000 = '+fnum(ground)+' sm.'],['Xaritadagi masofa','Haqiqiy masofani masshtab maxrajiga bo‘lamiz: '+fnum(ground)+' ÷ '+n+' = '+fnum(value)+' sm.']];
+    }
+    return null;
+  }
+  function checkedFacts471(x){
+    const q=cmp(x.q),key=cmp(x.o?.[x.c]);
+    if(x.t==='w'||x.img||x.fzimg||!Number.isInteger(x.c))return null;
+    if(/^qutbiy doiralar qaysi geografik kengliklardan/u.test(q)&&/^66[.,]5°\s*shimoliy va janubiy kengliklar$/u.test(key))
+      return {topic:'polar-circles',steps:[['Kenglikni topamiz','Tropik 23,5° kenglikda. Qutbiy doira esa 90° − 23,5° = 66,5° kenglikda o‘tadi.'],['Ikki yarimshar','66,5° shimoliy kenglikda Shimoliy qutbiy doira, 66,5° janubiy kenglikda Janubiy qutbiy doira joylashgan.']]};
+    if(/^tropik chiziqlar qaysi geografik kengliklardan/u.test(q)&&/^23[.,]5°\s*shimoliy va janubiy kengliklar$/u.test(key))
+      return {topic:'polar-circles',steps:[['Parallel chiziqlar','Shimoliy tropik ekvatordan 23,5° shimolda, Janubiy tropik esa 23,5° janubda o‘tadi.'],['Nega bu joylar ajratiladi?','Shimoliy yarimsharning yozgi Quyosh turishida Quyosh shimoliy tropikda tik tepaga keladi. Janubiy yarimsharning yozgi Quyosh turishida bu hodisa janubiy tropikda kuzatiladi.']]};
+    if(/^22-iyun kuni qaysi geografik kenglikda bir sutka/u.test(q)&&/^66[.,]5°\s*shimoliy kenglikda$/u.test(key))
+      return {topic:'polar-circles',steps:[['Qaysi yarimshar?','Iyun oyidagi yozgi Quyosh turishida Shimoliy yarimshar Quyoshga ko‘proq og‘adi.'],['Qaysi kenglik?','Shimoliy qutbiy doirada, ya’ni 66,5° shimoliy kenglikda, darslik misolida Quyosh bir sutka davomida botmaydi.']]};
+    if(/^qaysi jarayon yerning o'z o'qi atrofida aylanishi (?:natijasida vujudga keladigan sutkalik ritmiklik bilan bog'liq|natijasida sodir bo'ladi)$/u.test(q)&&/^(?:tun va kunning almashinishi|geografik qobiqda sutkalik ritmiklik ro'y beradi)$/u.test(key))
+      return {topic:'earth-rotation',steps:[['Aylanish turi','Yerning Quyosh atrofidagi yillik harakati emas, o‘z o‘qi atrofidagi sutkalik aylanishi so‘ralgan.'],['Natija','Quyoshga qaragan tomon yorug‘, qarama-qarshi tomon qorong‘i. Yer aylanganda bir joy navbat bilan yorug‘ va qorong‘i tomonga o‘tadi. Kun va tunning shu almashinuvi sutkalik ritmga misol.']]};
+    return null;
+  }
+  // Question + answer + page evidence are reviewed together. Historic figures keep their edition label.
+  const reviewed471=[
+    [/^o'rta osiyoning shimoliy nuqtasi necha gradus kenglikda joylashgan$/, /^53[.,]8°$/,7,6,'O‘rta Osiyoning eng shimoliy nuqtasi',['engshimoliynuqta','53,8'],'Eng shimoliy nuqta Ayirtov yaqinida. Darslik uning kengligini 53,8° shimoliy kenglik deb beradi. Bu yerda geografik uzunlik emas, kenglik so‘ralgan.'],
+    [/^o'rta osiyoning sharqiy nuqtasi qaysi daryo vodiysiga to'g'ri keladi$/, /^qora irtish$/,7,7,'O‘rta Osiyoning eng sharqiy nuqtasi',['qorairtishdaryosivodiysida','85,6'],'Sharqiy chekka Savir tog‘lari etagida, Qora Irtish vodiysida joylashgan. Xaritada uni 85,6° sharqiy uzunlik atrofidan izlaymiz.'],
+    [/^o'rta osiyoning g'arb tomonida kaspiy dengizi qirg'oqlari chegara bo'ladi\. shimoli-g'arbiy chegara qaysi obyekt orqali o'tadi$/, /^emba daryosidan$/,7,7,'O‘rta Osiyoning shimoli-g‘arbiy chegarasi',['embadaryosiningquyarjoyidan','shimoligarbiychegara'],'Savol Kaspiy bo‘ylab g‘arbiy chegara haqida emas, undan shimoli-g‘arbga o‘tuvchi qism haqida. Darslikda bu chegara Emba daryosining quyar joyidan janubroqda boshlanadi.'],
+    [/^o'rta osiyoning sharqiy chegarasi bir qancha tog'lar va qaysi dovon orqali o'tadi$/, /^ad[ei]nkur$/,7,7,'O‘rta Osiyoning sharqiy chegarasi',['adenkurdovoni','sharqiychegara'],'Sharqiy chegara tizmalarning suvayirg‘ichlari va Adenkur dovoni orqali o‘tadi. Test kalitida bu nom «Adinkur», darslikda «Adenkur» deb yozilgan.'],
+    [/^o'rta osiyoning janubiy chegaralari qaysi tog' tizmalari suvayirg'ichi bo'ylab o'tadi$/, /^hindukush, safedko'h, nishopur$/,7,7,'O‘rta Osiyoning janubiy chegarasi',['janubiychegarahindukush','safedko','nishopur'],'Bu yerda uchta tizma birga to‘g‘ri kelishi kerak: Hindukush, Safedko‘h va Nishopur. Chegara ularning suvayirg‘ichlari bo‘ylab o‘tib, Kaspiy qirg‘og‘iga tutashadi.'],
+    [/^o'rta osiyoning eng past nuqtasini b[еe]lgilang$/, /^qoragiyo$/,7,8,'O‘rta Osiyoning eng past nuqtasi',['132mpast','qoragiyobotigi'],'Eng past nuqtani dengiz sathiga nisbatan solishtiramiz: Qoragiyo botig‘i dengiz sathidan 132 metr past. Shuning uchun javob Qoragiyo.'],
+    [/^o'rta osiyoning qaysi hududi, asosan subtropik iqlim mintaqasida joylashgan$/, /^turkman[-– ]xuroson tog'lari$/,7,69,'O‘rta Osiyodagi subtropik iqlim',['subtropikiqlimmintaqasi','xurosontoglari','atrekvodiysi'],'O‘rta Osiyoning janubidagi Turkman–Xuroson tog‘lari va Atrek vodiysi quruq subtropik iqlim mintaqasiga kiradi. Variantlarda shu hududga mos javob Turkman–Xuroson tog‘lari.'],
+    [/^zarafshon daryosining to'lin[- ]suv davri qaysi oylarga to'g'ri keladi$/, /^iyun\s*[-–—]\s*avgust$/,7,94,'Zarafshon daryosining to‘linsuv davri',['zarafshonmuzqorlarningerishidan','iyunavgustga'],'Zarafshon qor va muz erishidan to‘yinadi. Issiq mavsumda erish kuchayadi va suv ko‘payadi. To‘linsuv davri iyun–avgust oylariga to‘g‘ri keladi.'],
+    [/^chirchiq[-–]ohangaron tabiiy geografik okrugidagi tizmalarning eng baland cho'qqisi qaysi$/, /^beshtor\s*\(4299 m\)$/,7,111,'Chirchiq–Ohangaron okrugidagi cho‘qqilar',['beshtor4299','sayramchoqqisi4236'],'Balandliklarni solishtiramiz: Ugom tizmasidagi Sayram 4236 m, Piskom tizmasidagi Beshtor esa 4299 m. Berilgan variantlardan Beshtor mos.'],
+    [/^farg'ona okrugida vegetatsiya davri qancha kun davom etadi$/, /^230\s*[-–—]\s*240 kun$/,7,118,'Farg‘ona okrugi: vegetatsiya davri',['vegetatsiya','230240kundavom'],'Vegetatsiya davri o‘simliklar faol o‘sadigan vaqt. Farg‘ona okrugining yozi issiq va uzoq; darslik vegetatsiya davrini 230–240 kun deb ko‘rsatadi.'],
+    [/^farg'ona tabiiy geografik okrugining 500\s*[-–—]\s*800 metr balandliklarida qanday tuproqlar tarqalgan$/, /^oddiy bo'z(?: tuproq\w*)?$/,7,119,'Farg‘ona okrugi: bo‘z tuproqlar',['500800mbalandliklardaoddiyboz','8001400'],'Balandlik oralig‘i muhim: 300–500 m da och tusli bo‘z, 500–800 m da oddiy bo‘z, 800–1400 m da to‘q tusli bo‘z tuproq tarqalgan. Demak, 500–800 m uchun oddiy bo‘z tuproq mos.'],
+    [/^mirzacho'l okrugida joylashgan soylarni aniqlang$/, /^sayxonsoy, zominsuv$/,7,125,'Mirzacho‘l okrugi: soylar',['zominsuv','sayxonsoy','shimoliyyonbag'],'Mirzacho‘lning janubidagi Turkiston tizmasining shimoliy yonbag‘ridan bir qancha soylar boshlanadi. Darslik ro‘yxatida Zominsuv ham, Sayxonsoy ham bor, shuning uchun shu juftlikni tanlaymiz.'],
+    [/^mirzacho'l tabiiy geografik okrugiga tegishli bo'lgan ma'lumotlarni toping$/, /450 m mutlaq balandlikdan.*och bo'z va bo'z-o'tloq/u,7,125,'Mirzacho‘l okrugi: tuproqlar',['450mmutlaqbalandlikdan','mirzacholokrugining','ochboz'],'Darslikda och va tipik bo‘z tuproqlar orasidagi chegara taxminan 450 m ekani ko‘rsatilgan. Okrugning katta qismida sug‘oriladigan och bo‘z va bo‘z-o‘tloq tuproqlari bor. Shu ikkala belgi birga kelgan variant mos.'],
+    [/^toshkent shahrida qurilgan halqa yo'lining uzunligi qanchani tashkil etadi$/, /^64 km$/,8,92,'Toshkent: darslikdagi halqa yo‘li',['halqa','64km'],'Darslikdagi raqam shahar tashqarisida transport oqimini yo‘naltirish uchun qurilgan halqa yo‘liga tegishli: 64 km. Bu kitobdagi yo‘l bo‘lib, savol bugungi boshqa loyiha uzunligini so‘ramayapti.'],
+    [/^farg'ona viloyatiga oid ma'lumotlarni aniqlang$/, /neftni qayta ishlash.*1 ta sanoat rayoni va 2 ta sanoat tuguni/u,8,134,'Farg‘ona viloyati: sanoat',['margilonsanoatrayoni','quvasoysanoattugunlarida'],'Farg‘ona neftni qayta ishlash, kimyo va energetika tarmoqlari bilan ajralib turadi. Darslikda Farg‘ona–Marg‘ilon sanoat rayoni va ikkita sanoat tuguni — Qo‘qon va Quvasoy — ko‘rsatilgan.'],
+    [/^farg'ona viloyatidagi qaysi shahar qurilish materiallari ishlab chiqarish markazi hisoblanadi$/, /^quvasoy$/,8,135,'Farg‘ona viloyati: Quvasoy sanoati',['quvasoy1954','qurilishmateriallariishlabchiqaradigan'],'Quvasoy atrofida ohak, mergel, gips va gil mavjud. Shu xomashyo asosida qurilish materiallari sanoati rivojlangan; darslik sement, shifer, ohak va g‘isht ishlab chiqarilishini misol qiladi.']
+  ];
+  function regionalMaterial471(x){
+    if(x.t==='w'||x.t==='p'||(x.fan&&x.fan!=='geo')||x.fzimg||!Number.isInteger(x.c))return null;
+    const q=cmp(x.q),key=cmp(x.o?.[x.c]);
+    const m=reviewed471.find(([test,expected])=>test.test(q)&&expected.test(key));
+    if(!m)return null;
+    const [,,g,page,topicTitle,fingerprint,ex]=m,book=g===7?'O‘rta Osiyo va O‘zbekiston tabiiy geografiyasi':'O‘zbekiston iqtisodiy va ijtimoiy geografiyasi',edition=g===7?'7-sinf, 5-nashr, 2017':'8-sinf, 2019-yil';
+    const src=trusted({source:{verified:true,kind:'related',book,edition,page,url:'darslik-geo-'+g+'.pdf#page='+page}});
+    return src?{src:{...src,topicTitle,fingerprint},lesson:null,sample:null,steps:[['Savolni tahlil qilamiz',ex],['Javob',option(x,x.c)]],rule:''}:null;
+  }
+
   function examMaterial470(x){
+    const regional=regionalMaterial471(x);if(regional)return regional;
+    const known=(!x.fan||x.fan==='geo')&&x.t!=='p'?checkedFacts471(x):null;
+    if(known)return {lesson:null,sample:null,steps:known.steps,src:lessonPage470(known.topic),rule:''};
     const lesson=qizilLesson469(x),sample=reviewVideo(x),topic=geoTopic470(x);
     if(lesson){
       const src=qizilSource469(lesson.page);return {lesson,sample:null,steps:lesson.steps,src,rule:''};
     }
     const src=topic?lessonPage470(topic):sample?.ref||null;
     const item=topic?{...x,ref:null}:x;
-    return {lesson:null,sample:topic?null:sample,steps:scaleSolution470(item,topic)||solve(item),src,rule:topicRule(src)};
+    const steps=scaleCalc471(item,topic)||scaleSolution470(item,topic)||solve(item,topic);
+    return {lesson:null,sample:topic?null:sample,steps,src,rule:topicRule(src)};
   }
   // Match numeric local-solar-time differences, not civil time zones.
   function longitudeTime(x){
@@ -10335,8 +10431,8 @@ const TZExamReview=(()=>{
     ];
   }
 
-  function solve(x){
-    const localTime=longitudeTime(x);if(localTime)return localTime;
+  function solve(x,topic){
+    const localTime=topic==='local-time'?longitudeTime(x):null;if(localTime)return localTime;
     const ref=x.ref;
     if(ref?.solutionVerified===true&&Array.isArray(ref.steps)&&ref.steps.length&&ref.steps.length<=12&&ref.steps.every(s=>typeof s==='string'&&s.trim()&&s.length<=480))return ref.steps.map(s=>s.trim());
     const wr=(!x.fan||x.fan==='geo')&&writtenAltitude(x);if(wr)return wr;
@@ -10344,7 +10440,7 @@ const TZExamReview=(()=>{
       const curated=clean(x.c).split(/;\s*(?=[a-f]\))/i).filter(s=>s.includes('=')&&/\d\s*[×÷−+*\/]\s*\d/u.test(s));
       if(curated.length)return curated.map(s=>'Javob kalitidagi hisob: '+s.trim());
     }
-    const geo=!x.fan||x.fan==='geo'?geography(x):null;if(geo)return geo;
+    const geo=(!x.fan||x.fan==='geo')&&['scale-distance','scale-size','azimuth'].includes(topic)?geography(x):null;if(geo)return geo;
     const key=x.t==='w'?x.c:clean(x.o[x.c]);
     if(x.t==='w'&&x.o.length!==1)return null;
     const q=cmp(x.q);
@@ -10666,7 +10762,8 @@ const TZExamReview=(()=>{
     if(!m)return null;
     const [, ,g,year,page,book,ex,links]=m;
     const ref=trusted({source:{verified:true,kind:'related',book,edition:g+'-sinf, '+year+'-yil',page,url:'darslik-geo-'+g+'.pdf#page='+page}});
-    return {ref,ex,links};
+    const fingerprint=({ '8:126':['qoytoshda','sanoat'],'10:83':['harbiystrategikyondashuvtarafdorlari','makiavelli','mexen'],'6:100':['meksikakordilyerasiga'],'5:20':['engqisqa','enguzun']})[g+':'+page];
+    return {ref:ref&&fingerprint?{...ref,fingerprint}:null,ex,links};
   }
   function videoSourceLinks(links){
     const box=el('div');box.className='tzxr-box';box.append(el('h4','Tekshirilgan internet manbalari'));
