@@ -11,6 +11,36 @@
 <link rel="stylesheet" href="./testuz-dars451-gate.css">
 <link rel="stylesheet" href="./testuz-geo451-course.css">
 <link rel="stylesheet" href="./testuz-geo452-path.css">
+<style>
+[hidden]{display:none!important}
+#lesson-layout.desk-active{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);align-items:start;gap:12px}
+#lesson-layout.desk-active #monitor{min-width:0}
+#lesson-desk,#desk-board{border:1px solid #6cbfa975;border-radius:16px;color:#effffb;background:#0b2828}
+#lesson-desk{padding:10px;display:grid;gap:8px}
+#lesson-desk header,#lesson-desk .desk-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#lesson-desk header{font-size:.87rem;font-weight:800}
+#lesson-desk button,#lesson-desk a,#desk-close{font:inherit;font-size:.81rem;min-height:40px;color:#f3fffb;background:#164247;border:1px solid #72a99c;border-radius:9px;padding:6px 9px;text-decoration:none;display:inline-grid;place-items:center;cursor:pointer}
+#lesson-desk button:disabled{opacity:.4;cursor:default}
+#desk-page{display:block;width:100%;height:auto;max-height:435px;object-fit:contain;background:#fff;border-radius:8px}
+#desk-board{margin:8px 0;padding:10px;background-color:#0a2c29;background-image:linear-gradient(#b1ffe012 1px,transparent 1px),linear-gradient(90deg,#b1ffe012 1px,transparent 1px);background-size:21px 21px}
+#desk-board strong{font-size:.7rem;letter-spacing:.13em;color:#a9fadf}
+#desk-ink{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#desk-ink span{display:inline-flex;align-items:center;border:1px solid #8cdec299;border-radius:9px;padding:4px 7px;font-size:.81rem;background:#144136}
+#monitor[data-phase="playing"] #desk-ink[data-written="1"] span:nth-child(n+2),
+#monitor[data-phase="playing"] #desk-ink[data-written="2"] span:nth-child(n+3){visibility:hidden}
+#monitor[data-phase="playing"] #desk-ink span{animation:desk-write .38s ease both}
+@keyframes desk-write{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+#desk-dialog{width:min(94vw,830px);max-height:94dvh;padding:10px;color:#fff;background:#0b2828;border:1px solid #9ccee4;border-radius:12px}
+#desk-dialog::backdrop{background:#05091bcf}
+#desk-dialog header{position:sticky;top:0;background:#0b2828;text-align:right;padding:3px}
+#desk-big-page{display:block;width:100%;height:auto}
+@media(max-width:700px){#lesson-layout.desk-active{grid-template-columns:minmax(0,1fr)}
+#lesson-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#desk-page{grid-column:1;grid-row:1/3;max-height:210px}
+#lesson-desk header,#lesson-desk .desk-controls{grid-column:2;justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){#monitor[data-phase="playing"] #desk-ink span{animation:none}}
+</style>
 </head>
 <body>
 <main>
@@ -25,7 +55,7 @@
  <select id="mode" disabled><option value="full" selected>Batafsil dars</option><option value="book">Asl darslikni tinglash</option><option value="short">Qisqa sharh</option></select>
  <p id="mode-detail" hidden></p>
 </div>
-<section id="monitor" class="monitor" aria-label="AI ustoz dars ekrani">
+<div id="lesson-layout"><section id="monitor" class="monitor" aria-label="AI ustoz dars ekrani">
  <div class="studio">
   <div class="studio-brand" aria-hidden="true">Test<b>Uz</b><span>AI ustoz</span></div>
   <div id="teacher" class="teacher" aria-hidden="true"></div>
@@ -37,6 +67,7 @@
   <div class="cc-line" id="caption" hidden></div>
   <button type="button" class="bigplay" id="center" aria-label="Darsni boshlash"><span aria-hidden="true">▶︎</span></button>
  </div>
+ <div id="desk-board" hidden><strong>ELEKTRON DOSKA</strong><div id="desk-ink"></div></div>
  <div class="transport">
   <input id="timeline" type="range" min="1" max="1" value="1" aria-label="Dars qismi">
   <div class="bar">
@@ -48,6 +79,17 @@
   </div>
  </div>
 </section>
+<aside id="lesson-desk" aria-label="Asl darslik" hidden>
+ <header><span>📖 ASL DARSLIK</span><span id="desk-page-name" aria-live="polite"></span></header>
+ <img id="desk-page" width="720" height="1024" alt="">
+ <div class="desk-controls">
+  <button type="button" id="desk-prev" aria-label="Oldingi bet">‹</button>
+  <button type="button" id="desk-next" aria-label="Keyingi bet">›</button>
+  <button type="button" id="desk-zoom">Kattalashtirish</button>
+  <a id="desk-pdf" target="_blank" rel="noopener">Asl PDF ↗</a>
+ </div>
+</aside></div>
+<dialog id="desk-dialog" aria-label="Darslikning kattalashtirilgan beti"><header><button id="desk-close" type="button">Yopish ×</button></header><img id="desk-big-page" alt=""></dialog>
 <nav id="parts" class="geo449-parts" aria-label="Dars qismlari" hidden>
  <button id="prev-part" type="button">‹ Oldingi qism</button><span id="part-number"></span><button id="next-part" type="button">Keyingi qism ›</button>
 </nav>
@@ -77,6 +119,6 @@
 <section id="lesson-terms" class="geo448-panel" aria-label="Asosiy atamalar"></section>
 <footer>TestUz’ning sun’iy intellekt ustoz personaji. Qisqa sharh hamda 5-sinfdagi maxsus darslarning ayol ovozi oldindan tayyorlangan. Asl darslik matni brauzerda o‘qiladi; mikrofon ishlatilmaydi. <a href="https://huggingface.co/islomov/gapi-uz-gapiring-v2" target="_blank" rel="noopener">Ovoz: Gapiring</a> (<a href="https://gapi.uz" target="_blank" rel="noopener">Gapi</a>, <a href="https://huggingface.co/kyutai/pocket-tts" target="_blank" rel="noopener">Kyutai Pocket TTS</a> asosida) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
 </main>
-<script type="module" src="./testuz-ustoz452.mjs"></script>
+<script type="module" src="./testuz-ustoz475.mjs"></script>
 </body>
 </html>
