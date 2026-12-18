@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=474><link rel="preload" as="script" href="tz-2.js?v=473" fetchpriority="high"><script id="tzEntryGuard458">
+<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=476><link rel="preload" as="script" href="tz-2.js?v=473" fetchpriority="high"><script id="tzEntryGuard458">
 (function(){
   // An old cached startup can still call #ok.click() before the rest of the
   // document is initialized. It must not open a modal or start phone checks
@@ -9376,5 +9376,29 @@ html body #tzHub.on.l9on>.l9-hd{
 }
 html body #tzHub.on.l9on>.l9-bd{flex:0 0 auto}
 html:has(body #tzHub.on.l9on) body::before{display:none!important}
+</style>
+
+<style id="tzAppEdges476">
+/* Native status/navigation bars already have their own violet chrome. App art belongs behind content. */
+html:root:not(.lt) body::before{
+  z-index:-1!important;inset:0!important;height:auto!important;
+  background:var(--bnf,#2a0b6e)!important;
+}
+html:root:not(.lt) body::after{display:none!important}
+/* Keep every messenger screen header outside its scrolling/flexible body. */
+html body .tg-o.tz60>.tg-s>.tg-h{flex:0 0 auto}
+html body .tg-o.tz60>.tg-ls>.tg-mh{
+  box-sizing:border-box;height:auto!important;
+  padding-top:calc(9px + env(safe-area-inset-top,0px))!important;
+}
+html body .tg-o.tz60>.tg-ls>.tg-mh .tg-br{min-width:0}
+@media (max-width:360px){
+  html body .tg-o.tz60>.tg-ls>.tg-mh #tgTt::before,
+  html body .tg-o.tz60>.tg-ls>.tg-mh #tgTt::after{font-size:25px!important}
+}
+html body #tzMt.on.l9on>.l9-hd{
+  flex:0 0 auto;
+  padding-top:calc(14px + env(safe-area-inset-top,0px))!important;
+}
 </style>
 </body></html>
