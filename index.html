@@ -8040,6 +8040,13 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
       b.append(fallback,art);b.addEventListener('click',function(){location.assign('https://testuz-qorli-dovon.safarboyevh61.workers.dev/');});G.insertBefore(b,anchor);
       art.src='./testuz-race-banner-393.webp';
     }
+    /* BilimBellashuviEntry: existing Oktagon, games and billing are untouched. */
+    if(anchor&&!G.querySelector('#tzBilimBellashuvi')){
+      var bilim=document.createElement('a');bilim.id='tzBilimBellashuvi';bilim.href="https://testuz-bilim-bellashuvi.safarboyevh61.workers.dev/";
+      bilim.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 14px;margin:12px 0;border:1px solid #ae86ff;border-radius:22px;background:linear-gradient(145deg,#463387,#1a193e 65%);color:#fff;text-decoration:none;box-shadow:0 8px 20px #39216f55';
+      bilim.innerHTML='<span><small style="display:block;color:#d4adff;font:800 11px system-ui;letter-spacing:.12em">GEOGRAFIYA · JONLI 1 × 1</small><b style="display:block;color:#ffe490;font:900 20px system-ui;margin:4px 0">Bilim bellashuvi</b><small style="display:block;color:#f2e9ff;font:650 12px system-ui">Qiyin savollar · Oylik reyting</small></span><span aria-hidden="true" style="flex:none;font:900 23px system-ui;color:#ffe490">◆ ›</span>';
+      G.insertBefore(bilim,anchor);
+    }
     if(anchor&&!G.querySelector('#tzGamesDuel')){
       var duel=document.createElement('a');duel.id='tzGamesDuel';duel.href='./testuz-fan-duel.html?fan=geo&from=games';
       duel.setAttribute('aria-label','Fan dueli: ikki kishilik onlayn o‘yin');
