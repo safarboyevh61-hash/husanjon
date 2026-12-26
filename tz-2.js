@@ -2,6 +2,7 @@
 /* ===== TESTUZ PLATFORMA ===== */
 (function(){
 'use strict';
+const FREE_TEST_PERIOD=true; window.tzFreeTestPeriod=FREE_TEST_PERIOD;
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,7 +94,7 @@ function toFanlar(){goSec('fanlar');paintBar()}
 function regProfile(){const p=prof();if(!p||!API||isDev()||!paid())return;
   call('reg',{uid:UID,init:INIT||'',old:OLD,ln:p.ln,fn:p.fn,pt:p.pt||'',vl:p.vl||'',ds:p.ds||'',pay:paid()?'1':'0'}).then(r=>{if(r&&r.ok)LS.set('tz_regd',UID+'|'+fullName(p))})}
 $('ok').addEventListener('click',()=>{setTimeout(()=>{if(!$('intro').classList.contains('hid'))return;cur='fanlar';paintBar();regProfile();if(PEND){const v=PEND;PEND=null;v()}},30)});
-$('intro').insertAdjacentHTML('afterbegin','<button class="tzbtn p" id="tzIntroAud" style="margin:0 0 12px">🏛 AUDITORIYA — jonli Milliy sertifikat va Attestatsiya testlari<br><small style="font-weight:700">Har bir test uchun alohida to‘lov · oldindan ro‘yxatdan o‘tish</small></button>');
+$('intro').insertAdjacentHTML('afterbegin','<button class="tzbtn p" id="tzIntroAud" style="margin:0 0 12px">🏛 AUDITORIYA — jonli Milliy sertifikat va Attestatsiya testlari<br><small style="font-weight:700">Sinov davrida bepul · oldindan ro‘yxatdan o‘tish</small></button>');
 $('tzIntroAud').onclick=()=>openAud();
 $('cover').addEventListener('click',e=>{if(paid()||isDev()||AUD||AUDA||window.__atRnd)return;const b=e.target.closest&&e.target.closest('button,a');if(!b)return;
   e.stopPropagation();e.preventDefault();alertBox('Avval ro‘yxatdan o‘ting (bepul): ism-familiyangizni yozib «Davom etish»ni bosing. Keyin kerakli bo‘limni ochasiz.');goSec('intro')},true);
@@ -247,6 +248,7 @@ function regBtn(s){const o=!isDev()&&(LIST||[]).find(x=>x.men&&x.sid!==s.sid&&x.
   if(o)return `<div class="tzbox">🔒 Siz «${esc(o.nomi)}» testiga ro‘yxatdan o‘tgansiz.<br><small>Bir vaqtda faqat <b>bitta</b> Auditoriyada qatnashish mumkin: Milliy sertifikat <b>yoki</b> Attestatsiya.${o.narx?'':' Almashtirmoqchi bo‘lsangiz, avval o‘sha testda «Ro‘yxatdan chiqish»ni bosing.'}</small></div><button class="tzbtn" data-room="${o.sid}">🚪 «${esc(o.nomi.slice(0,40))}» ga o‘tish</button>`;
   if(isDev())return `<button class="tzbtn y" data-reg="${s.sid}">✍️ Ro‘yxatdan o‘tish (dasturchi)</button>`;
   if(s.tol==='kutilmoqda')return `<button class="tzbtn" disabled>⏳ To‘lov tekshirilmoqda…</button><div class="tzmuted">Chekingiz adminga yuborilgan. Tasdiqlangach avtomatik ro‘yxatga olinasiz va botga xabar keladi.</div>`;
+  if(FREE_TEST_PERIOD&&s.narx>0)return '<div class="tzmuted">Bu jonli test eski narx bilan yaratilgan. Sinov vaqtida to‘lov qabul qilinmaydi.</div>';
   if(s.narx>0)return (s.tol==='rad etildi'?'<div class="tzerr">❌ Oldingi chek tasdiqlanmadi — qayta yuboring.</div>':'')+`<button class="tzbtn y" data-pay="${s.sid}">💳 To‘lash va ro‘yxatdan o‘tish — ${som(s.narx)}</button>`;
   return `<button class="tzbtn y" data-reg="${s.sid}">✍️ Ro‘yxatdan o‘tish (bepul)</button>`}
 function bindAud(B){
@@ -289,7 +291,7 @@ async function postA(o){if(!API)return{ok:false,err:'noapi'};const body=JSON.str
   catch(e){try{await fetch(API,{method:'POST',mode:'no-cors',body:body})}catch(_){return{ok:false,err:'net'}}}
   for(let k=0;k<6;k++){await sleep(2500);await loadList();const t=ses(o.sid);if(t&&(t.tol==='kutilmoqda'||t.men))return{ok:true,men:t.men}}
   return{ok:false,err:'javob kelmadi'}}
-function renderPay(){const B=$('tzAudBody'),s=ses(VIEW.sid);
+function renderPay(){const B=$('tzAudBody'),s=ses(VIEW.sid);if(FREE_TEST_PERIOD){VIEW={sid:null,mode:'list',tab:0};return render()}
   if(!s){B.innerHTML='<div class="tzerr">Test topilmadi.</div><button class="tzbtn" data-list="1">⬅ Testlar ro‘yxati</button>';bindAud(B);return}
   if(s.men){VIEW={sid:s.sid,mode:'room',tab:-1};return render()}
   const k=KRT||{raqam:'',egasi:''},tgOk=/^tg\d+$/.test(UID)&&!!(INIT||SS),h=holat(s);
@@ -517,7 +519,7 @@ async function loadDev(flash){const B=$('tzDevBody'),key=LS.get('tz_key')||'';B.
      <label>Test nomi</label><input id="tzNm2" value="Geografiya — Milliy sertifikat sinov testi">
      <div class="two"><div><label>Sana</label><input id="tzDt" type="date" value="${dd}"></div><div><label>Soat</label><input id="tzTm" type="time" value="20:00"></div></div>
      <div class="two"><div><label>Davomiyligi (daqiqa)</label><input id="tzDur" type="number" value="150" min="10" max="300"></div><div><label>Xona hajmi (kishi)</label><input id="tzGs" type="number" value="25" min="2" max="500"></div></div>
-     <label>Qatnashish narxi (so‘m) — 0 bo‘lsa bepul</label><input id="tzNarx" type="number" value="10000" min="0" step="1000">
+     <label>Qatnashish narxi (so‘m) — 0 bo‘lsa bepul</label><input id="tzNarx" type="number" value="${FREE_TEST_PERIOD?0:10000}" min="0" step="1000" ${FREE_TEST_PERIOD?"disabled":""}>
      <label class="tzchk"><input type="checkbox" id="tzNot" checked> 📢 Bot orqali barcha foydalanuvchilarga xabar yuborish</label>
      <button class="tzbtn p" id="tzMk">➕ Testni e’lon qilish</button><div id="tzMkMsg" class="tzmuted"></div></div>
    <div class="tzcard tzform"><h3>📣 Kanal uchun reklama</h3><div class="tzmuted" style="text-align:left;padding:0">Matn yaqin Auditoriya testlari asosida tayyorlandi — xohlasangiz o‘zgartiring. «Kanalga yuborish» bosilsa, xabar <b>ro‘yxatdan o‘tish tugmalari</b> bilan kanalga chiqadi (bot kanalda admin bo‘lishi kerak).</div>
@@ -535,7 +537,7 @@ async function loadDev(flash){const B=$('tzDevBody'),key=LS.get('tz_key')||'';B.
   $('tzMk').onclick=async()=>{const b=$('tzMk'),m=$('tzMkMsg'),d=$('tzDt').value,t=$('tzTm').value;if(!d||!t){m.textContent='Sana va soatni tanlang.';return}
     const ms=new Date(d+'T'+t).getTime();if(!(ms>now())){m.textContent='Vaqt kelajakda bo‘lishi kerak.';return}
     b.disabled=true;m.textContent=$('tzNot').checked?'⏳ Yaratilmoqda va xabar yuborilmoqda (biroz vaqt oladi)…':'⏳ Yaratilmoqda…';
-    const x=await call('admaud',{key:LS.get('tz_key')||'',nomi:$('tzNm2').value,fan:$('tzFan').value,tur:$('tzTur').value,narx:$('tzNarx').value,start:ms,dur:$('tzDur').value,g:$('tzGs').value,notify:$('tzNot').checked?'1':'0'},300000);
+    const x=await call('admaud',{key:LS.get('tz_key')||'',nomi:$('tzNm2').value,fan:$('tzFan').value,tur:$('tzTur').value,narx:FREE_TEST_PERIOD?'0':$('tzNarx').value,start:ms,dur:$('tzDur').value,g:$('tzGs').value,notify:$('tzNot').checked?'1':'0'},300000);
     b.disabled=false;if(x.ok)loadDev('✅ Test e’lon qilindi'+(x.xabar?' · '+x.xabar+' kishiga xabar yuborildi':'')+'.');else m.textContent='❌ '+(x.err==='net'?'Serverga ulanib bo‘lmadi':x.err)};
   if(flash)$('tzMkMsg').textContent=flash;
   DEVS=r.sessiyalar||[];B.querySelectorAll('[data-dsav]').forEach(b=>b.onclick=()=>savView(b.dataset.dsav));
@@ -998,7 +1000,7 @@ function krQo(b,d){const j=KRJ();j[b]=Math.max(0,Math.floor(+j[b]||0)+d);LS.set(
 // eski tartib (bir marta to'lab bo'limni ochish) → har bir ochiq bo'lim uchun 1 ta test
 if(!LS.get('tz_kr_mig')){if(!LS.get('tz_bl_mig')&&ownr()){LS.set('tz_pay_ms',ownr());LS.set('tz_pay_at',ownr())}
   ['ms','at'].forEach(b=>{if((ownr()&&LS.get('tz_pay_'+b)===ownr())||LS.get('tz_pay_pend_'+b))krQo(b,1);LS.set('tz_pay_'+b,null);LS.set('tz_pay_pend_'+b,null)});LS.set('tz_bl_mig','1');LS.set('tz_kr_mig','1')}
-const blBepul=()=>isDev()||proOn();
+const blBepul=()=>FREE_TEST_PERIOD||isDev()||proOn();
 // The 14-day offer is a separate exam entry, never an entitlement or payment.
 const PROMO410_START=Date.parse('2026-12-10T16:56:00+05:00');
 const PROMO410_END=PROMO410_START+14*86400000;
@@ -1050,7 +1052,7 @@ if(LS.get('tz_dev')==='1'&&LS.get('tz_key'))setTimeout(async()=>{const r=await d
 const blOch=b=>blBepul()||krN(b)>0;
 let KRS={}; // bot: Telegram foydalanuvchisining hali ishlatilmagan to'lovlari {ms:n, at:n}
 const NARX0={ms:'10 000 so‘m',at:'10 000 so‘m',p1:'200 000 so‘m',p3:'500 000 so‘m',p12:'1 500 000 so‘m'};
-function narx(b){const d=NARX0[b]||'10 000 so‘m';try{const j=JSON.parse(LS.get('tz_narx')||'{}');return String(j[b]||d).replace(/'/g,'‘')}catch(e){return d}}
+function narx(b){if(FREE_TEST_PERIOD)return 'Bepul';const d=NARX0[b]||'10 000 so‘m';try{const j=JSON.parse(LS.get('tz_narx')||'{}');return String(j[b]||d).replace(/'/g,'‘')}catch(e){return d}}
 const blSig=(b,a)=>{let n=c53('TESTUZ|HS|2026|'+b+'|'+a,7),o='';for(let i=0;i<4;i++){o+=GABC[n%32];n=Math.floor(n/32)}return o};
 // kod ko'rinishi va imzosi (tez tekshiruv); haqiqiy tekshiruv — botda (kod 1 marta ishlaydi)
 function blKod(v){const c=String(v||'').trim().toUpperCase().replace(/\s+/g,'').replace(/[‐-―]/g,'-');
@@ -1063,15 +1065,15 @@ async function blQolla(v){const r=blKod(v);if(!r)return{err:'Kod MS-XXXX-XXXX, A
   if(!s||!s.ok)return{err:s&&s.err&&s.err!=='net'&&s.err!=='noapi'?s.err:'📡 Bot bilan aloqa bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.'};
   if(r.pro)proSet(r.pro);else r.b.forEach(b=>krQo(b,1));return{ok:true,b:r.b,pro:r.pro}}
 const blNom=bs=>bs.map(b=>BL[b].e+' '+BL[b].n).join(' va ');
-function blBot(b){const u='https://t.me/TestUz_Sertifikat_Bot?start=tolov_'+b;try{copyCard()}catch(e){}
+function blBot(b){if(FREE_TEST_PERIOD){alertBox('Sinov davrida to‘lov yo‘q.');return}const u='https://t.me/TestUz_Sertifikat_Bot?start=tolov_'+b;try{copyCard()}catch(e){}
   try{if(INIT&&window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){Telegram.WebApp.openTelegramLink(u);return}}catch(e){}
   let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)location.href=u}
 async function blSync(){if(!API)return;const r=await call('bolim',INIT?{init:INIT}:{},20000);if(!r||!r.ok)return null;
   if(r.narx)LS.set('tz_narx',JSON.stringify(r.narx));if(r.pro)proSet(+r.pro);try{proPaint()}catch(e){}KRS=r.kr||{};blPaint();return{r}}
 // Telegram orqali to'langan testni ishlatish (bot kodni «ishlatildi» deb belgilaydi) → shu qurilmada 1 ta test
-async function blTg(b){if(!(INIT||SS)||!API)return false;const r=await call('qatnash',{init:INIT,b,uid:UID},15000);if(r&&r.ok){KRS[b]=Math.max(0,+r.qoldi||0);krQo(b,1);return true}return false}
+async function blTg(b){if(FREE_TEST_PERIOD)return false;if(!(INIT||SS)||!API)return false;const r=await call('qatnash',{init:INIT,b,uid:UID},15000);if(r&&r.ok){KRS[b]=Math.max(0,+r.qoldi||0);krQo(b,1);return true}return false}
 // 💳 to'lov oynasi: har bir testda qatnashish — alohida to'lov
-function blOyna(b,davom,free){const B=BL[b],nx=narx(b),offer=!!free&&promo410Active(b);
+function blOyna(b,davom,free){if(FREE_TEST_PERIOD){if(typeof davom==='function')davom();return}const B=BL[b],nx=narx(b),offer=!!free&&promo410Active(b);
   const A3=window.TZ_BLART||{},a3=k=>A3[b+k]?`<img class="b3-a b3-${k}" alt="" src="${A3[b+k]}">`:'';
   const sh=pfSheet(`<div class="b3-top"><button type="button" class="b3-bk" data-x aria-label="Orqaga">←</button><i class="b3-lg"></i><b>Test<i>Uz</i></b><em>⋮</em></div><div class="b3-pan"><div class="bl-hd b3-h${b}" style="--a:${B.c[0]};--b:${B.c[1]}">${a3('l')||`<span>${B.e}</span>`}<div><small>💳 Testda qatnashish</small><b>${b==='ms'?'Milliy sertifikat':B.n} testi</b></div>${a3('r')}</div>${b==='at'&&A3.fan?`<img class="b3-fan" alt="" src="${A3.fan}">`:''}
    <ul class="bl-ich">${B.ich.map(x=>'<li>'+x+'</li>').join('')}</ul>
@@ -1110,7 +1112,7 @@ function blOyna(b,davom,free){const B=BL[b],nx=narx(b),offer=!!free&&promo410Act
     if(!offer&&(INIT||SS)&&(KRS[b]||0)>0){M('✅ To‘langan testingiz topildi…',true);if(await blTg(b))tayyor()}});
   return sh}
 // yangi test boshlanishidan oldin: 🎟 to'langan test bormi?
-function blTasdiq(b,n,fn){const B=BL[b];const sh=pfSheet(`<div class="bl-hd" style="--a:${B.c[0]};--b:${B.c[1]}"><span>${B.e}</span><div><small>🎟 To‘langan testlar: ${n} ta</small><b>${B.n} testi</b></div></div>
+function blTasdiq(b,n,fn){if(FREE_TEST_PERIOD){if(typeof fn==='function')fn();return}const B=BL[b];const sh=pfSheet(`<div class="bl-hd" style="--a:${B.c[0]};--b:${B.c[1]}"><span>${B.e}</span><div><small>🎟 To‘langan testlar: ${n} ta</small><b>${B.n} testi</b></div></div>
    <p class="pf-mut c">Test boshlanganda <b>1 ta test</b> hisobingizdan yechiladi. Har bir testda qatnashish — <b>${esc(narx(b))}</b>.</p>
    <button class="pf-pb in" id="blBs">▶ TESTNI BOSHLASH</button><button class="pf-lk" data-x>Keyinroq</button>`,'dark bl');
   sh.o.querySelector('#blBs').onclick=()=>{sh.close();setTimeout(fn,250)}}
@@ -1130,7 +1132,7 @@ Object.keys(GATE).forEach(id=>{const e=$(id);if(!e)return;e.addEventListener('cl
 function blPaint(){[['b1','ms'],['b2','at']].forEach(([id,b])=>{const e=$(id);if(!e)return;let t=$('blt_'+id);
   if(!t){t=document.createElement('div');t.id='blt_'+id;e.insertAdjacentElement('afterend',t);t.onclick=()=>{if(!blOch(b))blOyna(b,()=>blStart(b),()=>promo410Geo(b))}}
   const n=krN(b),bp=blBepul();t.className='bl-tag '+(bp||n?'on':'off');
-  t.innerHTML=bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`;
+  t.innerHTML=bp?(FREE_TEST_PERIOD?'🆓 Bepul · sinov davri':`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`):n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`;
   const idFree='promo410_'+id;let offer=$(idFree);
   if(promo410Active(b)&&!offer){t.insertAdjacentHTML('afterend',promo410Mark());offer=t.nextElementSibling;offer.id=idFree;
     offer.querySelector('button').onclick=()=>{if(!promo410Geo(b))promo410Prune()};}
@@ -1138,10 +1140,10 @@ function blPaint(){[['b1','ms'],['b2','at']].forEach(([id,b])=>{const e=$(id);if
 })}
 blPaint();
 // profil: testlarim
-window.tzBlHtml=()=>`<div class="pf-card a5 bl-pf"><div class="pf-h"><h3>Testlarim</h3></div>${['ms','at'].map(b=>{const n=krN(b),bp=blBepul();return `<button class="bl-row ${bp||n?'on':''}" data-bl="${b}"><span>${BL[b].e}</span><b>${BL[b].n}</b><em>${bp?'⭐ Bepul':n?'🎟 '+n+' ta test':'💳 '+esc(narx(b))}</em></button>`}).join('')}<small class="bl-pfn">Har bir testda qatnashish — ${esc(narx('ms'))} · ⭐ PRO bilan hammasi bepul</small></div>`;
+window.tzBlHtml=()=>`<div class="pf-card a5 bl-pf"><div class="pf-h"><h3>Testlarim</h3></div>${['ms','at'].map(b=>{const n=krN(b),bp=blBepul();return `<button class="bl-row ${bp||n?'on':''}" data-bl="${b}"><span>${BL[b].e}</span><b>${BL[b].n}</b><em>${bp?'⭐ Bepul':n?'🎟 '+n+' ta test':'💳 '+esc(narx(b))}</em></button>`}).join('')}<small class="bl-pfn">${FREE_TEST_PERIOD?'Sinov davrida barcha testlar bepul.':`Har bir testda qatnashish — ${esc(narx('ms'))} · ⭐ PRO bilan hammasi bepul`}</small></div>`;
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bl]');if(!t)return;const b=t.dataset.bl;if(blOch(b)){goSec('cover');return}blOyna(b,()=>{goSec('cover');setTimeout(()=>blStart(b),300)})});
 // ro'yxatdan o'tish bepul: kirish sahifasida to'lov qismi o'rniga izoh
-{const t=document.querySelector('#intro .card .ttl');if(t)t.insertAdjacentHTML('afterend',`<div class="bl-free"><b>🆓 Ro‘yxatdan o‘tish — bepul!</b><span>Ism-familiyangizni yozing va «Davom etish»ni bosing. Profil, fanlar va o‘yinlar uchun to‘lov shart emas.</span><span>💳 <b>Milliy sertifikat</b> va <b>Attestatsiya</b>: har bir testda qatnashish — <b>${esc(narx('ms'))}</b>.</span><span>⭐ <b>PRO</b> obuna bilan — hammasi bepul.</span></div>`)}
+{const t=document.querySelector('#intro .card .ttl');if(t)t.insertAdjacentHTML('afterend',`<div class="bl-free"><b>🆓 Ro‘yxatdan o‘tish — bepul!</b><span>Ism-familiyangizni yozing va «Davom etish»ni bosing. Profil, fanlar va o‘yinlar uchun to‘lov shart emas.</span><span>🆓 <b>Milliy sertifikat</b>, <b>Attestatsiya</b> va barcha o‘quv bo‘limlari sinov davrida bepul.</span></div>`)}
 // ro'yxatdan o'tgach: oldindan kiritilgan PRO kod shu foydalanuvchiga beriladi
 $('ok').addEventListener('click',()=>setTimeout(()=>{if(+LS.get('tz_pro_pend')&&ownr()){proSet(+LS.get('tz_pro_pend'));LS.set('tz_pro_pend',null)}blPaint();if(TG&&API)blSync()},80));
 // botdagi «🚀 Testni boshlash» tugmasi: ?kod=MS-… (bir nechta bo'lsa — vergul bilan)
@@ -1170,7 +1172,7 @@ const proSana=ms=>{const d=new Date(ms+5*3600e3);return f2(d.getUTCDate())+'.'+f
 const sonN=s=>+String(s||'').replace(/\D/g,'')||0;
 function lavr(flip){let l='';for(let i=0;i<7;i++){const t=.1+i*.13,x=22-20*Math.sin(t*2.2)+(1-t)*2,y=56-t*50,a=(flip?1:-1)*(30+i*6);l+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.6" ry="8" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
   return `<svg viewBox="0 0 30 62" class="pro-lv"${flip?' style="transform:scaleX(-1)"':''}><g fill="#3b3320">${l}</g></svg>`}
-function proPage(){const on=proOn();let sel='p3';
+function proPage(){if(FREE_TEST_PERIOD){alertBox('Sinov davrida barcha testlar va o‘yinlar bepul. Obuna yoki to‘lov talab qilinmaydi.');return}const on=proOn();let sel='p3';
   const o=document.createElement('div');o.className='pro-pg';document.body.appendChild(o);
   const draw=()=>{const p1=sonN(narx('p1'));
     o.innerHTML=`<button class="pro-x" aria-label="Yopish">✕</button><div class="pro-in">
@@ -1208,7 +1210,7 @@ function proTolov(k,pg,kodOnly){const pl=PLANS.find(x=>x[0]===k),nx=narx(k);
 window.tzPro=proPage;
 // asosiy sahifada PRO banneri
 document.querySelector('.tzmenu').insertAdjacentHTML('beforebegin','<button class="pro-ban" id="tzProBan"></button>');$('tzProBan').onclick=proPage;
-function proPaint(){const b=$('tzProBan');if(!b)return;const on=proOn();b.className='pro-ban'+(on?' on':'');
+function proPaint(){const b=$('tzProBan');if(!b)return;if(FREE_TEST_PERIOD){b.className='pro-ban on';b.innerHTML='<span>🆓</span><div><b>TestUz — sinov davrida bepul</b><small>Barcha testlar va o‘yinlardan foydalaning</small></div>';return}const on=proOn();b.className='pro-ban'+(on?' on':'');
   b.innerHTML=on?`<span>⭐</span><div><b>TESTUZ PRO faol</b><small>${proSana(proGet())} gacha · hammasi bepul</small></div><em>›</em>`
     :`<span>⭐</span><div><b>TESTUZ PRO — hammasi bepul</b><small>Barcha testlar va o‘yinlar cheksiz · <span style="white-space:nowrap">1 oy — ${esc(narx('p1'))}</span></small></div><em>›</em>`}
 proPaint();
@@ -1267,14 +1269,14 @@ const OYIN=[{id:'bayroq',e:'🏳️',n:'Bayroqlar',t:'Bayroqqa qarab davlatni to
 const LIMIT=3;
 const bugunA=()=>{const a=act(),k=kunK(Date.now());return{a,d:a.d[k]||(a.d[k]={m:0})}};
 const oyinSoni=id=>{const d=act().d[kunK(Date.now())];return d&&d.go&&d.go[id]||0};
-const oyinHaq=id=>proOn()||isDev()||oyinSoni(id)<LIMIT;
+const oyinHaq=id=>FREE_TEST_PERIOD||proOn()||isDev()||oyinSoni(id)<LIMIT;
 function oyinLog(id,xp){const {a,d}=bugunA();d.go=d.go||{};d.go[id]=(d.go[id]||0)+1;d.o=(d.o||0)+1;d.gx=(d.gx||0)+xp;actSet(a);setTimeout(()=>pfYangi(true),900)}
-const qoldi=id=>proOn()||isDev()?'♾ PRO':`🎮 ${Math.max(0,LIMIT-oyinSoni(id))}/${LIMIT} bugun`;
+const qoldi=id=>FREE_TEST_PERIOD?'♾ Bepul':proOn()||isDev()?'♾ PRO':`🎮 ${Math.max(0,LIMIT-oyinSoni(id))}/${LIMIT} bugun`;
 function openGames(){goSec('tzGames');const G=$('tzGames'),s=stat();
   G.innerHTML=`<div class="gm-top"><h2>O‘yinlar</h2><button class="gm-ch" id="gmFire">🔥 ${s.S.cur}</button><span class="gm-ch">⭐ ${sp3(s.xp)}</span></div>
    ${gmStat()}${mfBan()}${window.m2Ban?m2Ban():''}${window.igBan?igBan():''}${window.chBan?chBan():''}${okBan()}${bsBan()}${wwBan()}${eslBan()}${geoBan()}${aqBan()}<h3 class="gm-h">Kunning o‘yinlari</h3><small class="gm-s">Har kuni o‘ynang — seriyangiz uzayadi, XP to‘playsiz</small>
    <div class="gm-car">${kunlik().map(g=>`<div class="gm-cd" style="--a:${g.c[0]};--b:${g.c[1]}"><div class="gm-art">${g.art}</div><div class="gm-cb"><span class="gm-ic">${g.e}</span><div><b>${g.n}</b><small>${g.t}</small></div></div><div class="gm-cf"><button data-g="${g.id}">▶ O‘ynash</button><em>${qoldi(g.id)}</em></div></div>`).join('')}</div>
-   ${proOn()?'':`<button class="pro-ban" id="gmPro"><span>⭐</span><div><b>PRO bilan cheksiz o‘ynang</b><small>Bepul: har bir o‘yin kuniga ${LIMIT} marta</small></div><em>›</em></button>`}
+   ${FREE_TEST_PERIOD||proOn()?'':`<button class="pro-ban" id="gmPro"><span>⭐</span><div><b>PRO bilan cheksiz o‘ynang</b><small>Bepul: har bir o‘yin kuniga ${LIMIT} marta</small></div><em>›</em></button>`}
    <h3 class="gm-h">Yakka o‘yinlar</h3><small class="gm-s">O‘z tezligingizda mashq qiling</small>
    ${OYIN.filter(g=>!g.duet).map(g=>`<div class="gm-row"><span class="gm-ic big" style="--a:${g.c[0]};--b:${g.c[1]}">${g.e}</span><div><b>${g.n}${yulduz(g.id)}</b><small>${g.t}</small><div class="gm-rf"><button data-g="${g.id}">▶ O‘ynash</button><em>${qoldi(g.id)}</em></div></div></div>`).join('')}`;
   G.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>oyinBosh(b.dataset.g));const gp=$('gmPro');if(gp)gp.onclick=proPage;$('gmFire').onclick=()=>seriyaPage();$('aqBan').onclick=()=>oyinBosh('arqon');$('bsBan').onclick=()=>{sfxAC();bellashuv()};$('okBan').onclick=()=>{sfxAC();oktagon()};{const mb=$('mfBan');if(mb)mb.onclick=()=>{sfxAC();mafiya()}}{const m2b=$('m2Ban');if(m2b)m2b.onclick=()=>{sfxAC();mafiya2()}}G.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{sfxAC();wwBosh(b.dataset.w)});G.querySelectorAll('[data-geo]').forEach(b=>b.onclick=()=>{sfxAC();geoOyin(b.dataset.geo)})}
@@ -1365,7 +1367,7 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}try{const 
 
 // ---------- ❄ muzlatish: test ishlanmagan kunni avtomatik qoplaydi (bepul: oyiga 1 ta, ⭐ PRO: oyiga 3 ta) ----------
 function frzL(){try{const a=JSON.parse(LS.get('tz_frz')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function frzKvota(){return proOn()||isDev()?3:1}
+function frzKvota(){return FREE_TEST_PERIOD||proOn()||isDev()?3:1}
 function frzQol(){const m=kunK(Date.now()).slice(0,7);return Math.max(0,frzKvota()-frzL().filter(k=>k.slice(0,7)===m).length)}
 function muzTek(){try{const D=kunlar(),F=new Set(frzL()),bu=kunK(Date.now()),ok=k=>faol(D[k])||F.has(k);
   let k=kunP(bu);const gap=[];for(let i=0;i<40&&!ok(k);i++){gap.push(k);k=kunP(k)}
@@ -1489,7 +1491,7 @@ function seriyaPage(tab){const o=document.createElement('div');o.className='sp';
     :`<div class="sp-pn c"><b class="sp-t">Birga o‘rganish osonroq</b><p class="pf-mut c">Do‘stingizni taklif qiling va har kuni birga test ishlab, seriya yig‘ing.</p><button class="sp-inv" id="spInv">👥 Do‘stni taklif qilish</button></div>`}`;
    o.querySelector('.sp-x').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300);navPaint()};
    o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tb=b.dataset.t;draw()});
-   o.querySelector('#spFz').onclick=()=>{const q=frzQol(),sh=pfSheet(`<div class="sp-fzi">❄</div><h3 class="pf-sht">${q} ta muzlatish</h3><p class="pf-mut c">Test ishlanmagan kunda <b>❄ muzlatish</b> seriyangizni avtomatik saqlab qoladi.<br>Bepul: oyiga 1 ta · ⭐ PRO: oyiga 3 ta.</p>${proOn()?'':'<button class="pf-pb" id="fzPro">⭐ MUZLATISH OLISH</button>'}<button class="pf-lk" data-x>TUSHUNARLI</button>`,'dark');
+   o.querySelector('#spFz').onclick=()=>{const q=frzQol(),sh=pfSheet(`<div class="sp-fzi">❄</div><h3 class="pf-sht">${q} ta muzlatish</h3><p class="pf-mut c">Test ishlanmagan kunda <b>❄ muzlatish</b> seriyangizni avtomatik saqlab qoladi.<br>${FREE_TEST_PERIOD?'Sinov davrida oyiga 3 ta.':'Bepul: oyiga 1 ta · ⭐ PRO: oyiga 3 ta.'}</p>${FREE_TEST_PERIOD||proOn()?'':'<button class="pf-pb" id="fzPro">⭐ MUZLATISH OLISH</button>'}<button class="pf-lk" data-x>TUSHUNARLI</button>`,'dark');
      const b=sh.o.querySelector('#fzPro');if(b)b.onclick=()=>{sh.close();setTimeout(proPage,250)}};
    const q=id=>o.querySelector('#'+id);
    if(q('spPlay'))q('spPlay').onclick=()=>{o.remove();openGames()};
@@ -1752,7 +1754,7 @@ async function aiYukla(x,el,st){const A=aiArg(x),h=thHash(A.t+'|'+A.s+'|'+A.v+'|
   const zaxira=izoh=>{el.innerHTML=aiHtml(oddiyTahlil(x))+(izoh?`<div class="th-nt">${izoh}</div>`:'');st.textContent='qisqa tahlil'};
   if(C[h]){qoy(C[h]);return}
   if(!API){zaxira('');return}
-  if(!proOn()&&!isDev()&&aiSoni()>=AI_LIM){zaxira(`🤖 Bugungi bepul AI tahlillar tugadi (kuniga ${AI_LIM} ta). <button class="th-pro" id="thPro">⭐ PRO — cheksiz AI tahlil</button>`);
+  if(!proOn()&&!isDev()&&aiSoni()>=AI_LIM){zaxira(`🤖 Bugungi bepul AI tahlillar tugadi (kuniga ${AI_LIM} ta). ${FREE_TEST_PERIOD?'Ertaga yana urinib ko‘ring.':'<button class="th-pro" id="thPro">⭐ PRO — cheksiz AI tahlil</button>'}`);
     const b=el.querySelector('#thPro');if(b)b.onclick=()=>{document.querySelectorAll('.pf-sh').forEach(s=>s.remove());proPage()};return}
   st.textContent='yozilmoqda…';const r=await call('tahlil',Object.assign({uid:UID},A),60000);
   if(r&&r.ok&&r.t){const D=aicL();D[h]=r.t;const ks=Object.keys(D);if(ks.length>80)delete D[ks[0]];LS.set('tz_aic',JSON.stringify(D));
@@ -7124,7 +7126,7 @@ function playBer(sku){const b=Object.keys(PLAY_SKU).find(k=>PLAY_SKU[k]===sku);i
 // tugallanmay qolgan xaridlar (ilova yopilib qolgan bo'lsa) — keyingi ochilishda beriladi
 async function playTikla(){const s=await playSvc();if(!s||!s.listPurchases)return;try{const L=await s.listPurchases();
   for(const p of (L||[])){if(LS.get('tz_gp_'+p.purchaseToken.slice(-24)))continue;if(playBer(p.itemId)){LS.set('tz_gp_'+p.purchaseToken.slice(-24),'1');try{await s.consume(p.purchaseToken)}catch(_){}}}}catch(e){}}
-async function playSot(b){const sku=PLAY_SKU[b];const s=await playSvc();
+async function playSot(b){if(FREE_TEST_PERIOD)return{err:'Sinov davrida to‘lov o‘chirilgan.'};const sku=PLAY_SKU[b];const s=await playSvc();
   if(!s)return{err:'Google Play to‘lovi faqat Play Market’dan o‘rnatilgan ilovada ishlaydi.'};
   if(!window.PaymentRequest)return{err:'Bu telefonda Google Play to‘lovi qo‘llab-quvvatlanmaydi.'};
   let r;try{const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku}}],{total:{label:'TestUz',amount:{currency:'USD',value:'0'}}});r=await req.show()}
@@ -7134,7 +7136,7 @@ async function playSot(b){const sku=PLAY_SKU[b];const s=await playSvc();
   try{await s.consume(tok)}catch(_){}try{await r.complete('success')}catch(_){}
   try{if(API)call('gplay',{uid:UID,sku,tok:tok.slice(-40)},8000)}catch(_){}
   return{ok:!!ok,b:ok}}
-if(PLAY){
+if(PLAY&&!FREE_TEST_PERIOD){
   document.documentElement.classList.add('tz-play');
   setTimeout(()=>{playNarxlar();playTikla()},1500);
   document.head.insertAdjacentHTML('beforeend',`<style id="tzPlay">
@@ -7734,9 +7736,9 @@ function bilOkYutuq(R,jim){try{ // jim: seriyaning oraliq raundi — oyna chiqma
   if(jim){if(typeof kxToast==='function')kxToast('🖼 G‘alaba uchun yangi profil rasmi: '+st[1]);return t}
   bilOchil(t,'🥊 Oktagon g‘alabasi — yangi profil rasmi!',()=>{const b=document.querySelector('.gm.okt .okpr');if(b)b.outerHTML=bilOkBan()});return t}catch(e){return null}}
 // 💳 «pul to'lagan» foydalanuvchi: ⭐ PRO, dasturchi yoki kamida bitta pullik test (Milliy sertifikat / Attestatsiya) sotib olgan
-function pulTolagan(){try{if(isDev()||proOn())return true}catch(e){}try{if(krN('ms')>0||krN('at')>0)return true}catch(e){}
+function pulTolagan(){if(FREE_TEST_PERIOD)return true;try{if(isDev()||proOn())return true}catch(e){}try{if(krN('ms')>0||krN('at')>0)return true}catch(e){}
   try{if(typeof KRS==='object'&&KRS&&((+KRS.ms||0)+(+KRS.at||0))>0)return true}catch(e){}return LS.get('tz_pul')==='1'}
-function pulliOyna(nima){const sh=pfSheet(`<h3 class="pf-sht">🔒 ${esc(nima||'Geografiya — savollar bazasi')}</h3><p class="pf-mut c">Bu — pullik <b>Milliy sertifikat</b> testlarining savollar bazasi. U faqat to‘lov qilganlar uchun ochiladi: <b>⭐ PRO</b> yoki kamida bitta pullik test.<br><br>Bepul: <b>📚 Mavzu testlari</b> (5–10-sinf) bo‘yicha jang qilishingiz mumkin.</p><button class="pf-pb" id="puPro">⭐ PRO OLISH</button><button class="pf-pb in" id="puMs">💳 TESTGA TO‘LOV QILISH</button><button class="pf-lk" data-x>YOPISH</button>`,'dark okt-sh');
+function pulliOyna(nima){if(FREE_TEST_PERIOD){alertBox('Sinov davrida bu bo‘lim bepul.');return}const sh=pfSheet(`<h3 class="pf-sht">🔒 ${esc(nima||'Geografiya — savollar bazasi')}</h3><p class="pf-mut c">Bu — pullik <b>Milliy sertifikat</b> testlarining savollar bazasi. U faqat to‘lov qilganlar uchun ochiladi: <b>⭐ PRO</b> yoki kamida bitta pullik test.<br><br>Bepul: <b>📚 Mavzu testlari</b> (5–10-sinf) bo‘yicha jang qilishingiz mumkin.</p><button class="pf-pb" id="puPro">⭐ PRO OLISH</button><button class="pf-pb in" id="puMs">💳 TESTGA TO‘LOV QILISH</button><button class="pf-lk" data-x>YOPISH</button>`,'dark okt-sh');
   sh.o.querySelector('#puPro').onclick=()=>{sh.close();setTimeout(()=>{try{proPage()}catch(e){}},250)};
   sh.o.querySelector('#puMs').onclick=()=>{sh.close();document.querySelectorAll('.gm.okt,.gm.ww').forEach(x=>x.remove());try{navPaint()}catch(e){}setTimeout(()=>bilImtBosh('ms'),250)}}
 try{const k0=krQo;krQo=function(b,d){if(d>0)LS.set('tz_pul','1');return k0.apply(this,arguments)}}catch(e){}
@@ -8585,7 +8587,7 @@ function fzOch(f){FZF=f;FZK=null;goSec('tzFan');try{navPaint()}catch(e){}const B
     $('fzBk').onclick=fzChiq;$('fzQy').onclick=()=>fzOch(f)})}
 function fzChiq(){FZF=null;FZK=null;toFanlar()}
 function fzIkon(f){const c=document.querySelector(`#fanlar .fc[data-f="${f}"] .fi`);return c?c.innerHTML.replace(/id="(fz_\w+)"/g,'id="$1x"').replace(/url\(#(fz_\w+)\)/g,'url(#$1x)'):''}
-function fzTeg(b){const n=krN(b),bp=blBepul();return `<div class="bl-tag ${bp||n?'on':'off'}" data-blt="${b}">${bp?`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`:n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`}</div>${promo410Active(b)?promo410Mark('data-fz-promo410="'+b+'"'):''}`}
+function fzTeg(b){const n=krN(b),bp=blBepul();return `<div class="bl-tag ${bp||n?'on':'off'}" data-blt="${b}">${bp?(FREE_TEST_PERIOD?'🆓 Bepul · sinov davri':`⭐ ${proOn()?'PRO':'Dasturchi'}: bepul <s>${esc(narx(b))}</s>`):n?`🎟 To‘langan: ${n} ta test · har biri ${esc(narx(b))}`:`💳 Har bir testda qatnashish — ${esc(narx(b))}`}</div>${promo410Active(b)?promo410Mark('data-fz-promo410="'+b+'"'):''}`}
 function fzChiz(){const f=FZF,F=FZ[f],d=FZD[f],B=$('tzFan');if(!d)return;
   const nq=d.q.length,nw=d.w.length,kur=fzJ('tz_fz_cur',null),nat=fzJ('tz_fz_nat',[]).filter(x=>x.f===f).slice(-5).reverse();
   const kat=d.kat.map(k=>{const gs=d.g.map((g,i)=>[g,i]).filter(([g])=>g[1]===k[0]),n=gs.reduce((a,[g])=>a+g[3]+g[4],0);return n?`<button class="wv5 fz-kb" data-kat="${k[0]}"><b>${k[2]} ${esc(k[1])}</b><small>${gs.length} ta to‘plam · ${fzNum(n)} ta test</small></button>`:''}).join('');
