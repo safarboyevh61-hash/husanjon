@@ -65,7 +65,7 @@ header a{white-space:nowrap}
 #gateMeter i{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:#ffe284}
 .track.impact .lane-options{opacity:.75}
 </style>
-<body><main><header><a id="back" href="./?tzRaceReturn=1">‹ O‘yinlar</a><strong>Test<em>Uz</em> · Poyga</strong><button id="exit" hidden>Chiqish</button></header>
+<body><main><header><a id="back" data-tz-return href="./?tzback=game">‹ O‘yinlar</a><strong>Test<em>Uz</em> · Poyga</strong><button id="exit" hidden>Chiqish</button></header>
 <div id="score" hidden><div class="labels"><span class="mine" id="my">Siz</span><span id="clock">3:00</span><span class="their" id="other">Raqib</span></div><div class="bar"><span id="mine"></span><span id="theirs"></span></div></div>
 <div id="track" class="track idle"><canvas id="scene" aria-hidden="true"></canvas><div id="hero" class="cover"><div class="tag">1 × 1 &nbsp; · &nbsp; Bilim poygasi</div><h1>Raqibingizni mag‘lub eting</h1></div>
 <div id="count" class="cover-count" hidden></div><div id="lanes" class="lane-options" hidden aria-label="Javob yo‘llari"></div>
@@ -644,3 +644,5 @@ new ResizeObserver(()=>{const r=canvas.getBoundingClientRect();dpr=Math.min(1.55
 function draw(ts){requestAnimationFrame(draw);if(ts-prev<30||document.hidden)return;const dt=range((ts-prev)/1000,.017,.068);prev=ts;cx.setTransform(dpr,0,0,dpr,0,0);renderCity(ts,dt,cw,ch);mark();}
 requestAnimationFrame(draw);
 </script>
+
+<script defer src="./testuz-back-485.js"></script>

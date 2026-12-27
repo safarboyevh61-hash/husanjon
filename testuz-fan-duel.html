@@ -232,7 +232,7 @@ main[data-view="game"]{padding-bottom:clamp(20px,10vw,64px)}
 #voice-credit{display:block;margin:6px auto 0;font-size:.67rem;color:#adc1e5;line-height:1.3}#voice-credit a{color:inherit}
 </style></head>
 <body><main>
-<header><a id="duelBack" href="./?tzDuelReturn=1">‹ Fanlar</a><span class="lockup">Test<i>Uz</i> · FAN DUELI</span><button id="voice" aria-pressed="true">🔊 Ovoz</button></header>
+<header><a id="duelBack" data-tz-return href="./?tzback=fans">‹ Fanlar</a><span class="lockup">Test<i>Uz</i> · FAN DUELI</span><button id="voice" aria-pressed="true">🔊 Ovoz</button></header>
 <h1>JAVOB BERA OLASIZMI?</h1><p id="caption"></p><div id="arenaArt" aria-hidden="true"><span class="world">🌍</span><span class="compass">🧭</span></div>
 <section id="lobby" class="view lobby"><div class="duel-reference" aria-hidden="true"><img src="./testuz-fan-duel-art-401.webp" alt="" width="844" height="1863" decoding="async"></div><div class="showcase"><div id="heroIcon"></div><h2 id="fanName"></h2><p>Yakka mashq qiling yoki raqib bilan bellashing</p><div class="badges"><span>👥 2 o‘yinchi</span><span>📝 10 savol</span><span>⏱ Har biriga 10 soniya</span></div></div>
 <div class="modeActions"><button id="match" class="cta">⚡ Raqib topish</button><button id="solo" class="quiet">👤 Yakka o‘ynash</button></div><p id="status" role="status"></p><div id="fans" aria-label="Boshqa fanlar"></div><small id="voice-credit">Nutq: <a href="https://huggingface.co/islomov/gapi-uz-gapiring-v2" target="_blank" rel="noopener">Gapiring by Gapi</a>, Kyutai Pocket TTS moslamasi · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ovoz yozuvlari TestUz uchun tahrirlangan.</small></section>
@@ -303,7 +303,7 @@ const flagAssets=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5
 (() => {'use strict';
 const $=i=>document.getElementById(i), names={geo:['Geografiya','🌍'],bio:['Biologiya','🧬'],kim:['Kimyo','⚗️'],fiz:['Fizika','⚡'],mat:['Matematika','📐'],tar:['Tarix','🏛️'],ing:['Ingliz tili','🔤'],ona:['Ona tili','✍️'],adb:['Adabiyot','📚'],rus:['Rus tili','📘']};
 const query=new URLSearchParams(location.search),fromGames=query.get('from')==='games';
-if(fromGames){$('duelBack').href='./?tzRaceReturn=1';$('duelBack').textContent='‹ O‘yinlar'}
+if(fromGames){$('duelBack').href='./?tzback=game';$('duelBack').textContent='‹ O‘yinlar'}
 let sub=query.get('fan');if(!Object.hasOwn(names,sub))sub='geo';
 const [name,icon]=names[sub];
 $('caption').textContent=name+' · 1 × 1 onlayn';$('fanName').textContent=name;$('heroIcon').textContent=icon;
@@ -617,4 +617,4 @@ function drawSummary(rows){
 }
 show('lobby');requestAnimationFrame(render);
 })();
-</script></body></html>
+</script><script defer src="./testuz-back-485.js"></script></body></html>
