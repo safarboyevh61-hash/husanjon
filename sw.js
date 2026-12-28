@@ -1,12 +1,12 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 487;
+const RELEASE = 488;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
 const JS_FILES = ['savollar.js', 'config.js', 'tz-1.js', 'tz-2.js', 'testuz-entry-guides.js', 'tz-3.js', 'tz-4.js',
   'tz-d1.js', 'tz-d2.js', 'tz-d3.js', 'tz-d4.js', 'testuz-dars.js'];
 const ART = ["tz486-art-02168ee9c073e8d1.webp", "tz486-art-06aeeda99eae1b01.webp", "tz486-art-08177039069b7650.webp", "tz486-art-1224af7b5b9b1a81.jpg", "tz486-art-21c01ce8b5918d1b.webp", "tz486-art-2a1bc3cb89d9d54c.webp", "tz486-art-2cf4f57134bef9c3.webp", "tz486-art-2f7f1b08b644cec6.webp", "tz486-art-3addabb9e9db18db.webp", "tz486-art-3b5d69c246a36eff.webp", "tz486-art-3d1be3740caf252b.webp", "tz486-art-3ecb07e7b45a59a8.webp", "tz486-art-41475a8e93216151.webp", "tz486-art-453a9266be76ceae.webp", "tz486-art-4dbe6bddb5895340.webp", "tz486-art-568f56f23e0e581a.webp", "tz486-art-57e2a6aa2b9a740e.webp", "tz486-art-5a0b4894746e07b3.webp", "tz486-art-639956b22def17ef.webp", "tz486-art-64547333a78e48fc.webp", "tz486-art-651301ee1fbe86c8.webp", "tz486-art-722dd0a74ba31150.webp", "tz486-art-745f945ca2c5b4a5.webp", "tz486-art-7ad648382d5823ee.webp", "tz486-art-8000d437a41bb295.webp", "tz486-art-8d920ad722a088ca.webp", "tz486-art-97309c6f9390c5b4.webp", "tz486-art-9bef8767baa8a546.webp", "tz486-art-9ef2c41891278f73.webp", "tz486-art-a3ea594757273cca.webp", "tz486-art-b27e9a36c3ca6406.webp", "tz486-art-b40b14da2f283d94.webp", "tz486-art-b41e9456e1f92c36.webp", "tz486-art-b79eeba28ddc67a1.webp", "tz486-art-c43c19410bf4c0cb.webp", "tz486-art-cd2ba48e91fa4016.webp", "tz486-art-d6903b531c5a1173.webp", "tz486-art-d844ac85597568da.webp", "tz486-art-d8de7b815e86b98e.webp", "tz486-art-da8bc703140830b1.webp", "tz486-art-dcdcb945fc9666df.webp", "tz486-art-ddb85fe29f3e0926.webp", "tz486-art-ddfa7ff58efbe9c5.webp", "tz486-art-e16c26f76485c2d3.webp", "tz486-art-e34e7524f42d6d11.webp", "tz486-art-e4aa18d53c2f3703.webp", "tz486-art-e74196ad4d1fb968.webp", "tz486-art-fb4b04e5f37bfbef.webp"].map(n=>new URL(n,BASE).href);
-const CORE = [SHELL.href, new URL('testuz-back-485.js', BASE).href, new URL('testuz-launch-first-484.webp', BASE).href, new URL('testuz-launch-second-484.webp', BASE).href, ...['eslab-premium-408.css','eslab-brain-408.webp','eslab-horizon-408.webp'].map(path => new URL(path, BASE).href), new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-bilim-bellashuvi-banner-480.webp', BASE).href, new URL('testuz-poyga-muqova-460.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-1.js' ? 472 : ['tz-2.js','tz-4.js','tz-d1.js','tz-d2.js','tz-d3.js','tz-d4.js'].includes(name) ? 486 : name === 'testuz-dars.js' ? 463 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
+const CORE = [SHELL.href, new URL('testuz-back-485.js', BASE).href, new URL('testuz-launch-first-484.webp', BASE).href, new URL('testuz-launch-second-484.webp', BASE).href, ...['eslab-premium-408.css','eslab-brain-408.webp','eslab-horizon-408.webp'].map(path => new URL(path, BASE).href), new URL('testuz-pufakcha-banner-406.webp', BASE).href, new URL('testuz-direct-aurora-398.webp', BASE).href, new URL('testuz-fan-duel.html', BASE).href, new URL('testuz-fan-duel-art-401.webp', BASE).href, new URL('tz-duel-premium-405.svg', BASE).href, new URL('tz-duel-voice-407.mp3', BASE).href, new URL('testuz-race.html', BASE).href, new URL('testuz-race-banner-393.webp', BASE).href, new URL('testuz-bilim-bellashuvi-banner-480.webp', BASE).href, new URL('testuz-poyga-muqova-460.webp', BASE).href, new URL('testuz-salom-89.mp3', BASE).href, ...JS_FILES.map(name => new URL(name + '?v=' + (name === 'tz-1.js' ? 472 : name === 'tz-2.js' ? 487 : ['tz-4.js','tz-d1.js','tz-d2.js','tz-d3.js','tz-d4.js'].includes(name) ? 486 : name === 'testuz-dars.js' ? 463 : name === 'testuz-entry-guides.js' ? 377 : 375), BASE).href)];
 const isLocal = u => u.origin === BASE.origin && u.pathname.startsWith(BASE.pathname);
 const isRemovedRace = u => isLocal(u) && /^testuz-car-race(?:[.-]|$)/i.test(u.pathname.slice(BASE.pathname.length));
 const isShell = u => u.pathname === BASE.pathname || u.pathname === SHELL.pathname;
@@ -45,7 +45,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-485' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-485' && k !== 'testuz-build-487' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
     const current = await caches.open(CACHE);
     const entries = await current.keys();
     await Promise.all(entries.filter(r => isRemovedRace(new URL(r.url))).map(r => current.delete(r)));
@@ -109,8 +109,8 @@ self.addEventListener('fetch', e => {
         const res=await fetch(r,{cache:'no-cache'});
         if(cacheable(res))try{await c.put(SHELL.href,res.clone())}catch(_){}
         if(res.ok)return res;
-        return (await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}))||res;
-      }catch(err){const old=(await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}));if(old)return old;throw err}
+        return (await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}))||res;
+      }catch(err){const old=(await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}));if(old)return old;throw err}
     })());return;
   }
   const network = isFresh(u) ? fetch(r, {cache: 'no-store'}) : fetch(r);
@@ -125,7 +125,7 @@ self.addEventListener('fetch', e => {
     if (!key) return null;
     try {
       const c = await caches.open(CACHE);
-      const hit = await c.match(key)||await caches.match(key,{cacheName:'testuz-build-486'})||await caches.match(key,{cacheName:'testuz-build-485'});
+      const hit = await c.match(key)||await caches.match(key,{cacheName:'testuz-build-487'})||await caches.match(key,{cacheName:'testuz-build-486'})||await caches.match(key,{cacheName:'testuz-build-485'});
       // Offline downloads save these learning content files without a query
       // while the app opens them with ?v=. Never relax the JS release keys.
       if (!hit && /^\?v=\d+$/.test(u.search) &&
