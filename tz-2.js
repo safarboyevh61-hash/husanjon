@@ -8173,8 +8173,8 @@ const dmSvAv=s=>`<i class="ch-av tg-av${s?' s':''} tg-sva">${IC.bm}</i>`;
 // ---------- 🔔 o'qilmagan xabarlar soni (har 25 soniyada; bu ham «onlayn» holatini yangilaydi) ----------
 async function dmSon(){if(!API||!dmTg()||document.hidden)return;const r=await call('dm',chP({d:'n'}),12000);if(!r||!r.ok)return;
   const oldN=DMX.n;DMX.n=r.n||0;DMX.sr=r.sr||0;DMX.on=r.on||0;DMX.t=r.t||null;dmBadge();
-  if(DMX.n>oldN&&DMX.eski&&r.t&&r.t.un>0){const t=r.t,ochiq=DMX.X&&DMX.X.u===t.u&&DMX.st[DMX.st.length-1]==='ch';if(!dmJim()[t.u]&&!ochiq){dmSes('kel');if(dmSet().bil)dmBanner(t)}}
-  DMX.eski=1;if(DMX.o&&DMX.st[DMX.st.length-1]==='ls'&&DMX.pg==='ch'&&DMX.n!==oldN)dmLsOl();
+  if(DMX.n>oldN&&DMX.eski&&r.t&&r.t.un>0){const t=r.t,ochiq=DMX.X&&DMX.X.u===t.u&&DMX.st[DMX.st.length-1]==='ch';if(!dmJim()[t.u]&&!ochiq&&!dmDeletedPreview491(t.pv)){dmSes('kel');if(dmSet().bil)dmBanner(t)}}
+  DMX.eski=1;if(!DMX.odamT&&!DMX.odamReq&&!DMX.odamError)dmOdamOch(true);if(DMX.o&&DMX.st[DMX.st.length-1]==='ls'&&DMX.pg==='ch'&&DMX.n!==oldN)dmLsOl();
   try{const c=document.querySelector('#kxHome .ch-c');if(c)c.dataset.sig='';chKarta()}catch(e){}}
 function dmBadge(){document.querySelectorAll('.dm-bd').forEach(b=>{b.hidden=!DMX.n;b.textContent=DMX.n>99?'99+':DMX.n})}
 setInterval(dmSon,25000);setTimeout(dmSon,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(dmSon,800)});
@@ -8215,7 +8215,7 @@ function dmOyna(){if(DMX.o&&DMX.o.isConnected)return DMX.o;const o=document.crea
   o.querySelector('#tgQ').oninput=e=>{DMX.q=e.target.value.trim().toLowerCase();dmLsChiz()};o.querySelector('#tgOq').oninput=()=>dmOdamChiz();
   tzTgEv('web_app_setup_back_button',{is_visible:true});tzTgEv('web_app_set_header_color',{color:'#12095a'});
   clearInterval(DMX.ltm);DMX.ltm=setInterval(()=>{if(!DMX.o||document.hidden)return;const top=DMX.st[DMX.st.length-1];if(top==='ls'&&DMX.pg==='ch')dmLsOl();else if(top==='ls'&&DMX.pg==='ko'&&Date.now()-DMX.odamT>45000)dmOdamOch(1)},9000);
-  dmBnAv();dmMenOl();return o}
+  dmBnAv();dmOdamOch(true);dmMenOl();return o}
 function dmBoshMenyu(){const sh=dmSheet(dmMi('saq',IC.bm,'Saqlangan xabarlar')+dmMi('yangi',IC.qalam,'Yangi xabar')+dmMi('rasm',IC.kam,'Profil rasmini o‘zgartirish')+dmMi('mx',IC.qulf,'Maxfiylik va xavfsizlik')+dmMi('yop',IC.x,'Suhbatni yopish'));
   sh.o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sh.close();const a=b.dataset.a;if(a==='saq')dmOch('me','Saqlangan xabarlar','');else if(a==='yangi'){dmPg('ko');DMX.fab=1}else if(a==='rasm')tzRasmTanla();else if(a==='mx')dmSb('mx',1);else dmYop()})}
 function dmBnAv(){const e=DMX.o&&DMX.o.querySelector('#tgBnAv');if(e)e.innerHTML=dmMenAv('tg-bna')}
@@ -8239,23 +8239,44 @@ function dmYop(){const o=DMX.o;if(DMX.X){clearInterval(DMX.X.tm);dmRecTo();DMX.X
 function dmPg(p,jim){DMX.pg=p;DMX.fab=0;const o=DMX.o;if(!o)return;o.querySelectorAll('.tg-pg').forEach(x=>x.classList.toggle('on',x.dataset.p===p));o.querySelectorAll('.tg-bn [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   o.querySelector('#tgTt').textContent={ch:'TestUz',ko:'Kontaktlar',so:'Sozlamalar',pf:'Profil'}[p]||'TestUz';o.querySelector('.tg-mh').classList.toggle('br',p==='ch');
   o.querySelector('.tg-fab').hidden=p!=='ch';o.querySelector('.tg-mh [data-a="izl"]').hidden=!(p==='ch'||p==='ko');
-  if(p==='ch'){if(jim&&DMX.L)dmLsChiz();dmLsOl()}else if(p==='ko')dmOdamOch();else if(p==='so'){dmSozChiz();if(!jim)dmMenOl()}else{dmPfChiz();if(!jim)dmMenOl()}}
+  if(p==='ch'){if(DMX.L&&DMX.LOwner===String(UID||''))dmLsChiz();dmLsOl()}else if(p==='ko')dmOdamOch();else if(p==='so'){dmSozChiz();if(!jim)dmMenOl()}else{dmPfChiz();if(!jim)dmMenOl()}}
 // 📥 chatlar ro'yxati
 function dmRoyxat(){if(!dmTg()){dmTgYoq();return}dmOyna();dmEkr('ls');dmPg('ch')}
-async function dmLsOl(){if(!DMX.o)return;const r=await call('dm',chP({d:'ls'}),15000);if(!DMX.o)return;const el=DMX.o.querySelector('#tgCl');
+async function dmLsOl(){if(!DMX.o)return;const owner=String(UID||'');const r=await call('dm',chP({d:'ls'}),15000);if(!DMX.o||owner!==String(UID||''))return;const el=DMX.o.querySelector('#tgCl');
   if(!r||!r.ok){if(!DMX.L)el.innerHTML=`<div class="tg-bo">${esc(r&&r.err&&r.err!=='net'?r.err:'📡 Yuklanmadi — internetni tekshiring')}</div>`;return}
-  DMX.L=r.L||[];if(r.on)DMX.on=r.on;DMX.n=DMX.L.reduce((a,x)=>a+(x.bl||x.me||(DMX.och&&DMX.och[x.u])?0:Math.max(0,x.s-x.r)),0);dmBadge();dmLsChiz()}
-const dmPvH=p=>/^(🎤|😊|🗑|↪)/.test(p||'')?`<em class="tg-pvk">${esc(p)}</em>`:esc(p||'');
+  DMX.L=r.L||[];DMX.LOwner=owner;if(DMX.pg==='ko'&&!Array.isArray(DMX.odam))dmOdamChiz();if(r.on)DMX.on=r.on;DMX.n=DMX.L.reduce((a,x)=>a+(x.bl||x.me||(DMX.och&&DMX.och[x.u])?0:Math.max(0,x.s-x.r)),0);dmBadge();dmLsChiz()}
+// Deleted tombstones stay server-side for synchronization but are not rendered.
+const dmDeletedPreview491=p=>/^\s*🗑(?:️)?\s*xabar\s+o[‘’'ʻʼ`]?chirildi[.!]?\s*$/iu.test(String(p||''));
+const dmVisible491=(X,R=X.R)=>{const Y=(dmYash()[R?.k]||[]);return (X.old||[]).concat(R?.L||[]).filter(m=>!m.del&&!Y.includes(m.i))};
+const dmPreviewText491=m=>m.s?'😊 Smaylik':m.v?'🎤 Ovozli xabar':m.f?'↪ Uzatilgan xabar':String(m.t||'').slice(0,120);
+function dmRememberPreview491(X,R,visible){const m=visible[visible.length-1];DMX.preview491=DMX.preview491||new Map();
+  DMX.preview491.set(X.u,{owner:UID,s:R.s,k:R.k,pm:m?m.me:0,ts:m?m.ts:0,pv:m?dmPreviewText491(m):'',mid:m?m.i:0});
+}
+function dmListPreview491(x){const mem=DMX.preview491?.get(x.me?'me':x.u),hidden=dmYash()[x.k||mem?.k]||[],tomb=x.del||dmDeletedPreview491(x.pv)||hidden.includes(x.s);
+  if(!tomb)return x;
+  if(mem&&mem.owner===UID&&mem.s===x.s&&!hidden.includes(mem.mid))return {...x,pm:mem.pm,ts:mem.ts,pv:mem.pv,previewOlder491:true};
+  return {...x,pm:0,ts:0,pv:'',previewOlder491:true};
+}
+function dmHide491(X,ids){if(!X.R?.k)return;const Y=dmYash();Y[X.R.k]=[...new Set((Y[X.R.k]||[]).concat(ids))].slice(-500);LS.set('tz_dmyash',JSON.stringify(Y));}
+function dmBlocked491(X){return !!(!X.self&&X.R?.bl)}
+function dmSendError491(r){const s=String(r?.err||'');return /blok|block|xabar qabul qilmay/i.test(s)?'Xabar yuborilmadi':s&&s!=='net'?s:'Yuborilmadi — internetni tekshiring'}
+function dmBlockComposer491(X,R,o){const inb=o.querySelector('.tg-ch .tg-inb'),tx=o.querySelector('#tgTx'),sd=o.querySelector('#tgSd'),sm=o.querySelector('#tgSm');if(!inb)return;
+  let b=inb.querySelector('#tgUnb491');if(!b){b=document.createElement('button');b.id='tgUnb491';b.type='button';b.textContent='Blokdan chiqarish';b.onclick=()=>dmBlokQil(X.u,X.n,0);inb.append(b)}
+  const own=!X.self&&R.bl==='me';inb.classList.toggle('dm-own-block491',own);b.hidden=!own;if(tx)tx.disabled=own;if(sd)sd.disabled=own;
+  if(dmBlocked491(X)){if(X.rec)dmRecTugat(X,true);if(sm&&!sm.hidden){sm.hidden=true;dmEmIc()}if(X.ri||X.ed)dmJavob(X,0)}
+}
+
+const dmPvH=p=>dmDeletedPreview491(p)?'':/^(🎤|😊|🗑|↪)/.test(p||'')?`<em class="tg-pvk">${esc(p)}</em>`:esc(p||'');
 function dmLsChiz(){const o=DMX.o;if(!o||!DMX.L)return;const el=o.querySelector('#tgCl'),t=DMX.tab,J=dmJim();
   o.querySelectorAll('.tg-tb [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   const un=x=>x.bl||x.me?0:Math.max(0,x.s-x.r),so=x=>!x.me&&!x.ok&&x.ini==='ot'&&x.s>0;
   const na=o.querySelector('#tgNa'),ns=o.querySelector('#tgNs'),Ns=DMX.L.filter(so).length;na.textContent=DMX.n||'';na.hidden=!DMX.n;ns.textContent=Ns||'';ns.hidden=!Ns;
-  let L=DMX.L.filter(x=>!x.me&&!(DMX.och&&DMX.och[x.u])&&(t==='un'?un(x)>0:t==='so'?so(x):true));if(DMX.q)L=L.filter(x=>String(x.n).toLowerCase().includes(DMX.q));const sv0=DMX.L.find(x=>x.me);
+  let L=DMX.L.filter(x=>!x.me&&!(DMX.och&&DMX.och[x.u])&&(t==='un'?un(x)>0:t==='so'?so(x):true));if(DMX.q)L=L.filter(x=>String(x.n).toLowerCase().includes(DMX.q));const rawSv=DMX.L.find(x=>x.me),sv0=rawSv?dmListPreview491(rawSv):null;
   let h='';if(t==='all'&&(!DMX.q||'saqlangan xabarlar'.includes(DMX.q)))h+=`<button class="tg-it tg-svi" data-u="me" data-n="Saqlangan xabarlar" data-av=""><span class="tg-avw">${dmSvAv()}</span><span class="tg-im"><span class="tg-r1"><b>Saqlangan xabarlar</b><small>${sv0?dmVq(sv0.ts):''}</small></span><span class="tg-r2"><span>${sv0?dmPvH(sv0.pv):'Muhim xabarlarni shu yerga saqlang'}</span></span></span></button>`;
-  h+=L.map(x=>{const u=un(x),jm=J[x.u];return `<button class="tg-it${u?' un':''}${jm?' jm':''}" data-u="${esc(x.u)}" data-n="${esc(x.n)}" data-av="${esc(x.av||'')}">
+  h+=L.map(raw=>{const x=dmListPreview491(raw),u=un(raw),jm=J[x.u];return `<button class="tg-it${u?' un':''}${jm?' jm':''}" data-u="${esc(x.u)}" data-n="${esc(x.n)}" data-av="${esc(x.av||'')}">
       <span class="tg-avw">${chAvH(x.n,x.av,'tg-av')}${x.on===1?'<i class="tg-dot"></i>':''}</span>
-      <span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b>${jm?`<i class="tg-jmi">${IC.ovsz}</i>`:''}<small>${x.pm&&!x.bl?`<em class="tg-tk${x.ro>=x.s?' rd':''}">${x.ro>=x.s?'✓✓':'✓'}</em>`:''}${dmVq(x.ts)}</small></span>
-      <span class="tg-r2"><span>${so(x)?'<em class="tg-so">🆕 So‘rov · </em>':''}${x.bl?'🚫 ':''}${x.pm?'<em class="tg-siz">Siz: </em>':''}${dmPvH(x.pv)}</span>${u?`<u>${u>99?'99+':u}</u>`:''}</span></span></button>`}).join('');
+      <span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b>${jm?`<i class="tg-jmi">${IC.ovsz}</i>`:''}<small>${x.pm&&!x.bl&&!x.previewOlder491?`<em class="tg-tk${x.ro>=x.s?' rd':''}">${x.ro>=x.s?'✓✓':'✓'}</em>`:''}${dmVq(x.ts)}</small></span>
+      <span class="tg-r2"><span>${so(x)?'<em class="tg-so">🆕 So‘rov · </em>':''}${x.pm&&x.pv?'<em class="tg-siz">Siz: </em>':''}${dmPvH(x.pv)}</span>${u?`<u>${u>99?'99+':u}</u>`:''}</span></span></button>`}).join('');
   if(!L.length)h+=`<div class="tg-bo">${t==='un'?'✅ O‘qilmagan xabar yo‘q':t==='so'?'Yangi so‘rovlar yo‘q':DMX.q?'Hech narsa topilmadi':'💬 Hali suhbat yo‘q.<br>Kontaktlardan birortasini tanlab yozing!<br><button class="tg-bb" data-a="yangi">✏️ Yangi xabar yozish</button>'}</div>`;
   el.innerHTML=h;el.querySelectorAll('.tg-it').forEach(b=>{b.onclick=()=>{if(b._lp){b._lp=0;return}dmOch(b.dataset.u,b.dataset.n,b.dataset.av)};dmUzun(b,()=>dmLsMenyu(b.dataset.u,b.dataset.n,b.dataset.av))})}
 function dmLsMenyu(u,n,av){const me=u==='me',jm=!!dmJim()[u],x=(DMX.L||[]).find(z=>z.u===u)||{},bl=x.bl==='me';
@@ -8264,14 +8285,45 @@ function dmLsMenyu(u,n,av){const me=u==='me',jm=!!dmJim()[u],x=(DMX.L||[]).find(
     else if(a==='blok'){if(bl)dmBlokQil(u,n,0);else dmDlg('Foydalanuvchini bloklash',`Haqiqatan ham <b>${esc(n)}</b>ni bloklamoqchimisiz?`,()=>dmBlokQil(u,n,1),'Bloklash',1)}
     else if(a==='del')dmChatOchir(u,n,av)})}
 // 👥 kontaktlar: hamma TestUz foydalanuvchilari
-async function dmOdamOch(fon){if(!DMX.o)return;if(DMX.pg!=='ko'&&!fon){dmPg('ko');return}const el=DMX.o.querySelector('#tgOl');
-  if(!DMX.odam||Date.now()-DMX.odamT>45000){if(!DMX.odam)el.innerHTML='<div class="tg-bo">⏳ Yuklanmoqda…</div>';const r=await call('dm',chP({d:'odam'}),20000);if(!DMX.o)return;
-    if(r&&r.ok){DMX.odam=r.L||[];DMX.odamT=Date.now();DMX.odamD=null;if(!DMX.odam.length){try{const h=await call('bilim',{d:'hamma',uid:UID,sah:0,q:''},20000);DMX.odamD={j:h&&h.ok?h.jami:'?',bv:r.bv||'?',api:String(API).slice(-14)}}catch(_){}if(!DMX.o)return}}else if(!DMX.odam){el.innerHTML=`<div class="tg-bo">${esc(r&&r.err&&r.err!=='net'?r.err:'📡 Yuklanmadi')}</div>`;return}}
-  dmOdamChiz()}
-function dmOdamChiz(){const o=DMX.o;if(!o||!DMX.odam)return;const q=o.querySelector('#tgOq').value.trim().toLowerCase(),el=o.querySelector('#tgOl');
-  const L=DMX.odam.filter(x=>!q||String(x.n).toLowerCase().includes(q)).slice(0,300),n1=DMX.odam.filter(x=>x.on===1).length;
-  el.innerHTML=`<p class="tg-sec">👥 TestUz foydalanuvchilari&nbsp; • &nbsp;${DMX.odam.length} kishi${n1?`<b> · ${n1} onlayn</b>`:''}</p>`+(L.length?L.map(x=>`<button class="tg-it" data-u="${esc(x.p)}" data-n="${esc(x.n)}" data-av="${esc(x.a||'')}"><span class="tg-avw" data-pr>${chAvH(x.n,x.a,'tg-av')}${x.on===1?'<i class="tg-dot"></i>':''}</span><span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b></span><span class="tg-r2"><span>${dmHolMatn(x.on,x.ls)}</span></span></span></button>`).join(''):(!q&&DMX.odamD?`<div class="tg-bo">⚠️ Bot kontaktlar ro‘yxatini bo‘sh qaytardi.<br>Botda ro‘yxatdan o‘tganlar: <b>${esc(String(DMX.odamD.j))}</b> kishi<br><small>Bot versiyasi: ${esc(String(DMX.odamD.bv))} · manzil: …${esc(DMX.odamD.api)}</small></div>`:'<div class="tg-bo">Hech kim topilmadi</div>'));
-  el.querySelectorAll('.tg-it').forEach(b=>{b.onclick=e=>{if(b._lp){b._lp=0;return}if(e.target.closest('[data-pr]')){dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av);return}dmOch(b.dataset.u,b.dataset.n,b.dataset.av)};dmUzun(b,()=>dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av))})}
+// Contact directory cache: only names and identifiers already returned for this account.
+const dmContactValid491=p=>/^(tg\d{3,15}|p[0-9a-f]{14})$/.test(String(p||''));
+const dmContactKey491=o=>'tz_dm_contacts491_'+o;
+function dmContactClean491(L,cached=false){const seen=new Set();return (Array.isArray(L)?L:[]).filter(x=>x&&dmContactValid491(x.p)&&String(x.n||'').trim()&&!seen.has(x.p)&&seen.add(x.p)).map(x=>({p:String(x.p),n:String(x.n).trim().slice(0,180),a:cached?'':String(x.a||''),on:cached?0:x.on,ls:cached?0:x.ls}))}
+function dmContactInit491(){const o=String(UID||'');if(DMX.odamOwner===o)return;
+  DMX.odamOwner=o;DMX.odam=null;DMX.odamT=0;DMX.odamCached=false;DMX.odamError=false;DMX.odamReq=null;
+  try{const c=JSON.parse(LS.get(dmContactKey491(o))||'null');if(c&&c.owner===o&&Date.now()-c.t<12*3600e3&&Array.isArray(c.L)){DMX.odam=dmContactClean491(c.L,true);DMX.odamCached=true}}catch(_){}
+}
+function dmContactRows491(){if(Array.isArray(DMX.odam))return DMX.odam;
+  return dmContactClean491((DMX.LOwner===String(UID||'')?(DMX.L||[]):[]).filter(x=>!x.me).map(x=>({p:x.u,n:x.n})),true)}
+async function dmOdamOch(fon){
+  if(!API||!dmTg())return;if(DMX.o&&DMX.pg!=='ko'&&!fon){dmPg('ko');return}
+  dmContactInit491();if(DMX.o&&DMX.pg==='ko')dmOdamChiz();
+  if(DMX.odamReq)return DMX.odamReq;
+  if(DMX.odamT&&Date.now()-DMX.odamT<45000)return;
+  const o=String(UID||'');DMX.odamError=false;
+  const p=(async()=>{
+    const r=await call('dm',chP({d:'odam'}),15000);
+    if(String(UID||'')!==o||DMX.odamOwner!==o||!dmTg())return;
+    if(r&&r.ok){DMX.odam=dmContactClean491(r.L);DMX.odamT=Date.now();DMX.odamCached=false;DMX.odamError=false;
+      const L=dmContactClean491(DMX.odam.slice(0,300),true);
+      LS.set(dmContactKey491(o),JSON.stringify({owner:o,t:DMX.odamT,L}));}
+    else DMX.odamError=true;
+    if(DMX.o&&DMX.pg==='ko')dmOdamChiz();
+  })().catch(()=>{if(String(UID||'')===o&&DMX.odamOwner===o){DMX.odamError=true;if(DMX.o&&DMX.pg==='ko')dmOdamChiz()}}).finally(()=>{if(DMX.odamReq===p)DMX.odamReq=null});
+  DMX.odamReq=p;return p;
+}
+function dmOdamChiz(){const o=DMX.o;if(!o||!dmTg())return;dmContactInit491();const q=o.querySelector('#tgOq').value.trim().toLocaleLowerCase('uz'),el=o.querySelector('#tgOl'),rows=dmContactRows491();
+  const provisional=!Array.isArray(DMX.odam),L=rows.filter(x=>!q||x.n.toLocaleLowerCase('uz').includes(q)).slice(0,300),n1=rows.filter(x=>x.on===1).length;
+  const mode=DMX.odamError?'error':provisional?'initial':DMX.odamCached?'cached':'live';
+  const sig=JSON.stringify([q,mode,rows.length,n1,L]);if(el._dmSig491===sig)return;const scroll=el._dmQ491===q?el.scrollTop:0;el._dmSig491=sig;el._dmQ491=q;
+  const notice=mode==='error'?'<small class="dm-note491">Kontaktlarni yangilab bo‘lmadi. <button type="button" class="dm-retry491">Qayta urinish</button></small>':mode!=='live'?'<small class="dm-note491">Kontaktlar yangilanmoqda…</small>':'';
+  const title=provisional?'Mavjud suhbatlar':'TestUz foydalanuvchilari';
+  el.innerHTML=(rows.length?'<p class="tg-sec">👥 '+title+' · '+rows.length+' kishi'+(n1?' <b>· '+n1+' onlayn</b>':'')+'</p>':'')+notice+
+    (L.length?L.map(x=>'<button class="tg-it" data-u="'+esc(x.p)+'" data-n="'+esc(x.n)+'" data-av="'+esc(x.a||'')+'"><span class="tg-avw" data-pr>'+chAvH(x.n,x.a,'tg-av')+(x.on===1?'<i class="tg-dot"></i>':'')+'</span><span class="tg-im"><span class="tg-r1"><b>'+esc(x.n)+'</b></span><span class="tg-r2"><span>'+dmHolMatn(x.on,x.ls)+'</span></span></span></button>').join(''):(mode==='live'?'<div class="tg-bo">'+(q?'Hech kim topilmadi':'Hozircha kontaktlar yo‘q')+'</div>':''));
+  const retry=el.querySelector('.dm-retry491');if(retry)retry.onclick=()=>{DMX.odamT=0;dmOdamOch(true)};
+  el.querySelectorAll('.tg-it').forEach(b=>{b.onclick=e=>{if(b._lp){b._lp=0;return}if(e.target.closest('[data-pr]')){dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av);return}dmOch(b.dataset.u,b.dataset.n,b.dataset.av)};dmUzun(b,()=>dmPrOch(b.dataset.u,b.dataset.n,b.dataset.av))});el.scrollTop=scroll;
+}
+
 // ⚙️ mening sozlamalarim (serverdan)
 async function dmMenOl(){if(!dmTg()||!API)return;const r=await call('dm',chP({d:'men'}),15000);if(!r||!r.ok)return;DMX.men=r;LS.set('tz_dmmx',r.mx||'HHHHH');
   const R=tzRasm();if(r.ri&&(!R||R.id!==r.ri)){LS.set('tz_rasm',JSON.stringify({id:r.ri,k:''}));tzRsSo(r.ri)}else if(!r.ri&&R)LS.set('tz_rasm',null);
@@ -8358,7 +8410,7 @@ function dmPrAmal(a){const P=DMX.P;if(!P)return;const R=P.R||{},bl=R.bl==='me',j
   else if(a==='shik')dmShik(P.u,P.n);else if(a==='del')dmChatOchir(P.u,P.n,P.av);
   else if(a==='mn'){const sh=dmSheet(dmMi('blok',IC.blok,bl?'Blokdan chiqarish':'Bloklash',!bl)+dmMi('shik',IC.ogoh,'Shikoyat qilish',1)+dmMi('jim',jm?IC.qong:IC.ovsz,jm?'Ovozni yoqish':'Ovozsiz qilish')+dmMi('del',IC.och,'Chatni o‘chirish',1));sh.o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sh.close();dmPrAmal(b.dataset.a)})}}
 async function dmBlokQil(u,n,x){const r=await call('dm',chP({d:'blok',u,x:x?'1':'0',tn:n||''}),15000);if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Aloqa yo‘q');return null}
-  dmTost(x?'✋ Foydalanuvchi bloklandi.':'✅ Blokdan chiqarildi');if(DMX.P&&DMX.P.u===u){DMX.P.R=Object.assign(DMX.P.R||{},{bl:r.bl});dmPrChiz()}if(DMX.X&&DMX.X.u===u&&r.L){DMX.X.R=r;dmChiz(DMX.X)}
+  if(DMX.P&&DMX.P.u===u){DMX.P.R=Object.assign(DMX.P.R||{},{bl:r.bl});dmPrChiz()}if(DMX.X&&DMX.X.u===u&&DMX.X.R){DMX.X.R=r.L?r:Object.assign(DMX.X.R,{bl:r.bl??(x?'me':'')});dmChiz(DMX.X)}
   if(DMX.L){const z=DMX.L.find(y=>y.u===u);if(z)z.bl=r.bl;dmLsChiz()}await dmMenOl();if(DMX.sb[DMX.sb.length-1]==='blk')dmSbChiz(1);return r}
 function dmShik(u,n){dmDlg('Shikoyat qilish',`<b>${esc(n)}</b> haqida adminga shikoyat yuborilsinmi? Oxirgi xabarlar ham yuboriladi.`,async()=>{const r=await call('dm',chP({d:'shik',u,tn:n}),15000);dmTost(r&&r.ok?'⚠️ Shikoyat adminga yuborildi. Rahmat!':(r&&r.err&&r.err!=='net'?r.err:'📡 Yuborilmadi'))},'Yuborish',1)}
 // ---------- 💬 suhbat ----------
@@ -8378,7 +8430,7 @@ function dmOch(u,n,av,op){op=op||{};if(!dmTg()){dmTgYoq();return}u=String(u||'')
   s.querySelector('[data-b="orqa"]').onclick=()=>dmOrqa();s.querySelector('[data-b="mn"]').onclick=()=>dmMenyu(X);s.querySelector('[data-b="pr"]').onclick=()=>{if(!X.self)dmPrOch(X.u,X.n,X.av)};
   const avtoB=()=>{tx.style.height='auto';tx.style.height=Math.min(120,tx.scrollHeight)+'px'};
   X.tug=()=>{const m=X.rec&&X.rec.lock?'lock':tx.value.trim()?'send':'mic';if(sd.dataset.m!==m){sd.dataset.m=m;sd.innerHTML=m==='mic'?IC.mic:IC.yub;sd.classList.toggle('mic',m==='mic');sd.setAttribute('aria-label',m==='mic'?'Ovozli xabar':'Yuborish')}};
-  tx.addEventListener('input',()=>{avtoB();X.tug();if(tx.value.trim()&&!X.self&&Date.now()-X.ty>3000){X.ty=Date.now();call('dm',chP({d:'yozm',u:X.u}),8000)}});
+  tx.addEventListener('input',()=>{avtoB();X.tug();if(tx.value.trim()&&!X.self&&!dmBlocked491(X)&&Date.now()-X.ty>3000){X.ty=Date.now();call('dm',chP({d:'yozm',u:X.u}),8000)}});
   tx.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&dmSet().ent){e.preventDefault();dmMatnYubor(X)}});
   ms.addEventListener('scroll',()=>{const p=ms.scrollHeight-ms.scrollTop-ms.clientHeight;dn.hidden=p<160;if(ms.scrollTop<150)dmEskiOl(X)});dn.onclick=()=>{ms.scrollTo({top:ms.scrollHeight,behavior:'smooth'})};
   s.querySelector('#tgEm').onclick=()=>{sm.hidden=!sm.hidden;dmEmIc();if(!sm.hidden){try{tx.blur()}catch(e){}if(!sm.dataset.on){sm.dataset.on='1';smPanel(sm,id=>dmYubor(X,{s:id}))}}else setTimeout(()=>{try{tx.focus()}catch(e){}},30)};
@@ -8389,12 +8441,12 @@ function dmOch(u,n,av,op){op=op||{};if(!dmTg()){dmTgYoq();return}u=String(u||'')
   s.querySelector('#tgSel').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)dmSelAmal(X,b.dataset.s)});s.querySelector('#tgSab').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)dmSelAmal(X,b.dataset.s)});
   X.sor=async()=>{if(!s.isConnected||DMX.X!==X){clearInterval(X.tm);return}if(X.b||document.hidden)return;X.b=1;const r=await call('dm',chP({d:'ol',u:X.u,tn:X.self?'':X.n,ta:X.av,h:X.R&&X.R.h||''}),12000);X.b=0;if(DMX.X!==X)return;
     if(!r||!r.ok){if(!X.R)ms.innerHTML=`<div class="tg-bo2">${esc(r&&r.err&&r.err!=='net'?r.err:'📡 Yuklanmadi')}</div>`;return}
-    if(r.same&&X.R){const hs=r.on!==X.R.on||r.ty!==X.R.ty||r.ls!==X.R.ls;Object.assign(X.R,{on:r.on,ty:r.ty,ls:r.ls});if(hs)dmHolChiz(X);return}
+    if(r.same&&X.R){const hs=r.on!==X.R.on||r.ty!==X.R.ty||r.ls!==X.R.ls,changed=Object.prototype.hasOwnProperty.call(r,'bl')&&r.bl!==X.R.bl;Object.assign(X.R,{on:r.on,ty:r.ty,ls:r.ls});if(changed){X.R.bl=r.bl;dmChiz(X)}else if(hs)dmHolChiz(X);return}
     if(X.mr<0)X.mr=r.mr||0;X.R=r;X.u=r.u||X.u;if(r.n)X.n=r.n;if(r.av!=null&&!X.self&&r.av!==X.av){X.av=r.av;const a=s.querySelector('.tg-hpr .tg-avw');if(a)a.innerHTML=chAvH(X.n,X.av,'tg-av s')}dmChiz(X);if(r.mr<r.s)dmSon()};
   X.tm=setInterval(X.sor,2500);X.sor();if(op.matn){tx.value=op.matn;X.tug()}return X}
 function dmEmIc(){const o=DMX.o;if(!o)return;const b=o.querySelector('#tgEm'),sm=o.querySelector('#tgSm');if(b&&sm)b.innerHTML=sm.hidden?IC.smile:IC.klav}
 function dmHolChiz(X){const st=DMX.o&&DMX.o.querySelector('#tgSt');if(!st||!X.R)return;const R=X.R;if(X.self){st.innerHTML='';return}
-  const label=R.bl==='me'?'🚫 bloklangan':!R.bl&&R.ty?dmHol(R.on,R.ty,R.ls):!R.qabul&&R.ini&&R.s?(R.ini==='me'?'⏳ so‘rov yuborildi':'✉️ yangi so‘rov'):dmHol(R.on,0,R.ls);
+  const label=R.bl?'TestUz foydalanuvchisi':R.ty?dmHol(R.on,R.ty,R.ls):!R.qabul&&R.ini&&R.s?(R.ini==='me'?'⏳ so‘rov yuborildi':'✉️ yangi so‘rov'):dmHol(R.on,0,R.ls);
   if(st.innerHTML!==label)st.innerHTML=label}
 const dmDur=d=>{d=Math.max(0,Math.round(+d||0));return Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
 function dmTolqin(w,seed){let a=[];if(/^[a-p]{8,48}$/.test(w||''))a=[...w].map(c=>c.charCodeAt(0)-97);else{let h=7;for(const c of String(seed||'x'))h=(h*31+c.charCodeAt(0))>>>0;for(let i=0;i<32;i++){h=(Math.imul(h,1103515245)+12345)>>>0;a.push(2+(h>>>16)%11)}}
@@ -8403,7 +8455,7 @@ function dmXH(X,m){const R=X.R,cls=m.me?'out':'in',tn=typeof m.i==='number'&&X.s
   const tk=m.me?(m.tmp?'<i class="tg-tk">🕓</i>':`<i class="tg-tk${R.ur>=m.i?' rd':''}">${R.ur>=m.i?'✓✓':'✓'}</i>`):'';
   const meta=`<span class="tg-mt">${m.e?'<em>tahrirlangan</em>':''}${m.o?'🥊 ':''}${chVaqt(m.ts)}${tk}</span>`;
   const q=m.r?`<div class="tg-q"><b>${m.r.me?'Siz':esc(X.n)}</b><span>${esc(m.r.t||'')}</span></div>`:'',fw=m.f?`<div class="tg-fw">Uzatilgan xabar<b>${esc(m.f)}</b></div>`:'';
-  if(m.del)return `<div class="tg-m ${cls}${tn}" data-i="${m.i}"><div class="tg-b del"><p>🗑 Xabar o‘chirildi<span class="tg-sp"></span></p>${meta}</div></div>`;
+  if(m.del)return '';
   if(m.s)return `<div class="tg-m ${cls} st${tn}${smYn('d'+R.k+m.i)}" data-i="${m.i}"><div class="tg-stw">${fw}${smImg(m.s,'sm-msg')}${meta}</div></div>`;
   if(m.v)return `<div class="tg-m ${cls}${tn}" data-i="${m.i}"><div class="tg-b tg-vb" data-v="${esc(m.v)}" data-d="${m.d||1}">${fw}${q}<div class="tg-vr"><button class="tg-vp" data-v="${esc(m.v)}" aria-label="Eshitish">${IC.play}</button><span class="tg-vw">${dmTolqin(m.w,m.v)}</span></div><span class="tg-vt"><span>${dmDur(m.d)}</span>${!m.me&&!dmOvEsh(m.v)?'<i class="tg-vu"></i>':''}</span>${meta}</div></div>`;
   const em=!m.r&&!m.f&&m.t&&dmEmo(m.t);
@@ -8412,7 +8464,7 @@ function dmXH(X,m){const R=X.R,cls=m.me?'out':'in',tn=typeof m.i==='number'&&X.s
 function dmChiz(X,past){const o=DMX.o;if(!o||!X.R||DMX.X!==X)return;const R=X.R,ms=o.querySelector('#tgMs');if(!ms)return;const Y=dmYash()[R.k]||[];
   const RL=R.L||[];if(X.old.length&&RL.length&&X.old[X.old.length-1].i<RL[0].i-1){X.old=[];X.oldT=0}X.old=X.old.filter(m=>!RL.length||m.i<RL[0].i);
   const yaqin=ms.scrollHeight-ms.scrollTop-ms.clientHeight<140,bir=X.birinchi,h0=ms.scrollHeight,t0=ms.scrollTop;X.birinchi=false;
-  const L=X.old.concat(RL).filter(m=>Y.indexOf(m.i)<0).concat(X.tmp);let h='',kun='',div=false;
+  const visible=dmVisible491(X,R);dmRememberPreview491(X,R,visible);const L=visible.concat(X.tmp);const valid=new Set(visible.map(m=>m.i));for(const id of X.sel)if(!valid.has(id))X.sel.delete(id);if((X.ri&&!valid.has(X.ri))||(X.ed&&!valid.has(X.ed)))dmJavob(X,0);let h='',kun='',div=false;
   L.forEach(m=>{const k=dmKun(m.ts);if(k!==kun){kun=k;h+=`<div class="tg-dc"><span>${k}</span></div>`}
     if(!div&&!m.me&&!m.tmp&&X.mr>=0&&m.i>X.mr&&X.mr<R.s){div=true;h+='<div class="tg-ud" id="tgUd"><span>O‘qilmagan xabarlar</span></div>'}h+=dmXH(X,m)});
   if(X.oldB)h='<div class="tg-dc"><span>⏳</span></div>'+h;
@@ -8420,9 +8472,8 @@ function dmChiz(X,past){const o=DMX.o;if(!o||!X.R||DMX.X!==X)return;const R=X.R,
   ms.querySelectorAll('.tg-m[data-i]').forEach(e=>dmSurish(X,e));ms.querySelectorAll('.tg-vp').forEach(b=>b.onclick=e=>{e.stopPropagation();if(X.sel.size){dmTanla(X,+b.closest('.tg-m').dataset.i);return}dmOvIjro(b.dataset.v)});
   if(bir){const ud=ms.querySelector('#tgUd');ms.scrollTop=ud?Math.max(0,ud.offsetTop-ms.offsetTop-8):ms.scrollHeight}else if(X.oldKeep){ms.scrollTop=t0+(ms.scrollHeight-h0);X.oldKeep=0}else if(past||yaqin)ms.scrollTop=ms.scrollHeight;
   dmHolChiz(X);dmSelChiz(X,1);dmOvHolat();
-  const so=o.querySelector('#tgSo');
-  if(X.self)so.innerHTML='';
-  else if(R.bl){so.innerHTML=`<div class="tg-ban r">🚫 ${R.bl==='me'?'Siz bu foydalanuvchini bloklagansiz':'Bu foydalanuvchi xabar qabul qilmaydi'}${R.bl==='me'?'<button id="tgUnb">Blokdan chiqarish</button>':''}</div>`;const ub=so.querySelector('#tgUnb');if(ub)ub.onclick=()=>dmBlokQil(X.u,X.n,0)}
+  const so=o.querySelector('#tgSo');dmBlockComposer491(X,R,o);
+  if(X.self||R.bl)so.innerHTML='';
   else if(!R.qabul&&R.ini==='ot'&&R.s){so.innerHTML=`<div class="tg-ban"><b>${esc(X.n)}</b> sizga yozmoqda. Tanimasangiz — bloklang.<div class="tg-bb2"><button class="ok" id="tgQb">✅ Qabul qilish</button><button class="no" id="tgBk">🚫 Bloklash</button></div></div>`;
     so.querySelector('#tgQb').onclick=()=>dmAmal(X,'qabul');so.querySelector('#tgBk').onclick=()=>dmDlg('Foydalanuvchini bloklash',`Haqiqatan ham <b>${esc(X.n)}</b>ni bloklamoqchimisiz?`,()=>dmBlokQil(X.u,X.n,1),'Bloklash',1)}
   else if(!R.qabul&&R.ini==='me'&&R.s)so.innerHTML=`<div class="tg-ban y">⏳ So‘rov yuborildi. ${esc(X.n)} qabul qilmaguncha yoki javob yozmaguncha 3 tagacha xabar yozasiz; 🎤 ovozli xabar — qabul qilingandan keyin.</div>`;
@@ -8453,27 +8504,27 @@ async function dmSelAmal(X,a){const RL=X.R&&X.R.L||[],all=X.old.concat(RL),ids=[
   if(a==='och'){const hamma=X.self||M.every(m=>m.me&&RL.some(z=>z.i===m.i));
     const sh=dmSheet(`<div class="tz-bsh"><b>${ids.length} ta xabarni o‘chirish</b></div>${hamma?dmMi('hamma',IC.och,X.self?'O‘chirish':'Hamma uchun o‘chirish',1):''}${X.self?'':dmMi('men',IC.och,'Faqat men uchun o‘chirish',1)}<button class="tz-mi" data-x>${IC.x}<span>Bekor qilish</span></button>`);
     sh.o.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{sh.close();tozala();
-      if(b.dataset.a==='men'){const Y=dmYash();Y[X.R.k]=(Y[X.R.k]||[]).concat(ids).slice(-500);LS.set('tz_dmyash',JSON.stringify(Y));dmChiz(X);dmTost('🗑 Siz uchun o‘chirildi');return}
-      for(const i of ids){const r=await call('dm',chP({d:'och',u:X.u,mid:i}),15000);if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Aloqa yo‘q');break}X.R=r}dmChiz(X);dmTost('🗑 O‘chirildi')})}}
+      if(b.dataset.a==='men'){dmHide491(X,ids);dmChiz(X);dmLsChiz();return}
+      for(const i of ids){const r=await call('dm',chP({d:'och',u:X.u,mid:i}),15000);if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Aloqa yo‘q');break}dmHide491(X,[i]);X.R=r}dmChiz(X);dmLsChiz()})}}
 function dmUzatOyna(X,ids){const L=(DMX.L||[]).filter(x=>!x.me&&!x.bl&&x.u!==X.u);
   const sh=dmSheet(`<div class="tz-bsh"><b>↪ Kimga uzatamiz?</b></div><label class="tz-uq">${IC.izl}<input placeholder="Qidirish…"></label><div class="tz-ul">${X.self?'':`<button class="tg-it" data-u="me" data-n="Saqlangan xabarlar" data-av=""><span class="tg-avw">${dmSvAv()}</span><span class="tg-im"><span class="tg-r1"><b>Saqlangan xabarlar</b></span><span class="tg-r2"><span>Saqlash uchun bu yerga uzating</span></span></span></button>`}${L.map(x=>`<button class="tg-it" data-u="${esc(x.u)}" data-n="${esc(x.n)}" data-av="${esc(x.av||'')}"><span class="tg-avw">${chAvH(x.n,x.av,'tg-av')}</span><span class="tg-im"><span class="tg-r1"><b>${esc(x.n)}</b></span><span class="tg-r2"><span>${dmHolMatn(x.on,x.ls)}</span></span></span></button>`).join('')}${!L.length&&X.self?'<div class="tg-bo">Hali suhbatlar yo‘q</div>':''}</div>`);
   const q=sh.o.querySelector('.tz-uq input');q.oninput=()=>{const v=q.value.trim().toLowerCase();sh.o.querySelectorAll('.tz-ul .tg-it').forEach(b=>b.hidden=!!v&&!String(b.dataset.n).toLowerCase().includes(v))};
   sh.o.querySelectorAll('.tz-ul .tg-it').forEach(b=>b.onclick=async()=>{sh.close();const u=b.dataset.u,n=b.dataset.n;X.sel.clear();dmSelChiz(X);
     const r=await call('dm',chP({d:'uzat',fu:X.u,mid:ids.join(','),u,tn:u==='me'?'':n,ta:b.dataset.av||''}),20000);
-    if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Uzatilmadi');return}dmTost(u==='me'?'🔖 Xabar «Saqlangan xabarlar» jildiga uzatildi.':'↪ Xabar '+n+'ga uzatildi.');if(DMX.L){const z=DMX.L.find(y=>y.u===u);if(z){z.ts=Date.now();z.pv='↪ Uzatilgan xabar';z.pm=1}}})}
+    if(!r||!r.ok){dmTost(dmSendError491(r));return}dmTost(u==='me'?'🔖 Xabar «Saqlangan xabarlar» jildiga uzatildi.':'↪ Xabar '+n+'ga uzatildi.');if(DMX.L){const z=DMX.L.find(y=>y.u===u);if(z){z.ts=Date.now();z.pv='↪ Uzatilgan xabar';z.pm=1}}})}
 function dmJavob(X,i,tahr){const o=DMX.o;if(!o)return;const rp=o.querySelector('#tgRp');if(!rp)return;const m=i&&X.old.concat(X.R&&X.R.L||[]).find(z=>z.i===i&&!z.del);
   if(!m){X.ri=0;X.ed=0;rp.hidden=true;rp.classList.remove('ed');return}
   if(tahr){X.ed=i;X.ri=0}else{X.ri=i;X.ed=0}rp.hidden=false;rp.classList.toggle('ed',!!tahr);rp.querySelector('i').innerHTML=tahr?IC.qalam:IC.jav;
   rp.querySelector('b').textContent=tahr?'Tahrirlash':m.me?'O‘zingizga javob':X.n+'ga javob';rp.querySelector('small').textContent=m.s?'😊 Smaylik':m.v?'🎤 Ovozli xabar':String(m.t||'').slice(0,80);
   const tx=o.querySelector('#tgTx');if(tahr){tx.value=m.t;tx.style.height='auto';tx.style.height=Math.min(120,tx.scrollHeight)+'px';X.tug&&X.tug()}
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}setTimeout(()=>{try{tx.focus()}catch(e){}},30)}
-function dmMatnYubor(X){const tx=DMX.o&&DMX.o.querySelector('#tgTx');if(!tx)return;const t=tx.value.trim();if(!t)return;tx.value='';tx.style.height='auto';X.tug&&X.tug();
+function dmMatnYubor(X){const tx=DMX.o&&DMX.o.querySelector('#tgTx');if(!tx)return;const t=tx.value.trim();if(!t)return;if(dmBlocked491(X)){dmTost('Xabar yuborilmadi');return}tx.value='';tx.style.height='auto';X.tug&&X.tug();
   if(X.ed){const i=X.ed;dmJavob(X,0);dmTahrYubor(X,i,t.slice(0,300));return}dmYubor(X,{t:t.slice(0,300)})}
 async function dmTahrYubor(X,i,t){const r=await call('dm',chP({d:'tahr',u:X.u,mid:i,t}),15000);if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Saqlanmadi');return}X.R=r;dmChiz(X);dmTost('✏️ Xabar tahrirlandi')}
-async function dmYubor(X,p){if(!X)return;const ri=X.ri;dmJavob(X,0);const tmp={i:'t'+Date.now(),me:1,ts:Date.now(),tmp:1};if(p.s)tmp.s=p.s;else tmp.t=p.t;if(ri&&X.R){const m=(X.R.L||[]).find(z=>z.i===ri);if(m)tmp.r={me:m.me,t:m.s?'😊 Smaylik':m.v?'🎤 Ovozli xabar':String(m.t||'').slice(0,90)}}
+async function dmYubor(X,p){if(!X||DMX.X!==X)return false;if(dmBlocked491(X)){dmTost('Xabar yuborilmadi');return false}const ri=X.ri;dmJavob(X,0);const tmp={i:'t'+Date.now(),me:1,ts:Date.now(),tmp:1};if(p.s)tmp.s=p.s;else tmp.t=p.t;if(ri&&X.R){const m=(X.R.L||[]).find(z=>z.i===ri);if(m)tmp.r={me:m.me,t:m.s?'😊 Smaylik':m.v?'🎤 Ovozli xabar':String(m.t||'').slice(0,90)}}
   X.tmp.push(tmp);dmChiz(X,true);
   const r=await call('dm',chP(Object.assign({d:'yoz',u:X.u,tn:X.self?'':X.n,ta:X.av},p,ri?{ri}:{})),15000);X.tmp=X.tmp.filter(z=>z!==tmp);
-  if(!r||!r.ok){dmChiz(X);dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Yuborilmadi — internetni tekshiring');if(p.t){const tx=DMX.o&&DMX.o.querySelector('#tgTx');if(tx&&!tx.value){tx.value=p.t;X.tug&&X.tug()}}return false}
+  if(!r||!r.ok){dmChiz(X);dmTost(dmSendError491(r));if(p.t&&DMX.X===X){const tx=DMX.o&&DMX.o.querySelector('#tgTx');if(tx&&!tx.value){tx.value=p.t;X.tug&&X.tug()}}return false}
   X.R=r;X.u=r.u||X.u;X.mr=r.s;dmChiz(X,true);dmSes('yub');if(p.s)try{const e=DMX.o.querySelector('.tg-m.out.st:last-of-type .sm-msg');if(e){const b=e.getBoundingClientRect();smPort(b.left+b.width/2,b.top+b.height/2)}}catch(e){}return true}
 async function dmAmal(X,d,p){const r=await call('dm',chP(Object.assign({d,u:X.u},p||{})),15000);if(!r||!r.ok){dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 Aloqa yo‘q');return null}if(r.L)X.R=r;dmChiz(X);return r}
 function dmMenyu(X){const R=X.R||{},bl=R.bl==='me',jm=!!dmJim()[X.u];
@@ -8495,7 +8546,7 @@ const dmRecVaqt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function dmRecUI(X,on){const o=DMX.o;if(!o)return;const s=o.querySelector('.tg-ch');if(!s)return;s.classList.toggle('rec',on);const r=s.querySelector('#tgRec'),lk=s.querySelector('#tgLk'),rs=s.querySelector('#tgRs');
   r.hidden=!on;lk.hidden=!on;s.querySelector('#tgRb').hidden=true;rs.hidden=false;rs.style.transform='';rs.style.opacity='';lk.style.transform='';s.querySelector('#tgRt').textContent='0:00,0';s.classList.remove('lkd')}
 async function dmRecBosh(X){if(X.rec)return;const R0=X.R||{};
-  if(R0.bl){dmTost(R0.bl==='me'?'🚫 Avval blokdan chiqaring':'🚫 Bu foydalanuvchi xabar qabul qilmaydi');return}
+  if(R0.bl){dmTost('Xabar yuborilmadi');return}
   if(!X.self&&!R0.qabul&&R0.ini==='me'&&R0.s){dmTost('🎤 Ovozli xabarni '+X.n+' so‘rovingizni qabul qilgandan keyin yubora olasiz');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){dmTost('🎤 Bu qurilmada ovoz yozib bo‘lmaydi — matn yozing');return}
   const R={t0:0,ch:[],bek:false,lock:false,amp:[],bytes:0};X.rec=R;dmRecUI(X,true);
@@ -8520,9 +8571,9 @@ async function dmRecTugat(X,bekor){const R=X.rec;if(!R)return;X.rec=null;clearIn
   const b64=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=()=>res('');f.readAsDataURL(blob)});
   if(!b64||b64.length>405000){dmTost('⏳ Ovozli xabar juda uzun — qisqaroq gapiring');return}dmOvYubor(X,{b:b64,m:R.mt,dur:Math.max(1,Math.round(dur)),w:dmAmpW(R.amp)})}
 function dmAmpW(A){if(!A.length)return '';const n=32,o=[];for(let i=0;i<n;i++){const a=Math.floor(i*A.length/n),b=Math.max(a+1,Math.floor((i+1)*A.length/n));o.push(Math.max(...A.slice(a,b),0))}const mx=Math.max(...o,.01);return o.map(v=>String.fromCharCode(97+Math.max(0,Math.min(15,Math.round(v/mx*15))))).join('')}
-async function dmOvYubor(X,p){const ri=X.ri;dmJavob(X,0);const tid='t'+Date.now(),tmp={i:tid,me:1,ts:Date.now(),tmp:1,v:'tmp'+tid,d:p.dur,w:p.w};DMX.ovk[tmp.v]='data:'+String(p.m).split(';')[0]+';base64,'+p.b;X.tmp.push(tmp);dmChiz(X,true);
+async function dmOvYubor(X,p){if(DMX.X!==X||dmBlocked491(X)){if(DMX.X===X)dmTost('Xabar yuborilmadi');return}const ri=X.ri;dmJavob(X,0);const tid='t'+Date.now(),tmp={i:tid,me:1,ts:Date.now(),tmp:1,v:'tmp'+tid,d:p.dur,w:p.w};DMX.ovk[tmp.v]='data:'+String(p.m).split(';')[0]+';base64,'+p.b;X.tmp.push(tmp);dmChiz(X,true);
   let r;try{const rr=await fetch(API,{method:'POST',body:JSON.stringify(chP(Object.assign({act:'dmov',u:X.u,tn:X.self?'':X.n,ta:X.av},p,ri?{ri}:{})))});r=await rr.json()}catch(e){r={ok:false,err:'📡 Yuborilmadi — internetni tekshiring'}}
-  X.tmp=X.tmp.filter(z=>z!==tmp);if(!r||!r.ok){dmChiz(X);if(r&&r.ism)try{ismSo(null)}catch(e){}dmTost((r&&r.err)||'Yuborilmadi');return}
+  X.tmp=X.tmp.filter(z=>z!==tmp);if(!r||!r.ok){dmChiz(X);if(r&&r.ism)try{ismSo(null)}catch(e){}dmTost(dmSendError491(r));return}
   const mv=(r.L||[]).filter(m=>m.me&&m.v).pop();if(mv){DMX.ovk[mv.v]=DMX.ovk[tmp.v];dmOvEshQo(mv.v)}if(DMX.X!==X)return;X.R=r;X.u=r.u||X.u;X.mr=r.s;dmChiz(X,true);dmSes('yub')}
 async function dmOvIjro(id){if(DMX.oyn&&DMX.oyn.id===id){const a=DMX.oyn.a;if(a.paused)a.play().catch(()=>{});else a.pause();dmOvHolat();return}
   dmOvTo();let u=DMX.ovk[id];
@@ -8616,7 +8667,7 @@ function dmOchirKut(u,n,ikki){const me=u==='me';if(!me)DMX.och[u]=1;
   const tm=setInterval(async()=>{q--;const b=t.querySelector('.tz-ucd b');if(b)b.textContent=Math.max(q,0);if(q>0)return;clearInterval(tm);yop();
     const r=await call('dm',chP({d:'del',u,ikki:ikki?'1':'0',tn:n||''}),15000);
     if(!r||!r.ok){delete DMX.och[u];dmNQay();dmTost(r&&r.err&&r.err!=='net'?r.err:'📡 O‘chirilmadi — internetni tekshiring');dmLsChiz();return}
-    if(DMX.L&&!me)DMX.L=DMX.L.filter(z=>z.u!==u);delete DMX.och[u];if(DMX.o)dmLsOl();else dmSon()},1000);
+    DMX.preview491?.delete(u);if(DMX.L&&!me)DMX.L=DMX.L.filter(z=>z.u!==u);delete DMX.och[u];if(DMX.o)dmLsOl();else dmSon()},1000);
   t.querySelector('button').onclick=()=>{clearInterval(tm);delete DMX.och[u];yop();dmNQay();dmLsChiz()}}
 // 📱 ilovada (Telegram'dan tashqarida): suhbat, ovozli xabar va profil rasmi uchun — bir marta Telegram orqali kirish
 function dmTgYoq(){
