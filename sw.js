@@ -1,5 +1,5 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 492;
+const RELEASE = 493;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
@@ -45,7 +45,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-485' && k !== 'testuz-build-491' && k !== 'testuz-build-490' && k !== 'testuz-build-489' && k !== 'testuz-build-488' && k !== 'testuz-build-487' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-485' && k !== 'testuz-build-492' && k !== 'testuz-build-491' && k !== 'testuz-build-490' && k !== 'testuz-build-489' && k !== 'testuz-build-488' && k !== 'testuz-build-487' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
     const current = await caches.open(CACHE);
     const entries = await current.keys();
     await Promise.all(entries.filter(r => isRemovedRace(new URL(r.url))).map(r => current.delete(r)));
@@ -81,6 +81,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(Promise.resolve(new Response(null, {status: 410})));
     return;
   }
+  if(isLocal(u)&&/\/geo-obyekt-video-[123]\.mp4$/.test(u.pathname))return;
   const key = keyFor(u);
   if (r.method === 'GET' && key && u.search && CORE.includes(key) &&
       JS_FILES.includes(u.pathname.slice(BASE.pathname.length)) &&
@@ -109,8 +110,8 @@ self.addEventListener('fetch', e => {
         const res=await fetch(r,{cache:'no-cache'});
         if(cacheable(res))try{await c.put(SHELL.href,res.clone())}catch(_){}
         if(res.ok)return res;
-        return (await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}))||res;
-      }catch(err){const old=(await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}));if(old)return old;throw err}
+        return (await caches.match(SHELL.href,{cacheName:'testuz-build-492'})||await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}))||res;
+      }catch(err){const old=(await caches.match(SHELL.href,{cacheName:'testuz-build-492'})||await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}));if(old)return old;throw err}
     })());return;
   }
   const network = isFresh(u) ? fetch(r, {cache: 'no-store'}) : fetch(r);
@@ -125,7 +126,7 @@ self.addEventListener('fetch', e => {
     if (!key) return null;
     try {
       const c = await caches.open(CACHE);
-      const hit = await c.match(key)||await caches.match(key,{cacheName:'testuz-build-491'})||await caches.match(key,{cacheName:'testuz-build-490'})||await caches.match(key,{cacheName:'testuz-build-489'})||await caches.match(key,{cacheName:'testuz-build-488'})||await caches.match(key,{cacheName:'testuz-build-487'})||await caches.match(key,{cacheName:'testuz-build-486'})||await caches.match(key,{cacheName:'testuz-build-485'});
+      const hit = await c.match(key)||await caches.match(key,{cacheName:'testuz-build-492'})||await caches.match(key,{cacheName:'testuz-build-491'})||await caches.match(key,{cacheName:'testuz-build-490'})||await caches.match(key,{cacheName:'testuz-build-489'})||await caches.match(key,{cacheName:'testuz-build-488'})||await caches.match(key,{cacheName:'testuz-build-487'})||await caches.match(key,{cacheName:'testuz-build-486'})||await caches.match(key,{cacheName:'testuz-build-485'});
       // Offline downloads save these learning content files without a query
       // while the app opens them with ?v=. Never relax the JS release keys.
       if (!hit && /^\?v=\d+$/.test(u.search) &&
