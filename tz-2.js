@@ -10352,7 +10352,7 @@ const TZErrorHistory490=(()=>{
   }
   function open(kind=null,fan=null,selected=null,opener=null){
     if(dialog?.open)dialog.close();const o=owner(),d=el('dialog');dialog=d;d.className='tzxh';d.setAttribute('aria-label','Test xatolarim tarixi');
-    const head=el('header'),back=btn('‹ Orqaga',()=>drawList()),title=el('h2','Xatolarim'),exit=btn('✕',()=>d.close());exit.setAttribute('aria-label','Yopish');head.append(back,title,exit);
+    const head=el('header'),back=btn('‹ Orqaga',()=>drawList()),title=el('h2','Xatolarim'+(fan?' · '+fanName(fan):'')),exit=btn('✕',()=>d.close());exit.setAttribute('aria-label','Yopish');head.append(back,title,exit);
     const filters=el('div'),body=el('section','Yuklanmoqda…');filters.className='tzxh-filters';d.append(head,filters,body);document.body.append(d);
     let rows=[],failed=false,curKind=kind,loaded=false;
     const valid=()=>d.isConnected&&d.open&&owner()===o;
@@ -10381,9 +10381,10 @@ const TZErrorHistory490=(()=>{
       if(!loaded){body.append(el('p','Yuklanmoqda…'));return}
       if(failed)body.append(el('p','Qurilma xotirasi bilan bog‘lanishda muammo. Eski yozuvlar vaqtincha ko‘rinmasligi mumkin.'));
       const a=rows.filter(match).slice().reverse();
-      if(!a.length)body.append(el('p','Hali bu bo‘limda saqlangan test yo‘q. Testni yakunlang, xatolaringiz shu yerda paydo bo‘ladi.'));
+      if(!fan||fan==='geo'){const old=btn('📂 Avvalgi umumiy xatolarni ko‘rish',drawLegacy);old.className='tzxh-legacy496';body.append(old)}
+      if(!a.length)body.append(el('p','Hali bu bo‘limda alohida saqlangan test yo‘q. Testni yakunlang, xato va javobsiz savollaringiz shu yerda paydo bo‘ladi.'));
       a.forEach(r=>{const b=btn('',()=>drawDetail(r));b.className='tzxh-attempt';b.append(el('strong',name(r)),el('small',date(r)+' · '+r.counts.correct+'/'+r.total+' to‘g‘ri'),el('span',r.errors.length+' ta qayta ko‘rish kerak ›'));body.append(b)});
-      if(!fan||fan==='geo')body.append(btn('Avvalgi umumiy xatolarni ko‘rish',drawLegacy));d.scrollTop=0;
+      d.scrollTop=0;
     }
     d.addEventListener('close',()=>{d.remove();if(dialog===d)dialog=null;if(opener?.isConnected)opener.focus()},{once:true});
     d.showModal();drawList();
@@ -10395,10 +10396,10 @@ const TZErrorHistory490=(()=>{
     if(c&&!cover.querySelector('.tzxh-menu')){const w=el('div');w.className='tzxh-menu';w.append(button('📋 Milliy sertifikat xatolarim','ms','geo'),button('📋 Attestatsiya xatolarim','at','geo'));const anchor=cover.querySelector('.tbh');if(anchor)anchor.before(w);else c.after(w)}
     const p=$('tzProf'),ps=p?.querySelector('#pfSert');
     if(ps&&!p.querySelector('.tzxh-menu')){const w=el('div');w.className='tzxh-menu';w.append(button('📋 Testlarim va xatolarim tarixi',null,null));ps.before(w)}
-    const f=$('tzFan'),at=f?.querySelector('#fzAt');
+    const f=document.querySelector('div#tzFan.fz'),at=f?.querySelector('#fzAt');
     if(at&&FZF&&!f.querySelector('.tzxh-menu')){const w=el('div');w.className='tzxh-menu';w.append(button('📋 Milliy sertifikat xatolarim','ms',FZF),button('📋 Attestatsiya xatolarim','at',FZF));const a=f.querySelector('.tbh');if(a)a.before(w);else at.after(w)}
   }
-  function init(){menus();for(const x of [$('cover'),$('tzProf'),$('tzFan')])if(x)new MutationObserver(menus).observe(x,{childList:true})}
+  function init(){menus();for(const x of [$('cover'),$('tzProf'),document.querySelector('div#tzFan.fz')])if(x)new MutationObserver(menus).observe(x,{childList:true})}
   return {idFor,capture,list,open,button,clear,init};
 })();
 document.head.insertAdjacentHTML('beforeend',`<style id="tzxh490style">
@@ -10410,12 +10411,17 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tzxh490style">
 .tzxh header{display:flex;align-items:center;gap:9px;margin-bottom:12px}.tzxh h2{font-size:21px;flex:1;margin:0}.tzxh h3{font-size:17px;margin:9px 0}
 .tzxh button{font:700 14px/1.35 system-ui;color:#422187;background:#f0e8ff;border:1px solid #d3baf7;border-radius:11px;padding:10px;cursor:pointer}
 .tzxh-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tzxh-filters button{flex:1}.tzxh [aria-pressed=true]{color:#fff;background:#5927af}
-.tzxh-attempt{display:grid;text-align:left;gap:5px;width:100%;margin:7px 0}.tzxh-attempt small{font-size:12px;color:#5d5076}.tzxh-attempt span{color:#6926b2}
+.tzxh-legacy496{width:100%;margin:6px 0 12px!important;text-align:left;border:1px solid #aa81e7!important;background:#f0e8ff!important}.tzxh-attempt{display:grid;text-align:left;gap:5px;width:100%;margin:7px 0}.tzxh-attempt small{font-size:12px;color:#5d5076}.tzxh-attempt span{color:#6926b2}
 .tzxh-card{border:1px solid #d8c8ed;border-radius:15px;background:white;margin:12px 0;padding:12px;color:#20133d}.tzxh-card p{white-space:pre-line;margin:8px 0}.tzxh-card img,.tzxh-card svg{max-width:100%;height:auto}.tzxh-card details{padding:8px 0}
 .tzxh-own,.tzxh-right,.tzxh-sum{padding:10px;border-radius:10px;background:#ffe8eb;color:#8f1f36}.tzxh-right{background:#e8f8ed;color:#174f2d}.tzxh-sum{background:#efe6ff;color:#4f2988}
 .tzxh-tag{font-weight:800;color:#a62942}.tzxh-tag.partial{color:#976309}.tzxh-tag.empty{color:#5b4b85}.tzxh [hidden]{display:none!important}
 </style>`);
 TZErrorHistory490.init();
+window.tzOpenErrorHistory496=function(kind,fan,opener){
+  const k=kind==='ms'||kind==='at'?kind:null;
+  const f=fan==='geo'||Object.prototype.hasOwnProperty.call(FZ,fan)?fan:null;
+  TZErrorHistory490.open(k,f,null,opener||null);
+};
 
 /* TestUz 463: post-submit study, without remote AI or question uploads. */
 const TZExamReview=(()=>{
@@ -11193,7 +11199,7 @@ const TZExamReview=(()=>{
     requestAnimationFrame(()=>{if(result!==payload||!h.isConnected||h.classList.contains('hid'))return;
       h.querySelector('.tz-exam-review-entry')?.remove();h.querySelector(':scope > .tzxh-entry')?.remove();
       const b=el('button','👩🏻‍🏫 AL qiz tahlili · '+items.length+' savol');b.type='button';b.className='th-resb tz-exam-review-entry';b.onclick=()=>open(payload,b);
-      const hist=TZErrorHistory490.button('📋 Xatolarimni ko‘rish ('+record.errors.length+' ta)',kind,record.fan,record);
+      const hist=TZErrorHistory490.button('📋 Xatolarim · '+record.errors.length+' ta xato yoki javobsiz savol',kind,record.fan,record);
       const mount=()=>{if(!b.isConnected)h.prepend(b);if(!hist.isConnected)h.prepend(hist)};
       mount();
       const watch=new MutationObserver(()=>{if(result!==payload||!h.isConnected||h.classList.contains('hid')){watch.disconnect();if(result===payload){result=null;close();b.remove();hist.remove()}return}mount()});watch.observe(h,{attributes:true,attributeFilter:['class'],childList:true});if(h.parentNode)watch.observe(h.parentNode,{childList:true});const shell=host&&h.closest('#fzRun');if(shell?.parentNode)watch.observe(shell.parentNode,{childList:true});});
