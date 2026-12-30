@@ -199,7 +199,7 @@ var GEO_RASM={
 "gx18_v18": "rasmlar/gx18_v18.webp",
 "gx18_v20": "rasmlar/gx18_v20.webp",
 "gx19_v5": "rasmlar/gx19_v5.webp",
-"gx22_v1": "rasmlar/gx22_v1.webp",
+"gx22_v1": "rasmlar/gx45_84.webp",
 "gx22_v2": "rasmlar/gx22_v2.webp",
 "gx29_v1": "rasmlar/gx29_v1.webp",
 "gx31_v1": "rasmlar/gx31_v1.webp",
