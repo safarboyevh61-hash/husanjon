@@ -9546,7 +9546,7 @@ html body #tzNy504 .ny504-card{
  box-shadow:inset 0 0 0 1px #ffe8a279,0 2px 8px #1b063966!important;
  container-type:inline-size;
 }
-html body #tzNy504 .ny504-greet{min-height:clamp(59px,16vw,98px);padding:6px 10% 6px 22%!important}
+html body #tzNy504 .ny504-greet{min-height:clamp(59px,16vw,98px);padding:6px 4% 6px 22%!important}
 html body #tzNy504 .ny504-greet::before{
  content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:48%;
  background:url("./testuz-yangi-yil-504.webp") no-repeat left top/100% 200%;
@@ -9562,16 +9562,6 @@ html body #tzNy504 .ny504-greet small{
  display:block!important;font:720 clamp(10px,3.15vw,19px)/1.15 system-ui,sans-serif!important;
  color:#ffdb62!important;letter-spacing:-.015em!important;margin:0!important;
 }
-html body #tzNy504 .ny504-close{
- position:absolute!important;right:2.1%!important;top:50%!important;transform:translateY(-50%);
- display:grid!important;place-items:center!important;
- width:clamp(27px,7vw,42px)!important;aspect-ratio:1;border-radius:50%!important;
- background:radial-gradient(circle at 30% 20%,#a84df7,#600bc4 59%,#35076f)!important;
- box-shadow:inset 0 1px 3px #dda2ff80,0 2px 5px #1c064a88!important;
- color:white!important;border:1px solid #b16afa!important;font:800 clamp(20px,5vw,33px)/1 system-ui!important;
- padding:0!important;margin:0!important;touch-action:manipulation;cursor:pointer;
-}
-html body #tzNy504 .ny504-close:focus-visible{outline:2px solid #fff0b0!important;outline-offset:2px}
 html body #tzNy504 .ny504-goals{
  aspect-ratio:4.05;min-height:83px;padding:4px 0 4px 7%!important;
  background:radial-gradient(ellipse at 56% 35%,#432063,#180934 75%)!important;
@@ -9591,13 +9581,12 @@ html body #tzNy504 .ny504-goals strong span{display:block!important;white-space:
 html body #tzNy504 .ny504-goals strong span+span{color:#ffd444!important}
 @media(max-width:350px){
  html body #tzHm.hm7 .h5-w.tz-cal-split > #tzNy504{padding-left:6px!important;padding-right:6px!important;gap:6px!important}
- html body #tzNy504 .ny504-greet{padding-left:22%!important;padding-right:11%!important}
+ html body #tzNy504 .ny504-greet{padding-left:22%!important;padding-right:4%!important}
 }
 </style><script id="tz504NewYearEntry">
 (()=>{'use strict';
-const end=Date.parse('2027-01-08T00:00:00+05:00'),midnight=Date.parse('2027-01-01T00:00:00+05:00'),key='tz_newyear2027_greeting_dismissed';
-let wrap=null,host=null,ro=null,frame=0,timer=0,closed=false;
-try{closed=localStorage.getItem(key)==='1'}catch(e){}
+const midnight=Date.parse('2027-01-01T00:00:00+05:00');
+let wrap=null,host=null,ro=null,frame=0,timer=0;
 function measure(){
  if(!host||!wrap||!host.isConnected)return;
  const h=Math.ceil(host.getBoundingClientRect().height);
@@ -9609,20 +9598,19 @@ function clean(){
  if(wrap){wrap.classList.remove('tz-ny504');wrap.style.removeProperty('--ny504-height')}
  host=null;
 }
-function updateGreeting(){const title=host?.querySelector('.ny504-greet strong');if(title)title.textContent=Date.now()<midnight?'Kirib kelayotgan yangi yilingiz bilan!':'Yangi yilingiz bilan!'}
+function updateGreeting(){const title=host?.querySelector('.ny504-greet strong');if(title){const t=Date.now()<midnight?'Kirib kelayotgan yangi yilingiz bilan!':'Yangi yilingiz bilan!';if(title.textContent!==t)title.textContent=t}}
 function make(){
  const el=document.createElement('section');el.id='tzNy504';el.setAttribute('aria-label','Yangi yil 2027');
- el.innerHTML=(closed?'':'<div class="ny504-card ny504-greet"><div class="ny504-copy"><strong></strong><small>2027-yil baxt va muvaffaqiyat olib kelsin!</small></div><button type="button" class="ny504-close" aria-label="Tabrikni yopish">×</button></div>')+'<div class="ny504-card ny504-goals" role="img" aria-label="Yangi yil — yangi marralar! 2027"><strong aria-hidden="true"><span>Yangi yil —</span><span>yangi marralar!</span></strong></div>';
- const b=el.querySelector('.ny504-close');if(b)b.onclick=()=>{closed=true;try{localStorage.setItem(key,'1')}catch(e){}b.closest('.ny504-greet').remove();measure()};
+ el.innerHTML='<div class="ny504-card ny504-greet"><div class="ny504-copy"><strong></strong><small>2027-yil baxt va muvaffaqiyat olib kelsin!</small></div></div>'+'<div class="ny504-card ny504-goals" role="img" aria-label="Yangi yil — yangi marralar! 2027"><strong aria-hidden="true"><span>Yangi yil —</span><span>yangi marralar!</span></strong></div>';
  return el;
 }
 function mount(){
  frame=0;
- if(Date.now()>=end){clean();return}
  const current=document.querySelector('#tzHm.hm7 .h5-w.tz-cal-split');
  if(current!==wrap){clean();wrap=current}
  if(!wrap||!wrap.querySelector(':scope > .tz-cal-week'))return;
- if(!host||!wrap.contains(host)){
+ if(!host||!wrap.contains(host)||!host.querySelector('.ny504-greet')||!host.querySelector('.ny504-goals')){
+  if(host)clean();
   host=make();wrap.append(host);wrap.classList.add('tz-ny504');
   if(typeof ResizeObserver==='function'){ro=new ResizeObserver(measure);ro.observe(host)}
  }
@@ -9631,9 +9619,9 @@ function mount(){
 function schedule(){if(!frame)frame=requestAnimationFrame(mount)}
 function tick(){
  clearTimeout(timer);schedule();const now=Date.now();
- if(now<end){const next=now<midnight?midnight:end;timer=setTimeout(tick,Math.min(next-now+100,86400000))}
+ if(now<midnight)timer=setTimeout(tick,Math.min(midnight-now+100,86400000));
 }
-new MutationObserver(()=>{const next=document.querySelector('#tzHm.hm7 .h5-w.tz-cal-split');if(next!==wrap||(!host&&next&&Date.now()<end)||host&&!host.isConnected)schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{const next=document.querySelector('#tzHm.hm7 .h5-w.tz-cal-split');if(next!==wrap||(!host&&next)||host&&(!host.isConnected||!host.querySelector('.ny504-greet')||!host.querySelector('.ny504-goals')))schedule()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 window.addEventListener('pageshow',tick);window.addEventListener('resize',measure);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 tick();
