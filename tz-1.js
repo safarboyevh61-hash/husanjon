@@ -335,7 +335,7 @@ window.__intro={introMilliy,introAtt}})();
 /* ===== dinamik savollar bazasi: ochiq 1-3850, yozma 1-600 ===== */
 const IMGF=u=>`<img alt="chizma" loading="lazy" decoding="async" src="${u}" style="width:100%;max-width:680px;background:#fff;border-radius:10px;margin:8px auto;display:block">`;
 const _GO=window.GEO_OCHIQ||[],_GY=window.GEO_YOZMA||[],_GK=window.GEO_KALIT||[];Object.keys(window.GEO_RASM||{}).forEach(k=>{SV[k]=IMGF(GEO_RASM[k])});
-const OPENCAP=3850,WRITCAP=600,PEDCAP=1050,OPENQ=Q.slice(0,35).concat(_GO),WRITQ=W.concat(_GY),WKEY=KEY.concat(_GK),PEDQ=window.GEO_PED||[];
+const OPENQ=Q.slice(0,35).concat(_GO),WRITQ=W.concat(_GY),WKEY=KEY.concat(_GK),PEDQ=window.GEO_PED||[],OPENCAP=OPENQ.length,WRITCAP=WRITQ.length,PEDCAP=PEDQ.length;
 window.GEO_BANK={open:OPENQ,writ:WRITQ,writKey:WKEY};
 /* ===== Milliy sertifikat: har safar bazadan yangi variant + Rash modeli ===== */
 let EQ=[],EW=[];
