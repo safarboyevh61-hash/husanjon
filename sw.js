@@ -1,5 +1,5 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 502;
+const RELEASE = 503;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
@@ -45,7 +45,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-501' && k !== 'testuz-build-500' && k !== 'testuz-build-499' && k !== 'testuz-build-498' && k !== 'testuz-build-497' && k !== 'testuz-build-496' && k !== 'testuz-build-495' && k !== 'testuz-build-494' && k !== 'testuz-build-485' && k !== 'testuz-build-492' && k !== 'testuz-build-491' && k !== 'testuz-build-490' && k !== 'testuz-build-489' && k !== 'testuz-build-488' && k !== 'testuz-build-487' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== 'testuz-build-502' && k !== 'testuz-build-501' && k !== 'testuz-build-500' && k !== 'testuz-build-499' && k !== 'testuz-build-498' && k !== 'testuz-build-497' && k !== 'testuz-build-496' && k !== 'testuz-build-495' && k !== 'testuz-build-494' && k !== 'testuz-build-485' && k !== 'testuz-build-492' && k !== 'testuz-build-491' && k !== 'testuz-build-490' && k !== 'testuz-build-489' && k !== 'testuz-build-488' && k !== 'testuz-build-487' && k !== 'testuz-build-486' && /^testuz-(?:v\d+|build-\d+)$/.test(k)).map(k => caches.delete(k)));
     const current = await caches.open(CACHE);
     const entries = await current.keys();
     await Promise.all(entries.filter(r => isRemovedRace(new URL(r.url))).map(r => current.delete(r)));
