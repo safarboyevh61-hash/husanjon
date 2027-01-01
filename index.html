@@ -3879,7 +3879,48 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
  else show('❌ Test qabul qilinmadi','Imtihon vaqtida sahifani qayta tark etish aniqlandi. Testni qaytadan boshlashingiz mumkin.','Qaytadan boshlash',()=>location.reload())});
 })();
 </script>
-<style id="tzMsT">html .pf-sh.b3.b3-ms .bl-hd b{white-space:normal!important;font-size:clamp(17px,4.8vw,21px)!important;line-height:1.08}</style><script defer src="./testuz-back-485.js"></script></body></html>
+<style id="tzMsT">html .pf-sh.b3.b3-ms .bl-hd b{white-space:normal!important;font-size:clamp(17px,4.8vw,21px)!important;line-height:1.08}</style><script defer src="./testuz-back-485.js"></script><script id="tzExamOverlayScript510">(()=>{'use strict';
+let frame=null,cover=null,lastFocus=null,priorOverflow='',pushed=false;
+const url='./imtihon-2027.html?v=510&embedded=1';
+const key='tzExamOverlay510';
+function open(push=true){
+ if(frame)return;
+ lastFocus=document.activeElement;priorOverflow=document.documentElement.style.overflow;
+ document.documentElement.style.overflow='hidden';
+ // Keep the original TestUz home and its scroll/account state alive.
+ cover=document.createElement('div');cover.id='tzExamOverlay510';cover.setAttribute('role','dialog');cover.setAttribute('aria-label','2027 imtihon mashqlari');
+ cover.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#eff4fa;isolation:isolate;overflow:hidden';
+ frame=document.createElement('iframe');frame.title='2027 imtihon mashqlari';frame.setAttribute('allow','camera');frame.style.cssText='width:100%;height:100%;border:0;display:block;background:#eff4fa';frame.src=url;
+ cover.appendChild(frame);
+ pushed=!!history.state?.[key];
+ if(push&&!pushed){try{history.pushState({...history.state,[key]:true},'',location.href);pushed=true}catch(_){}}
+ document.body.appendChild(cover);frame.focus();
+}
+function close(fromHistory=false){
+ if(!frame)return;
+ try{frame.contentWindow.__tzSaveAndStop510?.()}catch(_){}
+ cover.remove();cover=null;frame=null;
+ document.documentElement.style.overflow=priorOverflow;
+ try{lastFocus?.focus({preventScroll:true})}catch(_){}
+ const back=pushed&&history.state?.[key];pushed=false;
+ if(back&&!fromHistory)history.back();
+}
+window.__tzExamClose510=source=>{if(frame&&source===frame.contentWindow){close();return true}return false};
+document.addEventListener('click',e=>{
+ const link=e.target.closest('#tzExam2027');
+ if(!link||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();e.stopImmediatePropagation();open();
+},true);
+window.addEventListener('popstate',e=>{
+ if(frame&&!e.state?.[key])close(true);
+ else if(!frame&&e.state?.[key])open(false);
+});
+window.addEventListener('pageshow',e=>{
+ // Clean a cold history restoration; a live overlay can be reopened with the forward button.
+ if(!frame&&history.state?.[key]&&!e.persisted){const s={...history.state};delete s[key];history.replaceState(s,'',location.href)}
+});
+})();
+</script></body></html>
 
 <script>
 /* To'lov tugmalari: karta nusxalanadi + telefondagi ilova ochiladi (sinovda ishlagan havolalar) */
@@ -9498,7 +9539,7 @@ html body #tzHm.hm7 > a.tz502-premium:active{transform:scale(.988)}
 (()=>{'use strict';
 let root=null,watch=null,frame=0;
 const specs=[
- {id:'tzExam2027',href:'./imtihon-2027.html?v=509',label:'Milliy sertifikat va Attestatsiya 2027 imtihon mashqlari',title:'<span class="tz502-line">Milliy sertifikat va</span><span class="tz502-line">Attestatsiya <em class="tz502-year">2027</em></span>',sub:'Kompyuter imtihoni uslubi ·<br>yangi testlar'},
+ {id:'tzExam2027',href:'./imtihon-2027.html?v=510',label:'Milliy sertifikat va Attestatsiya 2027 imtihon mashqlari',title:'<span class="tz502-line">Milliy sertifikat va</span><span class="tz502-line">Attestatsiya <em class="tz502-year">2027</em></span>',sub:'Kompyuter imtihoni uslubi ·<br>yangi testlar'},
  {id:'tzGeoObjects493',href:'./geografik-obyektlar.html?v=493',label:'Geografik obyektlarni o‘rganish',title:'<span class="tz502-line">Geografik</span><span class="tz502-line">obyektlarni</span><span class="tz502-line">o‘rganish</span>',sub:'Dengizlar, bo‘g‘izlar va<br>ko‘llar · Video darslar'}
 ];
 const arrow='<svg class="tz502-next" aria-hidden="true" focusable="false" viewBox="0 0 18 30"><path d="M4 4 14 15 4 26" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
