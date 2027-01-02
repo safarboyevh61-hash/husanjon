@@ -1,5 +1,5 @@
 /* TESTUZ — avval yangi tarmoq nusxasi, internet bo‘lmasa shu versiyaning nusxasi. */
-const RELEASE = 518;
+const RELEASE = 519;
 const CACHE = 'testuz-build-' + RELEASE;
 const BASE = new URL(self.registration.scope);
 const SHELL = new URL('index.html', BASE);
@@ -99,19 +99,23 @@ self.addEventListener('fetch', e => {
   if(r.method==='GET'&&key&&(ART.includes(key)||/\/(?:testuz-launch-(?:first|second)-484\.webp|testuz-back-485\.js)$/.test(u.pathname))){
     e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(key);if(hit)return hit;const res=await fetch(r);if(cacheable(res))try{await c.put(key,res.clone())}catch(_){}return res;})());return;
   }
-  // The HTML is static for every query: keep the URL for navigation, cache the
-  // canonical response. A quick network response wins; a slow link can open
-  // the last complete release while revalidation runs in the background.
+  // Fetch the current shell on navigation. Explicit update URLs must not
+  // resolve to a legacy cache hit. Offline state and user data stay intact.
   if(r.method==='GET'&&isShell(u)){
+    const cacheReady=caches.open(CACHE);
+    const fresh=fetch(r,{cache:'no-store'}).then(async res=>{
+      if(cacheable(res))try{const c=await cacheReady;await c.put(SHELL.href,res.clone())}catch(_){}
+      if(!res.ok)throw new Error('Shell unavailable');
+      return res;
+    });
+    e.waitUntil(fresh.then(()=>{},()=>{}));
     e.respondWith((async()=>{
-      const c=await caches.open(CACHE),hit=await c.match(SHELL.href);
-      if(hit)return hit;
+      const c=await cacheReady,hit=await c.match(SHELL.href);
+      const offline=async()=>hit||await caches.match(SHELL.href)||await caches.match(SHELL.href,{cacheName:'testuz-build-498'});
       try{
-        const res=await fetch(r,{cache:'no-cache'});
-        if(cacheable(res))try{await c.put(SHELL.href,res.clone())}catch(_){}
-        if(res.ok)return res;
-        return (await caches.match(SHELL.href,{cacheName:'testuz-build-498'})||await caches.match(SHELL.href,{cacheName:'testuz-build-497'})||await caches.match(SHELL.href,{cacheName:'testuz-build-496'})||await caches.match(SHELL.href,{cacheName:'testuz-build-495'})||await caches.match(SHELL.href,{cacheName:'testuz-build-494'})||await caches.match(SHELL.href,{cacheName:'testuz-build-492'})||await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}))||res;
-      }catch(err){const old=(await caches.match(SHELL.href,{cacheName:'testuz-build-498'})||await caches.match(SHELL.href,{cacheName:'testuz-build-497'})||await caches.match(SHELL.href,{cacheName:'testuz-build-496'})||await caches.match(SHELL.href,{cacheName:'testuz-build-495'})||await caches.match(SHELL.href,{cacheName:'testuz-build-494'})||await caches.match(SHELL.href,{cacheName:'testuz-build-492'})||await caches.match(SHELL.href,{cacheName:'testuz-build-491'})||await caches.match(SHELL.href,{cacheName:'testuz-build-490'})||await caches.match(SHELL.href,{cacheName:'testuz-build-489'})||await caches.match(SHELL.href,{cacheName:'testuz-build-488'})||await caches.match(SHELL.href,{cacheName:'testuz-build-487'})||await caches.match(SHELL.href,{cacheName:'testuz-build-486'})||await caches.match(SHELL.href,{cacheName:'testuz-build-485'}));if(old)return old;throw err}
+        if(!u.search&&hit)return await Promise.race([fresh,new Promise(resolve=>setTimeout(()=>resolve(hit),1800))]);
+        return await fresh;
+      }catch(err){const old=await offline();if(old)return old;throw err}
     })());return;
   }
   const network = isFresh(u) ? fetch(r, {cache: 'no-store'}) : fetch(r);

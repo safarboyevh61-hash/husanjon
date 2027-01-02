@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=486><link rel="preload" as="image" href="./testuz-launch-first-484.webp" fetchpriority="high"><link rel="preload" as="image" href="./testuz-launch-second-484.webp"><link rel="preload" as="script" href="tz-2.js?v=496" fetchpriority="high"><script id="tzEntryGuard458">
+<!doctype html><html><head><meta charset=utf8><meta name=tz-ver content=519><link rel="preload" as="image" href="./testuz-launch-first-484.webp" fetchpriority="high"><link rel="preload" as="image" href="./testuz-launch-second-484.webp"><link rel="preload" as="script" href="tz-2.js?v=496" fetchpriority="high"><script id="tzEntryGuard458">
 (function(){
   // An old cached startup can still call #ok.click() before the rest of the
   // document is initialized. It must not open a modal or start phone checks
@@ -8305,7 +8305,49 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
 @media (prefers-reduced-motion:reduce){.tzpa *{transition:none!important;animation:none!important}}
 
 </style>
-<link rel="stylesheet" href="./testuz-pro-call-517.css"><script src="./testuz-pro-call-517.js"></script>
+<script id="tz-pro519-call-code">(() => {
+'use strict';
+const live='https://testuz-voice-pilot.onrender.com';
+const handset='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 2.1c.6-.3 1.3 0 1.6.6l2.3 4.4c.3.5.2 1.1-.2 1.5l-2 2.1c1 2.1 3 4.1 5.1 5.1l2.1-2c.4-.4 1-.5 1.5-.2l4.4 2.3c.6.3.9 1 .6 1.6l-1.3 3c-.3.7-1 1.2-1.8 1.2C9.3 21.7 2.3 14.7 2.3 5.1c0-.8.5-1.5 1.2-1.8z"/></svg>';
+const endIcon='<svg viewBox="0 0 32 24" aria-hidden="true"><path fill="currentColor" d="M1 12c0-2.3 1.3-4.5 3.5-5.6C11.8 2.4 20.2 2.4 27.5 6.4 29.7 7.5 31 9.7 31 12v4c0 1.6-1.6 2.7-3.1 2.2l-5.1-1.7c-.9-.3-1.5-1.1-1.5-2.1v-3.1c-3.4-1.2-7.2-1.2-10.6 0v3.1c0 1-.6 1.8-1.5 2.1l-5.1 1.7C2.6 18.7 1 17.6 1 16z"/></svg>';
+const signal='<svg viewBox="0 0 64 44" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5"><path d="M4 15Q32 -9 60 15"/><path d="M13 26Q32 9 51 26"/><path d="M22 37Q32 27 42 37"/></g></svg>';
+let previous=-1;
+function pick(){let n;try{previous=Number(sessionStorage.getItem('tz517-last')??previous)}catch{};const options=[0,1,2,3].filter(x=>x!==previous);n=options[Math.floor(Math.random()*options.length)];previous=n;try{sessionStorage.setItem('tz517-last',String(n))}catch{}return n;}
+window.TestUzProCall519={mount(root){
+ const call=root.querySelector('.tzpa-call'),view=root.querySelector('.tzpa'),wave=root.querySelector('.tzpa-wave');
+ if(!call||!view||!wave)return ()=>{};
+ view.dataset.proCall='519';view.querySelector('.tzpa-head small').textContent='Ovozli dars';
+ call.querySelector('.tzpa-consent')?.remove();call.querySelector('.tzpa-status')?.remove();
+ const panel=document.createElement('div');panel.className='tz517-panel';
+ panel.innerHTML='<div class="tz517-state">'+signal+'<p role="status" aria-live="polite">Qo‘ng‘iroqqa tayyor</p></div><div class="tz517-actions"><div><button type="button" class="tz517-dial" aria-label="Qo‘ng‘iroq qilish">'+handset+'</button><span>Qo‘ng‘iroq qilish</span></div><div><button type="button" class="tz517-hang" aria-label="Yakunlash">'+endIcon+'</button><span>Yakunlash</span></div></div><button type="button" class="tz517-live" hidden>Jonli AI darsiga o‘tish</button><p class="tz517-note" hidden>18 yoshdan yuqori · mikrofon roziligi</p>';
+ call.append(panel);
+ const status=panel.querySelector('[role=status]'),dial=panel.querySelector('.tz517-dial'),hang=panel.querySelector('.tz517-hang'),next=panel.querySelector('.tz517-live'),note=panel.querySelector('.tz517-note');
+ const audio=new Audio();audio.preload='none';audio.setAttribute('playsinline','');let frame=null,phase='idle',closed=false;
+ const update=(mode,words)=>{phase=mode;view.dataset.callPhase=mode;wave.dataset.voiceState=mode==='speaking'?'speaking':mode==='ringing'?'listening':'idle';status.textContent=words;dial.disabled=['ringing','speaking','live'].includes(mode);};
+ function stop(){audio.pause();audio.removeAttribute('src');audio.load();if(frame){frame.contentWindow?.postMessage({event:'testuz-voice-stop'},live);frame.remove();frame=null;}next.hidden=true;note.hidden=true;panel.hidden=false;panel.classList.remove('tz517-live-active');update('idle','Qo‘ng‘iroqqa tayyor');}
+ function start(){
+  if(closed||dial.disabled)return;
+  stop();const id=pick();
+  audio.src='./testuz-pro-call-517-'+id+'.mp3';update('ringing','Qo‘ng‘iroq qilinmoqda…');
+  audio.play().catch(()=>{if(!closed&&phase==='ringing')update('idle','Ovoz ochilmadi. Qayta bosing.');});
+ }
+ function onTime(){if(phase==='ringing'&&audio.currentTime>=8)update('speaking','AI salomlashmoqda…');}
+ function onEnd(){if(closed||!['ringing','speaking'].includes(phase))return;update('ready','Salomlashuv yakunlandi');next.hidden=false;note.hidden=false;}
+ function onError(){if(!closed&&['ringing','speaking'].includes(phase))update('idle','Ovoz yuklanmadi. Qayta bosing.');}
+ function onState(e){if(frame&&e.origin===live&&e.source===frame.contentWindow&&e.data?.event==='testuz-voice-state')wave.dataset.voiceState=['listening','speaking'].includes(e.data.mode)?e.data.mode:'idle';}
+ function openLive(){
+  if(closed||phase!=='ready')return;
+  audio.pause();frame=document.createElement('iframe');frame.className='tz429-call-frame';frame.title='TestUz AI — jonli ovozli dars (yopiq sinov)';frame.allow="microphone "+live+"; autoplay "+live+"; fullscreen "+live+"; camera 'none'";frame.referrerPolicy='no-referrer';frame.src=live+'/phone-screen?v=429';call.append(frame);
+  panel.hidden=false;panel.classList.add('tz517-live-active');next.hidden=true;note.hidden=true;update('live','Jonli ovozli dars');
+ }
+ function back(){stop();root.dispatchEvent(new CustomEvent('tz-phone-assistant-back',{bubbles:true}));}
+ function visibility(){if(document.hidden)stop();}
+ dial.addEventListener('click',start);hang.addEventListener('click',back);next.addEventListener('click',openLive);audio.addEventListener('timeupdate',onTime);audio.addEventListener('ended',onEnd);audio.addEventListener('error',onError);window.addEventListener('message',onState);document.addEventListener('visibilitychange',visibility);
+ update('idle','Qo‘ng‘iroqqa tayyor');
+ return ()=>{closed=true;stop();window.removeEventListener('message',onState);document.removeEventListener('visibilitychange',visibility);};
+}};
+})();
+</script>
 <script id="tz-phone414-code">
 (() => {
 'use strict';
@@ -8339,7 +8381,7 @@ const defaultBridge={
  assistant(mode,root){
    if(!window.TestUzPhoneAssistant?.open(mode,root))return;
    if(mode!=='call'||new URL(location.href).searchParams.get('voicepilot')==='0')return ()=>{};
-   return window.TestUzProCall517?.mount(root)||(()=>{});
+   return window.TestUzProCall519?.mount(root)||(()=>{});
  },
  route(name){
    if(name==='ms'||name==='at'||name==='tests'){
@@ -9678,4 +9720,32 @@ function add(){
 }
 const init=()=>{add();for(const id of ['tzProf','tzCab']){const p=document.getElementById(id);if(p)new MutationObserver(add).observe(p,{childList:true,subtree:true})}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();</script></body></html>
+})();</script><style id="tz-pro519-call-style">.tzp-dialog[open] .tzpa[data-pro-call="519"]{height:100%;min-height:0;padding:6px 10px 12px;background:radial-gradient(ellipse at 50% 38%,#250c48 0,#130725 53%,#090516 100%);gap:8px;overflow:auto}
+.tzp-dialog[open][data-view=assistant]:has([data-pro-call="519"]) .tzp-stage{--dw:min(345px,89vw,56dvh)}
+.tzpa[data-pro-call="519"] .tzpa-call{flex:1;min-height:0;width:100%;gap:8px}
+.tzpa[data-pro-call="519"] .tzpa-portrait{width:clamp(78px,28%,124px);height:auto;aspect-ratio:1;max-height:124px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 16px #b928fc88}
+.tzpa[data-pro-call="519"] .tzpa-portrait img{mask-image:none;object-fit:cover;width:100%;height:100%}
+.tzpa[data-pro-call="519"] .tzpa-wave{width:92%;min-height:15px;background:linear-gradient(90deg,transparent,#ad44ff88,transparent) center/100% 2px no-repeat;filter:drop-shadow(0 0 6px #b930ff)}
+.tzpa[data-pro-call="519"] .tzpa-wave i{height:12px;transform:scaleY(.4)}
+.tzpa[data-call-phase="ringing"] .tzpa-wave i,.tzpa[data-call-phase="speaking"] .tzpa-wave i{animation:tz517wave .66s ease-in-out infinite alternate}
+.tzpa[data-pro-call="519"] .tzpa-wave i:nth-child(3n){animation-delay:.22s}
+.tzpa[data-pro-call="519"] .tzpa-wave i:nth-child(2n){animation-delay:.4s}
+@keyframes tz517wave{to{transform:scaleY(1.35)}}
+.tz517-panel{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:6px;color:white;text-align:center;padding:4px 0}
+.tz517-state{display:flex;flex-direction:column;align-items:center;gap:5px}
+.tz517-state svg{width:42px;height:30px;color:#d35efc;filter:drop-shadow(0 0 8px #be3bff)}
+.tz517-state p{font-size:clamp(12px,3.6vw,17px);margin:0;font-weight:650}.tz517-state small{font-size:10px;color:#d7c6ec}
+.tz517-actions{display:flex;justify-content:space-evenly;width:100%;gap:12px}
+.tz517-actions>div{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+.tz517-actions span{font-size:clamp(10px,2.8vw,14px);font-weight:600}
+.tzpa .tz517-actions button{display:grid;place-items:center;border-radius:50%;width:clamp(50px,16vw,79px);height:clamp(50px,16vw,79px);padding:0;color:white;flex:none;border:2px solid}
+.tzpa .tz517-actions button svg{width:52%;height:52%}
+.tzpa .tz517-dial{background:radial-gradient(circle at 38% 21%,#50ed64,#08a31c 40%,#02540d 85%);border-color:#aaffab!important;box-shadow:inset 0 0 8px #e7ffcb,0 0 15px #32fd52}
+.tzpa .tz517-hang{background:radial-gradient(circle at 37% 19%,#ff8991,#ed1530 40%,#8c0010 85%);border-color:#ffb0b4!important;box-shadow:inset 0 0 8px #ffd3d7,0 0 15px #ff2540}
+.tzpa .tz517-dial:disabled{opacity:.75}.tzpa .tz517-live{border-radius:999px;width:auto;height:auto;min-height:31px;padding:5px 15px;font-size:12px;background:linear-gradient(#9255e7,#4e178d);color:#fff}.tz517-note{font-size:10px;color:#d3c5e9;margin:0;line-height:1.3}
+.tzpa[data-call-phase=live] .tzpa-call{min-height:0}.tzpa[data-call-phase=live] .tzpa-portrait{width:76px;max-height:76px}
+@media(prefers-reduced-motion:reduce){.tzpa[data-pro-call="519"] .tzpa-wave i{animation:none!important}}
+.tz517-panel.tz517-live-active{flex:0 0 auto;order:4;padding:0;min-height:36px}.tz517-live-active .tz517-state,.tz517-live-active .tz517-actions>div:first-child{display:none}.tz517-live-active .tz517-actions>div{flex-direction:row;justify-content:center}.tzpa .tz517-live-active .tz517-hang{width:34px;height:34px}
+
+.tzpa[data-pro-call="519"] .tzpa-portrait{width:clamp(88px,34%,140px);max-height:140px}.tz517-panel{justify-content:space-between;padding:clamp(6px,4%,18px) 0 clamp(9px,6%,23px);}.tz517-actions{margin-top:auto;margin-bottom:clamp(3px,7%,24px)}.tzpa[data-pro-call="519"] .tz517-actions button{width:clamp(54px,19vw,86px);height:clamp(54px,19vw,86px)}.tz517-panel.tz517-live-active{padding:0}.tzpa[data-pro-call="519"] .tz517-live-active .tz517-actions button{width:34px;height:34px}
+</style></body></html>
