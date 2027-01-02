@@ -1016,7 +1016,7 @@ function open() {
   }
  }
  function clearPlan(){editPlan='';$('.td-plan-form').reset();$('[data-plan-clear]').hidden=true;$('[data-plan-status]').textContent='';}
- $('[data-dial-open]').onclick=openCall;
+ $('[data-dial-open]').onclick=()=>{if(!active()||pending||liveCall())return;endMic();stopSound();if(window.TestUzVoiceMail516)window.TestUzVoiceMail516.open({lesson:openCall});else openCall();};
  $('[data-dial-end]').onclick=()=>endCall(true);
  dialMic.onclick=()=>{
   if(!liveCall())return;
