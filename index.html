@@ -8305,6 +8305,7 @@ html body #tzGames #tzRaceBtn .tz-race-banner{display:block;position:static;widt
 @media (prefers-reduced-motion:reduce){.tzpa *{transition:none!important;animation:none!important}}
 
 </style>
+<link rel="stylesheet" href="./testuz-pro-call-517.css"><script src="./testuz-pro-call-517.js"></script>
 <script id="tz-phone414-code">
 (() => {
 'use strict';
@@ -8338,33 +8339,7 @@ const defaultBridge={
  assistant(mode,root){
    if(!window.TestUzPhoneAssistant?.open(mode,root))return;
    if(mode!=='call'||new URL(location.href).searchParams.get('voicepilot')==='0')return ()=>{};
-   const live='https://testuz-voice-pilot.onrender.com';
-   const call=root.querySelector('.tzpa-call');
-   const view=root.querySelector('.tzpa');
-   const wave=root.querySelector('.tzpa-wave');
-   if(!call||!view||!wave)return ()=>{};
-   view.dataset.voicePilot='429';
-   view.querySelector('.tzpa-head small').textContent='Ovozli dars';
-   call.querySelector('.tzpa-consent')?.remove();
-   call.querySelector('.tzpa-status')?.remove();
-   const frame=document.createElement('iframe');
-   frame.className='tz429-call-frame';
-   frame.title='TestUz AI bilan ovozli suhbat';
-   frame.allow="microphone "+live+"; autoplay "+live+"; fullscreen "+live+"; camera 'none'";
-   frame.setAttribute('allowfullscreen','');
-   frame.referrerPolicy='no-referrer';
-   frame.src=live+'/phone-screen?v=429';
-   call.append(frame);
-   const onState=e=>{
-     if(e.origin!==live||e.source!==frame.contentWindow||e.data?.event!=='testuz-voice-state')return;
-     wave.dataset.voiceState=['listening','speaking'].includes(e.data.mode)?e.data.mode:'idle';
-   };
-   window.addEventListener('message',onState);
-   return ()=>{
-     window.removeEventListener('message',onState);
-     frame.contentWindow?.postMessage({event:'testuz-voice-stop'},live);
-     frame.remove();
-   };
+   return window.TestUzProCall517?.mount(root)||(()=>{});
  },
  route(name){
    if(name==='ms'||name==='at'||name==='tests'){
